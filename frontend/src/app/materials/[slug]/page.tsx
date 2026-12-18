@@ -1,0 +1,685 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
+  ExternalLink,
+  FlaskConical,
+  GitBranch,
+  MessageSquareText,
+  RefreshCw,
+  ShieldAlert,
+} from "lucide-react";
+import { useAuth } from "@/components/layout/AuthProvider";
+import { MaterialCompositionChart } from "@/components/materials/MaterialCompositionChart";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  ErrorState,
+  LoadingPanel,
+  SafetyBanner,
+  Tabs,
+} from "@/components/ui";
+import { matterxApi } from "@/lib/api";
+import { EVIDENCE_BASIS_META, PROCESS_CATEGORY_META, SAFETY_CLASS_META } from "@/lib/constants";
+import { pushLocalRecentMaterial } from "@/lib/recent";
+import type { MaterialDetail } from "@/lib/types";
+
+export default function MaterialDetailPage() {
+  const params = useParams<{ slug: string }>();
+  const slug = params?.slug;
+  const { user, openAuthModal } = useAuth();
+
+  const [material, setMaterial] = React.useState<MaterialDetail | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [activeTab, setActiveTab] = React.useState("overview");
+  const [saved, setSaved] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const [pubchemLoading, setPubchemLoading] = React.useState(false);
+  const [pubchemData, setPubchemData] = React.useState<{
+    ok: boolean;
+    attribution?: string;
+    records?: Array<{
+      cid?: number;
+      molecular_formula?: string;
+      molecular_weight?: string;
+      iupac_name?: string;
+      url?: string;
+    }>;
+    error?: string | null;
+  } | null>(null);
+
+  const loadMaterial = React.useCallback(async () => {
+    if (!slug) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const detail = await matterxApi.getMaterial(slug);
+      setMaterial(detail);
+      pushLocalRecentMaterial({
+        slug: detail.slug,
+        name: detail.name,
+        category: detail.category,
+        category_name: detail.category_name,
+        chemical_formula: detail.chemical_formula,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load material profile.");
+    } finally {
+      setLoading(false);
+    }
+  }, [slug]);
+
+  React.useEffect(() => {
+    loadMaterial();
+  }, [loadMaterial]);
+
+  React.useEffect(() => {
+    if (!user || !material) {
+      setSaved(false);
+      return;
+    }
+    matterxApi.recordRecentView(material.slug).catch(() => {});
+    matterxApi
+      .getDashboard()
+      .then((d) => setSaved(d.saved_materials.some((s) => s.slug === material.slug)))
+      .catch(() => {});
+  }, [user, material]);
+
+  const toggleSave = async () => {
+    if (!material) return;
+    if (!user) {
+      openAuthModal();
+      return;
+    }
+    setSaving(true);
+    try {
+      if (saved) {
+        await matterxApi.unsaveMaterial(material.slug);
+        setSaved(false);
+      } else {
+        await matterxApi.saveMaterial(material.slug);
+        setSaved(true);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePubchemVerify = async () => {
+    if (!material) return;
+    setPubchemLoading(true);
+    try {
+      const res = await matterxApi.previewPubchem(material.slug);
+      setPubchemData(res);
+    } catch (err) {
+      setPubchemData({
+        ok: false,
+        error: err instanceof Error ? err.message : "PubChem lookup failed",
+      });
+    } finally {
+      setPubchemLoading(false);
+    }
+  };
+
+  if (loading) return <LoadingPanel label="Loading material scientific dossier..." />;
+  if (error || !material) {
+    return (
+      <div className="space-y-4">
+        <Link href="/explorer" className="inline-flex items-center gap-1.5 text-xs text-teal-400 hover:underline">
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Material Explorer
+        </Link>
+        <ErrorState message={error || "Material not found."} onRetry={loadMaterial} />
+      </div>
+    );
+  }
+
+  const safetyMeta =
+    SAFETY_CLASS_META[material.safety_classification] || SAFETY_CLASS_META.general_educational;
+
+  const tabs = [
+    { id: "overview", label: "Composition & Identity" },
+    { id: "properties", label: "Properties", badge: material.properties.length },
+    { id: "pathways", label: "Processes & Routes", badge: material.routes.length },
+    { id: "safety", label: "Safety & Environment", badge: material.hazards.length },
+    { id: "evidence", label: "Evidence & Sources", badge: material.evidence.length },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Breadcrumb & Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href="/explorer"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-teal-300"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Explorer
+        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/assistant?material=${encodeURIComponent(material.slug)}`}>
+            <Button variant="secondary" size="sm">
+              <MessageSquareText className="h-3.5 w-3.5" /> Ask Assistant
+            </Button>
+          </Link>
+          <Link href={`/transformations?material=${encodeURIComponent(material.slug)}`}>
+            <Button variant="secondary" size="sm">
+              <GitBranch className="h-3.5 w-3.5" /> Explore Graph
+            </Button>
+          </Link>
+          <Button
+            variant={saved ? "secondary" : "primary"}
+            size="sm"
+            disabled={saving}
+            onClick={toggleSave}
+          >
+            {saved ? (
+              <>
+                <BookmarkCheck className="h-3.5 w-3.5 text-teal-400" /> Saved
+              </>
+            ) : (
+              <>
+                <Bookmark className="h-3.5 w-3.5" /> Save Material
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {/* Hero Summary Card */}
+      <section className="glass-panel rounded-2xl p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-3xl space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="teal">{material.category_name}</Badge>
+              {material.resin_identification_code && (
+                <Badge variant="cyan">{material.resin_identification_code}</Badge>
+              )}
+              <span
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${safetyMeta.colorClass}`}
+              >
+                {material.safety_classification === "hazardous_restricted" && (
+                  <ShieldAlert className="h-3 w-3" />
+                )}
+                {safetyMeta.label}
+              </span>
+              <Badge>Evidence: {material.evidence_quality}</Badge>
+              <Badge>Composition: {material.composition_completeness.replace(/_/g, " ")}</Badge>
+            </div>
+
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+              {material.name}
+            </h1>
+
+            {material.aliases.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                <span className="text-slate-500">Aliases:</span>
+                {material.aliases.map((a) => (
+                  <span
+                    key={a.id}
+                    className="rounded border border-slate-800 bg-graphite-950/70 px-2 py-0.5 text-slate-300"
+                  >
+                    {a.alias}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <p className="text-sm leading-relaxed text-slate-300">{material.summary}</p>
+          </div>
+
+          <div className="w-full rounded-xl border border-slate-800 bg-graphite-950/75 p-4 lg:w-72">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Chemical Identity
+            </div>
+            <dl className="mt-2.5 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Chemical Name</dt>
+                <dd className="text-right text-slate-200">{material.chemical_name || "Mixture / Variable"}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Formula</dt>
+                <dd className="font-mono text-teal-300">{material.chemical_formula || "N/A (Composite/Blend)"}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">CAS Registry</dt>
+                <dd className="font-mono text-slate-200">{material.cas_number || "Not single CAS"}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">PubChem CID</dt>
+                <dd className="font-mono text-slate-200">
+                  {material.pubchem_cid ? (
+                    <a
+                      href={`https://pubchem.ncbi.nlm.nih.gov/compound/${material.pubchem_cid}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-cyan-400 hover:underline"
+                    >
+                      {material.pubchem_cid} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    "Polymers/Mixtures vary"
+                  )}
+                </dd>
+              </div>
+            </dl>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handlePubchemVerify}
+              disabled={pubchemLoading}
+              className="mt-3 w-full"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${pubchemLoading ? "animate-spin" : ""}`} />
+              Live PubChem Check
+            </Button>
+            {pubchemData && (
+              <div className="mt-2.5 rounded-lg border border-slate-800 bg-graphite-900 p-2.5 text-[11px]">
+                {pubchemData.ok && pubchemData.records && pubchemData.records.length > 0 ? (
+                  <div className="space-y-1 text-slate-300">
+                    <div className="font-medium text-teal-300">PubChem Match Found</div>
+                    <div>CID: {pubchemData.records[0].cid}</div>
+                    <div>Formula: {pubchemData.records[0].molecular_formula}</div>
+                    <div>MW: {pubchemData.records[0].molecular_weight} g/mol</div>
+                  </div>
+                ) : (
+                  <div className="text-slate-400">
+                    {pubchemData.error || "No direct small-molecule PubChem record returned."}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {material.safety_classification === "hazardous_restricted" && (
+        <SafetyBanner
+          classification={material.safety_classification}
+          message="This material carries hazardous or restricted handling considerations (toxic off-gassing, heavy metals, corrosivity, or thermal runaway). Processes shown are educational summaries of industrial/permitted pathways — never operational DIY instructions."
+        />
+      )}
+
+      <Tabs items={tabs} activeTab={activeTab} onChange={setActiveTab} />
+
+      {/* TAB 1: OVERVIEW & COMPOSITION */}
+      {activeTab === "overview" && (
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>Composition &amp; Known / Unknown Components</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400">
+                        <th className="pb-2 font-medium">Component</th>
+                        <th className="pb-2 font-medium">Role</th>
+                        <th className="pb-2 font-medium">Share</th>
+                        <th className="pb-2 font-medium">Characterization</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {material.compositions.map((comp) => (
+                        <tr key={comp.id}>
+                          <td className="py-2.5 pr-3">
+                            <div className="font-medium text-slate-200">{comp.component_name}</div>
+                            {comp.chemical_formula && (
+                              <div className="font-mono text-[11px] text-slate-400">{comp.chemical_formula}</div>
+                            )}
+                            {comp.uncertainty_note && (
+                              <div className="mt-0.5 text-[11px] text-amber-300/90">{comp.uncertainty_note}</div>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-3 capitalize text-slate-300">
+                            {comp.component_role.replace(/_/g, " ")}
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono text-slate-200">
+                            {comp.percentage_min !== null || comp.percentage_max !== null
+                              ? `${comp.percentage_min ?? "?"}–${comp.percentage_max ?? "?"} ${comp.unit}`
+                              : "Variable"}
+                          </td>
+                          <td className="py-2.5">
+                            <Badge variant={comp.is_known ? "emerald" : "amber"}>
+                              {comp.is_known ? "Characterized" : "Partially Known / Variable"}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <MaterialCompositionChart compositions={material.compositions} />
+              </CardContent>
+            </Card>
+
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Common Applications</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-xs text-slate-300">
+                    {material.applications.map((appName, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
+                        <span>{appName}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Identification Limitations &amp; Contamination</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-xs leading-relaxed text-slate-300">
+                  <div>
+                    <div className="font-semibold text-amber-300">Identification Limits</div>
+                    <p className="mt-1 text-slate-400">{material.identification_limitations}</p>
+                  </div>
+                  {material.contamination_notes && (
+                    <div className="border-t border-slate-800 pt-3">
+                      <div className="font-semibold text-slate-200">Typical Stream Contamination</div>
+                      <p className="mt-1 text-slate-400">{material.contamination_notes}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: PROPERTIES */}
+      {activeTab === "properties" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Measured &amp; Curated Physicochemical Properties</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {material.properties.length === 0 ? (
+              <EmptyState
+                title="No fixed property constants recorded"
+                description="This heterogeneous stream does not carry universal single-value constants; consult composition uncertainty notes."
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400">
+                      <th className="pb-2 font-medium">Group</th>
+                      <th className="pb-2 font-medium">Property</th>
+                      <th className="pb-2 font-medium">Value &amp; Unit</th>
+                      <th className="pb-2 font-medium">Condition &amp; Uncertainty</th>
+                      <th className="pb-2 font-medium">Confidence</th>
+                      <th className="pb-2 font-medium">Origin</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/70">
+                    {material.properties.map((prop) => {
+                      const valDisplay =
+                        prop.value_numeric !== null
+                          ? `${prop.value_numeric} ${prop.unit || ""}`
+                          : prop.value_min !== null || prop.value_max !== null
+                            ? `${prop.value_min ?? "?"} – ${prop.value_max ?? "?"} ${prop.unit || ""}`
+                            : prop.value_text || "—";
+                      return (
+                        <tr key={prop.id}>
+                          <td className="py-3 pr-3 capitalize text-teal-300">{prop.property_group}</td>
+                          <td className="py-3 pr-3 font-medium text-slate-200">{prop.property_name}</td>
+                          <td className="py-3 pr-3 font-mono text-slate-100">{valDisplay}</td>
+                          <td className="py-3 pr-3 text-slate-400">
+                            {prop.test_condition && <div>Condition: {prop.test_condition}</div>}
+                            {prop.uncertainty && <div>Uncertainty: {prop.uncertainty}</div>}
+                            {!prop.test_condition && !prop.uncertainty && "Standard reference range"}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <Badge variant={prop.confidence_level === "high" ? "emerald" : "amber"}>
+                              {prop.confidence_level}
+                            </Badge>
+                          </td>
+                          <td className="py-3 font-mono text-[11px] text-slate-400">
+                            {prop.data_origin}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 3: PROCESSES & TRANSFORMATION PATHWAYS */}
+      {activeTab === "pathways" && (
+        <div className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Breakdown &amp; Degradation</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs leading-relaxed text-slate-300">
+                {material.breakdown_overview}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Dissolution &amp; Separation</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs leading-relaxed text-slate-300">
+                {material.dissolution_separation_overview}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Recycling Methods</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs leading-relaxed text-slate-300">
+                {material.recycling_overview}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Transformation &amp; Output Potential</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs leading-relaxed text-slate-300">
+                {material.transformation_overview}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Documented &amp; Illustrative Transformation Routes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {material.routes.length === 0 ? (
+                <EmptyState
+                  title="No transformation routes seeded for this material yet"
+                  description="Overview mechanisms are documented above; detailed multi-node routes can be explored across similar category materials."
+                />
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {material.routes.map((rt) => {
+                    const pMeta = PROCESS_CATEGORY_META[rt.process_category];
+                    const eMeta = EVIDENCE_BASIS_META[rt.evidence_basis];
+                    return (
+                      <Link
+                        key={rt.id}
+                        href={`/transformations?route=${encodeURIComponent(rt.slug)}`}
+                        className="rounded-xl border border-slate-800 bg-graphite-950/75 p-4 transition hover:border-teal-500/50"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {pMeta && (
+                            <span className={`rounded border px-2 py-0.5 text-[10px] font-medium ${pMeta.colorClass}`}>
+                              {pMeta.label}
+                            </span>
+                          )}
+                          {eMeta && (
+                            <span className={`rounded border px-2 py-0.5 text-[10px] font-medium ${eMeta.colorClass}`}>
+                              {eMeta.label}
+                            </span>
+                          )}
+                          <Badge>{rt.maturity_level}</Badge>
+                        </div>
+                        <div className="mt-2 font-display text-sm font-semibold text-slate-100">
+                          {rt.title}
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-400">{rt.summary}</p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 4: SAFETY & ENVIRONMENT */}
+      {activeTab === "safety" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Safety Hazards &amp; Regulatory Controls</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {material.hazards.length === 0 ? (
+                <p className="text-xs text-slate-400">
+                  No acute special hazard records logged beyond standard industrial dust/thermal hygiene; always verify unknown additives.
+                </p>
+              ) : (
+                material.hazards.map((h) => (
+                  <div key={h.id} className="rounded-lg border border-rose-500/30 bg-rose-950/15 p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-rose-200">
+                        <AlertTriangle className="h-3.5 w-3.5 text-rose-400" /> {h.title}
+                      </span>
+                      <Badge variant="rose">Severity: {h.severity}</Badge>
+                    </div>
+                    <p className="mt-1.5 leading-relaxed text-slate-300">{h.description}</p>
+                    {h.regulatory_flag && (
+                      <div className="mt-1.5 font-mono text-[11px] text-rose-300/90">
+                        Regulatory: {h.regulatory_flag}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+
+              {material.safety_controls.length > 0 && (
+                <div className="space-y-2 border-t border-slate-800 pt-3">
+                  <div className="text-xs font-semibold text-slate-200">Required Engineering &amp; Regulatory Controls</div>
+                  {material.safety_controls.map((c) => (
+                    <div key={c.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3 text-xs">
+                      <div className="font-medium text-teal-300">{c.title}</div>
+                      <p className="mt-1 text-slate-400">{c.description}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Environmental Considerations &amp; Uncertainty</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {material.environmental_metrics.length === 0 ? (
+                <div className="rounded-lg border border-slate-800 bg-graphite-950/70 p-4 text-xs text-slate-400">
+                  No single-number environmental metric is fabricated for this material. Lifecycle outcomes depend on local collection sorting, contamination level, and facility energy source.
+                </div>
+              ) : (
+                material.environmental_metrics.map((em) => (
+                  <div key={em.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-100">{em.metric_name}</span>
+                      <Badge variant={em.is_verified_quantitative ? "emerald" : "teal"}>
+                        {em.is_verified_quantitative ? "Quantitative" : "Qualitative Assessment"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1.5 leading-relaxed text-slate-300">{em.qualitative_assessment}</p>
+                    <p className="mt-1.5 text-[11px] text-amber-300/90">Uncertainty: {em.uncertainty_note}</p>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 5: EVIDENCE & SOURCES */}
+      {activeTab === "evidence" && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Evidence Quality &amp; Scientific Uncertainty</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-slate-300">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="h-4 w-4 text-teal-400" />
+                <span>Overall Evidence Rating: <strong className="uppercase text-slate-100">{material.evidence_quality}</strong></span>
+              </div>
+              <p className="text-slate-400">{material.uncertainty_notes}</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Attributed Scientific &amp; Regulatory Sources</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {material.evidence.map((ev) => (
+                <div key={ev.id} className="rounded-xl border border-slate-800 bg-graphite-950/75 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-100">{ev.source.title}</span>
+                    <div className="flex gap-1.5">
+                      <Badge variant="cyan">{ev.source.external_system}</Badge>
+                      <Badge>Confidence: {ev.confidence}</Badge>
+                    </div>
+                  </div>
+                  <div className="mt-1 text-slate-400">
+                    {ev.source.authors_or_org} · {ev.source.publisher} ({ev.source.publication_date}) · Accessed {ev.source.access_date}
+                  </div>
+                  <p className="mt-2 text-slate-300">Claim: {ev.claim_summary}</p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
+                    <span>License: {ev.source.license_terms}</span>
+                    {ev.source.url && (
+                      <a
+                        href={ev.source.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-teal-400 hover:underline"
+                      >
+                        {ev.source.doi ? `DOI: ${ev.source.doi}` : "Reference Link"}{" "}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

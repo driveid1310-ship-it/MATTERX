@@ -1,0 +1,374 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  BookOpen,
+  Cpu,
+  Database,
+  ExternalLink,
+  HelpCircle,
+  Send,
+  ShieldAlert,
+} from "lucide-react";
+import { matterxApi } from "@/lib/api";
+import type { AdapterStatus, ResearchResponse } from "@/lib/types";
+import { MaterialCard } from "@/components/materials/MaterialCard";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ErrorState,
+  Input,
+  SafetyBanner,
+  Textarea,
+} from "@/components/ui";
+
+const SUGGESTED_QUESTIONS = [
+  "How does PET chemical glycolysis differ from mechanical recycling?",
+  "Why is selective polymer dissolution different from degradation?",
+  "What hazards prevent non-industrial processing of spent lithium-ion batteries?",
+  "Can cotton-polyester blended textiles be separated for recycling?",
+];
+
+function renderFormattedInline(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-slate-100">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedScientificAnswer({ text }: { text: string }) {
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <div className="space-y-3 text-xs leading-relaxed text-slate-200 sm:text-sm">
+      {blocks.map((block, idx) => {
+        const lines = block.split("\n").filter((line) => line.trim().length > 0);
+        if (lines.length > 0 && lines.every((line) => line.trim().startsWith("- "))) {
+          return (
+            <ul key={idx} className="space-y-1.5 pl-4">
+              {lines.map((line, lineIdx) => (
+                <li key={lineIdx} className="list-disc text-slate-300">
+                  {renderFormattedInline(line.trim().slice(2))}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={idx} className="space-y-1">
+            {lines.map((line, lineIdx) => (
+              <React.Fragment key={lineIdx}>
+                {lineIdx > 0 && <br />}
+                {renderFormattedInline(line)}
+              </React.Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+export function AssistantClient() {
+  const searchParams = useSearchParams();
+  const initialMaterial = searchParams.get("material") || "";
+
+  const [question, setQuestion] = React.useState(
+    initialMaterial
+      ? `Explain composition, degradation, separation, and documented transformation routes for ${initialMaterial}.`
+      : ""
+  );
+  const [materialSlug, setMaterialSlug] = React.useState(initialMaterial);
+  const [includeExternal, setIncludeExternal] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [response, setResponse] = React.useState<ResearchResponse | null>(null);
+  const [adapters, setAdapters] = React.useState<AdapterStatus[]>([]);
+
+  React.useEffect(() => {
+    matterxApi.listAdapters().then(setAdapters).catch(() => {});
+  }, []);
+
+  const submitQuestion = async (qText: string) => {
+    const clean = qText.trim();
+    if (clean.length < 3) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await matterxApi.researchQuery({
+        question: clean,
+        material_slug: materialSlug.trim() || undefined,
+        include_external_literature: includeExternal,
+      });
+      setResponse(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to query Research Assistant.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitQuestion(question);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+            Research Assistant
+          </h1>
+          <Badge variant="cyan">RAG &amp; Source-Grounded Retrieval</Badge>
+        </div>
+        <p className="text-xs text-slate-400 sm:text-sm">
+          Ask scientific material questions grounded in curated MATTERX records and linked citations. When no external LLM provider is configured, MATTERX explicitly runs deterministic retrieval rather than simulating generative AI.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Query Column */}
+        <div className="space-y-6 lg:col-span-8">
+          <Card>
+            <CardContent className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    Scientific Material Question
+                  </label>
+                  <Textarea
+                    rows={3}
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    placeholder="Ask about polymer dissolution, battery black-mass separation, PVC HCl hazards, or material compatibility..."
+                    required
+                    minLength={3}
+                  />
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] text-slate-400">
+                      Optional Material Focus Slug (e.g. pet, pvc, lithium-ion-battery)
+                    </label>
+                    <Input
+                      value={materialSlug}
+                      onChange={(e) => setMaterialSlug(e.target.value)}
+                      placeholder="Optional material slug..."
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-graphite-950/70 px-3 py-2 text-xs text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={includeExternal}
+                        onChange={(e) => setIncludeExternal(e.target.checked)}
+                        className="accent-teal-500"
+                      />
+                      Query OpenAlex / Crossref open metadata
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] text-slate-500">
+                    Safety filter blocks operational chemical recipes and hazardous DIY steps.
+                  </span>
+                  <Button type="submit" disabled={loading || question.trim().length < 3}>
+                    <Send className="h-3.5 w-3.5" />
+                    {loading ? "Retrieving Evidence..." : "Submit Scientific Query"}
+                  </Button>
+                </div>
+              </form>
+
+              <div className="border-t border-slate-800 pt-3">
+                <div className="mb-2 text-[11px] font-medium text-slate-400">Example scientific prompts:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGGESTED_QUESTIONS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => {
+                        setQuestion(q);
+                        submitQuestion(q);
+                      }}
+                      className="rounded-lg border border-slate-800 bg-graphite-950/80 px-2.5 py-1.5 text-left text-[11px] text-slate-300 hover:border-teal-500/45 hover:text-teal-300"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {error && <ErrorState message={error} />}
+
+          {response && (
+            <div className="space-y-5">
+              {/* Mode & Confidence Bar */}
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={response.provider_configured ? "teal" : "amber"}>
+                  <Cpu className="h-3 w-3" />
+                  Mode: {response.mode === "rag_llm" ? "RAG + Configured LLM" : "Deterministic Retrieval (No LLM Configured)"}
+                </Badge>
+                <Badge variant="cyan">Confidence: {response.confidence}</Badge>
+                <Badge>Provider: {response.provider_name}</Badge>
+              </div>
+
+              <SafetyBanner
+                classification={response.safety_notice.includes("SAFETY RESTRICTION") ? "hazardous_restricted" : "industrial_process"}
+                message={response.safety_notice}
+              />
+
+              {/* Grounded Answer */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Evidence-Grounded Response</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormattedScientificAnswer text={response.answer} />
+
+                  <div className="grid gap-4 border-t border-slate-800 pt-4 md:grid-cols-2">
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-950/15 p-3 text-xs">
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-200">
+                        <AlertCircle className="h-3.5 w-3.5" /> Uncertainty &amp; Scope
+                      </div>
+                      <p className="mt-1 text-slate-300">{response.uncertainty_summary}</p>
+                    </div>
+                    <div className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3 text-xs">
+                      <div className="flex items-center gap-1.5 font-semibold text-slate-200">
+                        <HelpCircle className="h-3.5 w-3.5 text-teal-400" /> Missing Information
+                      </div>
+                      <ul className="mt-1.5 space-y-1 text-slate-400">
+                        {response.missing_information.map((m, idx) => (
+                          <li key={idx}>• {m}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Supporting References */}
+              {response.supporting_references.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <BookOpen className="h-4 w-4 text-teal-400" /> Supporting References
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2.5 text-xs">
+                    {response.supporting_references.map((cit, idx) => (
+                      <div
+                        key={idx}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-graphite-950/70 p-3"
+                      >
+                        <div>
+                          <div className="font-semibold text-slate-100">{cit.source.title}</div>
+                          <div className="text-slate-400">
+                            {cit.source.authors_or_org} · {cit.source.publisher} ({cit.source.publication_date})
+                          </div>
+                          <div className="mt-1 text-slate-300">{cit.relevance_note}</div>
+                        </div>
+                        {cit.source.url && (
+                          <a
+                            href={cit.source.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-teal-400 hover:underline"
+                          >
+                            {cit.source.doi ? `DOI` : `Link`} <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Relevant Materials */}
+              {response.relevant_materials.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-display text-sm font-semibold text-slate-200">
+                    Relevant Material Profiles
+                  </h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {response.relevant_materials.map((m) => (
+                      <MaterialCard key={m.id} material={m} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right Column: Safety Policy & External Adapter Status */}
+        <div className="space-y-4 lg:col-span-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <ShieldAlert className="h-4 w-4 text-rose-400" /> Reliability &amp; Safety Guardrails
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-xs leading-relaxed text-slate-400">
+              <p>
+                MATTERX never invents DOIs, experimental yields, or chemical properties. If retrieved records do not cover your question, missing data is reported explicitly.
+              </p>
+              <p>
+                Requests seeking operational chemical dissolution steps, strong acid ratios, or DIY battery/e-waste processing are refused for safety.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Database className="h-4 w-4 text-teal-400" /> Scientific Source Adapters
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-xs">
+              {adapters.map((a) => (
+                <div key={a.adapter_name} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-200">{a.display_name}</span>
+                    <Badge
+                      variant={
+                        a.status === "available"
+                          ? "emerald"
+                          : a.status === "requires_api_key"
+                            ? "amber"
+                            : "rose"
+                      }
+                    >
+                      {a.status.replace(/_/g, " ")}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">{a.license_summary}</p>
+                </div>
+              ))}
+              <Link href="/explorer" className="block pt-1 text-center text-teal-400 hover:underline">
+                Browse curated database manually
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
