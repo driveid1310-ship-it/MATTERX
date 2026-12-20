@@ -1,0 +1,44 @@
+# Git & local secrets
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Python environments, caches & local SQLite databases
+backend/.venv
+backend/venv
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+**/.pytest_cache
+.ruff_cache
+**/.ruff_cache
+.mypy_cache
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
+**/*.sqlite
+**/*.sqlite3
+
+# Node / Next.js / Playwright build artifacts & host dependencies
+node_modules
+**/node_modules
+frontend/.next
+frontend/out
+frontend/build
+frontend/playwright-report
+frontend/test-results
+**/*.tsbuildinfo
+frontend/next-env.d.ts
+
+# Docs & OS metadata
+docs
+README.md
+.DS_Store
+Thumbs.db

@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-matterx}
       POSTGRES_DB: ${POSTGRES_DB:-matterx}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - matterx_pgdata:/var/lib/postgresql/data
       - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -31,7 +31,20 @@ services:
       MATTERX_ENV: ${MATTERX_ENV:-development}
       MATTERX_LOG_LEVEL: ${MATTERX_LOG_LEVEL:-INFO}
       MATTERX_CORS_ORIGINS: ${MATTERX_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-      MATTERX_SECRET_KEY: ${MATTERX_SECRET_KEY:-dev-matterx-secret-change-in-production}
+      # Never provide a public default secret: production fails startup unless MATTERX_SECRET_KEY is set.
+      MATTERX_SECRET_KEY: ${MATTERX_SECRET_KEY:-}
+      MATTERX_ACCESS_TOKEN_EXPIRE_MINUTES: ${MATTERX_ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      MATTERX_ENABLE_DEMO_ACCOUNT: ${MATTERX_ENABLE_DEMO_ACCOUNT:-false}
+      MATTERX_RATE_LIMIT_ENABLED: ${MATTERX_RATE_LIMIT_ENABLED:-true}
+      MATTERX_RATE_LIMIT_WINDOW_SECONDS: ${MATTERX_RATE_LIMIT_WINDOW_SECONDS:-60}
+      MATTERX_RATE_LIMIT_LOGIN_MAX: ${MATTERX_RATE_LIMIT_LOGIN_MAX:-10}
+      MATTERX_RATE_LIMIT_REGISTER_MAX: ${MATTERX_RATE_LIMIT_REGISTER_MAX:-5}
+      MATTERX_RATE_LIMIT_RESEARCH_MAX: ${MATTERX_RATE_LIMIT_RESEARCH_MAX:-20}
+      MATTERX_RATE_LIMIT_SCANNER_MAX: ${MATTERX_RATE_LIMIT_SCANNER_MAX:-10}
+      MATTERX_TRUST_PROXY_HEADERS: ${MATTERX_TRUST_PROXY_HEADERS:-false}
+      MATTERX_TRUSTED_PROXIES: ${MATTERX_TRUSTED_PROXIES:-127.0.0.1,::1}
+      SCANNER_MAX_UPLOAD_MB: ${SCANNER_MAX_UPLOAD_MB:-8}
+      SCANNER_MAX_IMAGE_PIXELS: ${SCANNER_MAX_IMAGE_PIXELS:-20000000}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-matterx}:${POSTGRES_PASSWORD:-matterx}@postgres:5432/${POSTGRES_DB:-matterx}
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
@@ -56,6 +69,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
 
   frontend:
     build:
@@ -63,6 +77,7 @@ services:
       dockerfile: infrastructure/frontend.Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_ENABLE_DEMO_LOGIN: ${NEXT_PUBLIC_ENABLE_DEMO_LOGIN:-false}
     container_name: matterx-frontend
     restart: unless-stopped
     depends_on:
@@ -70,8 +85,17 @@ services:
         condition: service_healthy
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:8000}
+      NEXT_PUBLIC_USE_DIRECT_API: ${NEXT_PUBLIC_USE_DIRECT_API:-false}
+      NEXT_PUBLIC_ENABLE_DEMO_LOGIN: ${NEXT_PUBLIC_ENABLE_DEMO_LOGIN:-false}
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   matterx_pgdata:

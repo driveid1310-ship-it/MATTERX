@@ -15,12 +15,21 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.coverage
+coverage/
 *.db
 *.db-shm
 *.db-wal
 *.db-journal
 *.sqlite
 *.sqlite3
+
+# Logs & Keys
+*.log
+*.pem
+*.key
+*.p12
+credentials.json
 
 # Node / Next.js / TypeScript / Playwright
 node_modules/
