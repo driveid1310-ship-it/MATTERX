@@ -16,5 +16,14 @@ Every material and transformation route is assigned one of five explicit safety 
 
 ## 3. Prohibited Content & Runtime Guardrails
 
-- **No Operational Hazardous Recipes**: `safety_service.py` detects requests asking for step-by-step dissolution protocols, strong acid ratios (e.g., aqua regia, HF), DIY battery disassembly, or open burning of polymers/cables, blocking operational steps while explaining hazards and regulatory controls at a high level.
+- **Intent-Aware Operational Safety Filtering ([safety_service.py](../backend/app/services/safety_service.py))**:
+  - Normalizes unicode, punctuation obfuscations (`p.v.c.`, `h.c.l.`), and common spelling variants (`sulphuric`, `muriatic`, `batery`).
+  - Evaluates operational intent, uncontrolled/DIY setting indicators, corrosive/acute-toxin reagents (`aqua regia`, `HF`, `cyanide`, `piranha solution`), hazardous substrates (batteries, PCBs, PVC, PTFE), and toxic gas/incompatible mixture patterns (`bleach + ammonia/acid`, forced thermal runaway).
+  - Blocks actionable instructions for dissolving batteries in corrosive acids, burning/torching PVC or e-waste plastics, home metal leaching, toxic gas generation, and uncontrolled chemical reactions, while returning a brief hazard explanation and safe educational alternative.
+  - Preserves legitimate scientific education (mechanism comparisons, hazard origins, industrial engineering controls, and environmental degradation science).
+- **Deterministic & LLM Output Enforcement**:
+  - Blocked prompts **never** trigger generative LLM synthesis and never pass through raw instructional parameters.
+  - `enforce_output_safety()` additionally scans both deterministic and LLM-generated text to intercept hazardous reagent ratios or procedural steps.
+- **Safety Filter Limitations**:
+  - Rule- and intent-based classifiers plus prompt/output guards significantly reduce misuse risk, but cannot guarantee 100% immunity against all conceivable multi-turn or adversarial phrasing. Public production deployments using external LLMs should pair MATTERX with provider moderation endpoints and audit logging.
 - **Unknown Composition Safeguard**: Whenever composition is unknown or inferred solely from visual appearance (such as in `/scanner`), MATTERX explicitly warns that a photograph cannot detect legacy flame retardants, heavy-metal stabilizers, plasticizers, or alloy grades.

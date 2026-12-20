@@ -4,12 +4,20 @@ Interactive OpenAPI documentation is automatically served at `/docs` and `/redoc
 
 ## Endpoints
 
-| Method | Path | Auth | Description |
+| Method | Path | Auth / Limits | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Public | Database connectivity, counts, LLM/Vision/PubChem configuration flags |
-| `POST` | `/api/v1/auth/register` | Public | Register user and return JWT bearer token |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate user and return JWT bearer token |
-| `GET` | `/api/v1/auth/me` | Bearer | Current authenticated user profile |
+| `GET` | `/api/v1/health` | Public | Returns HTTP `200` (`status="ok"`) when DB is connected, or HTTP `503` (`status="unhealthy"`) when DB fails; reports config & `demo_login_enabled` flags |
+| `POST` | `/api/v1/auth/register` | Public (Rate limited: 5/min) | Register user, create verification token, set HttpOnly cookies, and return token envelope |
+| `POST` | `/api/v1/auth/login` | Public (Rate limited: 10/min) | Authenticate user (constant-time on unknown email), set HttpOnly cookies, return token envelope |
+| `POST` | `/api/v1/auth/demo` | Public when enabled (Rate limited: 10/min) | Issue demo researcher session (`403` when `MATTERX_ENABLE_DEMO_ACCOUNT=false`) |
+| `POST` | `/api/v1/auth/refresh` | Cookie / Body + CSRF | Rotate refresh session (`UserSession` reuse detection) and issue fresh tokens |
+| `POST` | `/api/v1/auth/logout` | Cookie / Bearer + CSRF | Revoke current session and blocklist access-token `jti` (`RevokedToken`) |
+| `POST` | `/api/v1/auth/logout-all` | Cookie / Bearer + CSRF | Increment `token_version` and revoke all active sessions for current user |
+| `POST` | `/api/v1/auth/verify-email` | Public | Verify email using single-use `AuthActionToken` |
+| `POST` | `/api/v1/auth/verify-email/resend` | Public (Rate limited) | Issue new verification token (enumeration-safe response) |
+| `POST` | `/api/v1/auth/forgot-password` | Public (Rate limited) | Request password reset token (enumeration-safe response; dispatches if SMTP configured) |
+| `POST` | `/api/v1/auth/reset-password` | Public (Rate limited) | Reset password via single-use token and revoke all active sessions |
+| `GET` | `/api/v1/auth/me` | Cookie / Bearer | Current authenticated user profile (`email_verified` included) |
 | `GET` | `/api/v1/categories` | Public | Active material categories with item counts |
 | `GET` | `/api/v1/materials` | Public | Paginated, filtered, and sorted materials list |
 | `GET` | `/api/v1/materials/search` | Optional Bearer | Search by name, chemical name, formula, CAS, alias, or resin code (logs history if authenticated) |
@@ -20,8 +28,8 @@ Interactive OpenAPI documentation is automatically served at `/docs` and `/redoc
 | `GET` | `/api/v1/routes` | Public | Filterable list of transformation pathways |
 | `GET` | `/api/v1/routes/{id}` | Public | Full pathway detail including `graph_metadata` for React Flow |
 | `POST` | `/api/v1/routes/compare` | Public | Compare 2–4 routes (`{"route_ids": [...]}`) |
-| `POST` | `/api/v1/research/query` | Public | RAG or deterministic source-grounded scientific Q&A |
-| `POST` | `/api/v1/scanner/analyze` | Public | Multipart image validation & gated vision analysis |
+| `POST` | `/api/v1/research/query` | Public (Rate limited: 20/min) | RAG or deterministic source-grounded scientific Q&A with input/output safety guardrails |
+| `POST` | `/api/v1/scanner/analyze` | Public (Rate limited: 10/min) | Streaming-capped multipart image validation (`413` oversized, `422` invalid/bomb) & gated vision analysis |
 | `GET` | `/api/v1/sources` | Public | Cited scientific and regulatory sources |
 | `GET` | `/api/v1/sources/adapters` | Public | External adapter policy & configuration status |
 | `GET` | `/api/v1/sources/adapters/{name}/search` | Public | Query compliant external adapter |
@@ -33,7 +41,7 @@ Interactive OpenAPI documentation is automatically served at `/docs` and `/redoc
 
 ## Error Format
 
-All HTTP and validation errors return a consistent JSON structure:
+All HTTP, rate-limit (`429`), upload-size (`413`), and validation (`422`) errors return a consistent JSON envelope:
 
 ```json
 {
