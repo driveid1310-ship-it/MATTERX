@@ -1,5 +1,11 @@
+import sqlalchemy as sa
 from sqlalchemy import select
 
+import app.models  # noqa: F401 - register all ORM models on Base.metadata
+from app.core.database import Base
+from app.db.seed_data import CATEGORIES_SEED, PROCESSES_SEED, PRODUCTS_SEED, SOURCES_SEED
+from app.db.seed_materials import MATERIALS_SEED
+from app.db.seed_routes import ROUTES_SEED
 from app.models import (
     EvidenceLink,
     Material,
@@ -8,6 +14,51 @@ from app.models import (
     Source,
     TransformationRoute,
 )
+
+
+def _assert_rows_fit_varchar_limits(table_name: str, rows: list[dict]) -> None:
+    cols = Base.metadata.tables[table_name].columns
+    for idx, row in enumerate(rows):
+        for field, val in row.items():
+            if field in cols and isinstance(val, str) and isinstance(cols[field].type, sa.String):
+                max_len = cols[field].type.length
+                if max_len is not None:
+                    assert len(val) <= max_len, (
+                        f"{table_name}[{idx}].{field} exceeds VARCHAR({max_len}): "
+                        f"got {len(val)} chars ({val!r})"
+                    )
+
+
+def test_seeded_string_values_fit_orm_varchar_limits():
+    """Ensure all seed values fit declared PostgreSQL VARCHAR(N) bounds without needing a DB."""
+    _assert_rows_fit_varchar_limits("material_categories", CATEGORIES_SEED)
+    _assert_rows_fit_varchar_limits("sources", [{k: v for k, v in s.items() if k != "key"} for s in SOURCES_SEED])
+    _assert_rows_fit_varchar_limits("processes", PROCESSES_SEED)
+    _assert_rows_fit_varchar_limits("products", PRODUCTS_SEED)
+    _assert_rows_fit_varchar_limits("materials", MATERIALS_SEED)
+    _assert_rows_fit_varchar_limits("transformation_routes", ROUTES_SEED)
+
+    for mat in MATERIALS_SEED:
+        _assert_rows_fit_varchar_limits(
+            "material_aliases",
+            [{"alias": alias, "alias_type": alias_type} for alias, alias_type in mat["aliases"]],
+        )
+        _assert_rows_fit_varchar_limits("material_compositions", mat["compositions"])
+        _assert_rows_fit_varchar_limits("material_properties", mat["properties"])
+        _assert_rows_fit_varchar_limits("hazards", mat["hazards"])
+        _assert_rows_fit_varchar_limits("safety_controls", mat["safety_controls"])
+        _assert_rows_fit_varchar_limits("environmental_metrics", mat["environmental_metrics"])
+
+    for route in ROUTES_SEED:
+        _assert_rows_fit_varchar_limits("route_inputs", route["inputs"])
+        _assert_rows_fit_varchar_limits("route_outputs", route["outputs"])
+        _assert_rows_fit_varchar_limits(
+            "route_products",
+            [{"substitution_potential": sub_pot} for _, sub_pot in route["product_slugs"]],
+        )
+        _assert_rows_fit_varchar_limits("hazards", route["hazards"])
+        _assert_rows_fit_varchar_limits("safety_controls", route["safety_controls"])
+        _assert_rows_fit_varchar_limits("environmental_metrics", route["env_metrics"])
 
 
 def test_seeded_categories_and_materials_count(db_session):
