@@ -181,7 +181,7 @@ export function CompareClient() {
                   onClick={() => toggleRoute(r.slug)}
                   className={`flex items-start justify-between gap-2 rounded-lg border p-2.5 text-left text-xs transition ${
                     active
-                      ? "border-teal-500/55 bg-teal-500/12 text-slate-100"
+                      ? "border-teal-500/55 bg-teal-500/15 text-slate-100"
                       : "border-slate-800 bg-graphite-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200"
                   }`}
                 >
@@ -221,12 +221,19 @@ export function CompareClient() {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-xs leading-relaxed text-slate-300">
-                  {notes.map((n, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
-                      <span>{n}</span>
-                    </li>
-                  ))}
+                  {notes.map((n, idx) => {
+                    const formatted = n
+                      .replace(/\bhazardous_restricted\b/g, "Hazardous / Restricted")
+                      .replace(/\bmoderately_hazardous\b/g, "Moderately Hazardous")
+                      .replace(/\bstandard_controls\b/g, "Standard Controls")
+                      .replace(/\billustrative_pathway\b/g, "Illustrative Pathway");
+                    return (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
+                        <span>{formatted}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </CardContent>
             </Card>
@@ -367,9 +374,14 @@ export function CompareClient() {
                       <td key={r.id} className="p-4 align-top leading-relaxed text-slate-300">
                         <p>{r.energy_considerations}</p>
                         {r.environmental_metrics.map((em) => (
-                          <p key={em.id} className="mt-1.5 text-[11px] text-slate-400">
-                            {em.qualitative_assessment}
-                          </p>
+                          <div key={em.id} className="mt-1.5 text-[11px] text-slate-400">
+                            {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
+                              <span className="mr-1.5 font-mono font-semibold text-emerald-300">
+                                {em.value_numeric} {em.unit ?? ""} ·
+                              </span>
+                            )}
+                            <span>{em.qualitative_assessment}</span>
+                          </div>
                         ))}
                       </td>
                     ))}

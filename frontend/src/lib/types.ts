@@ -329,6 +329,7 @@ export interface UserProfile {
   role: string;
   organization: string | null;
   is_active: boolean;
+  email_verified?: boolean;
   created_at: string;
 }
 
@@ -395,4 +396,5 @@ export interface HealthStatus {
   vision_configured: boolean;
   vision_provider: string;
   pubchem_enabled: boolean;
+  demo_login_enabled?: boolean;
 }

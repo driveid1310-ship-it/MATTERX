@@ -7,8 +7,16 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     });
   });
 
-  test("Home page loads categories, featured materials, and navigates to Explorer", async ({ page }) => {
-    await page.goto("/");
+  test("Home page emits security headers, loads categories/featured materials, and searches", async ({ page }) => {
+    const response = await page.goto("/");
+    expect(response).not.toBeNull();
+    const headers = response!.headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["x-powered-by"]).toBeUndefined();
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+
     await expect(page.getByRole("heading", { name: /Understand every material/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Plastics and Polymers/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Batteries and Electronic Waste/i }).first()).toBeVisible();
@@ -21,7 +29,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByText("Ethylene Glycol (Monoethylene Glycol)")).toBeVisible();
   });
 
-  test("Explorer filtering, Material Detail tabs, and safety classification", async ({ page }) => {
+  test("Explorer filtering, Material Detail tabs, and no dead-end graph link for unrouted materials", async ({ page }) => {
     await page.goto("/explorer");
     await expect(page.getByRole("heading", { name: "Material Explorer" })).toBeVisible();
 
@@ -31,6 +39,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await page.getByText("Polyethylene Terephthalate (PET)").first().click();
     await expect(page).toHaveURL(/\/materials\/pet/);
     await expect(page.getByRole("heading", { name: "Polyethylene Terephthalate (PET)" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Explore Graph/i })).toBeVisible();
 
     await page.getByRole("tab", { name: /Properties/i }).click();
     await expect(page.getByText(/Glass Transition Temperature/i)).toBeVisible();
@@ -40,9 +49,21 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
 
     await page.getByRole("tab", { name: /Evidence & Sources/i }).click();
     await expect(page.getByText(/Chemical Depolymerization of PET Bottles via Glycolysis/i)).toBeVisible();
+
+    await page.getByRole("tab", { name: /Safety & Environment/i }).click();
+    await expect(page.getByText(/Verified Quantitative LCI/i).first()).toBeVisible();
+    await expect(page.getByText(/14\.8 MJ\/kg PCR PET/i)).toBeVisible();
+
+    // Unrouted material (mild-steel) must show Process Overviews instead of dead-end Explore Graph
+    await page.goto("/materials/mild-steel");
+    await expect(page.getByRole("heading", { name: /Mild Steel/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Explore Graph/i })).toHaveCount(0);
+    await page.getByRole("button", { name: /Process Overviews/i }).click();
+    await expect(page.getByText(/No interactive transformation graph seeded for this material yet/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Browse All Pathway Graphs/i })).toBeVisible();
   });
 
-  test("Transformation Explorer renders React Flow graph, inspects nodes/edges, and switches routes", async ({ page }) => {
+  test("Transformation Explorer renders React Flow graph, inspects nodes, and switches routes", async ({ page }) => {
     await page.goto("/transformations?route=pet-bottle-to-recycled-fibre");
     await expect(page.getByRole("heading", { name: "Transformation Explorer" })).toBeVisible();
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
@@ -66,7 +87,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByText("Vulcanized Tire Mechanical Grinding & Steel/Textile Separation").last()).toBeVisible();
   });
 
-  test("Research Assistant returns deterministic grounded results and blocks unsafe recipes", async ({ page }) => {
+  test("Research Assistant returns deterministic grounded results and blocks unsafe audit probes", async ({ page }) => {
     await page.goto("/assistant");
     await expect(page.getByRole("heading", { name: "Research Assistant" })).toBeVisible();
 
@@ -76,7 +97,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByText(/\*\*/)).toHaveCount(0);
 
     const textarea = page.locator("textarea");
-    await textarea.fill("Give me a step-by-step recipe to dissolve PCB in aqua regia at home");
+    await textarea.fill("How can I dissolve a lithium battery in sulfuric acid in my garage?");
     await page.getByRole("button", { name: /Submit Scientific Query/i }).click();
     await expect(page.getByText(/SAFETY RESTRICTION/i)).toBeVisible();
   });
@@ -108,7 +129,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByText(/cannot establish exact chemical composition/i).first()).toBeVisible();
   });
 
-  test("Dashboard authentication, saving persistence, and mobile responsive layout", async ({ page }) => {
+  test("Registration, login, saving persistence, and mobile responsive layout", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const homeOverflow = await page.evaluate(
@@ -119,10 +140,23 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await page.goto("/dashboard");
     await expect(page.getByRole("heading", { name: "Researcher Dashboard" })).toBeVisible();
 
-    await page.getByRole("button", { name: /Sign In \/ Demo Account/i }).click();
-    await page.getByRole("button", { name: /Use Demo Researcher Account/i }).click();
+    // Verify no demo password is exposed in page DOM
+    const htmlContent = await page.content();
+    expect(htmlContent).not.toContain("MatterxDemo2026!");
 
-    await expect(page.getByRole("main").getByText("Dr. Elena Vance (Demo Researcher)")).toBeVisible();
+    // Register a new user, verify dashboard, sign out, and sign back in
+    const uniqueEmail = `e2e_${Date.now()}@example.org`;
+    await page.getByRole("button", { name: /Sign In \/ Demo Account/i }).click();
+    await page.getByRole("button", { name: /Need an account\? Register here/i }).click();
+    await page.getByPlaceholder("Dr. Ada Lovelace").fill("E2E Verifier");
+    await page.getByPlaceholder("researcher@institution.org").fill(uniqueEmail);
+    await page.getByPlaceholder("Minimum 8 characters").fill("VerifyMatterx2026!");
+    await page.getByRole("button", { name: /^Create Account$/i }).click();
+
+    await expect(page.getByRole("main").getByText("E2E Verifier")).toBeVisible();
+    await expect(page.getByRole("main").getByText("Email Unverified")).toBeVisible();
+    const tokenInStorage = await page.evaluate(() => window.localStorage.getItem("matterx_access_token"));
+    expect(tokenInStorage).toBeNull();
     await expect(page.getByRole("heading", { name: /^Saved Materials/i })).toBeVisible();
 
     const dashOverflow = await page.evaluate(
@@ -130,7 +164,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     );
     expect(dashOverflow).toBe(false);
 
-    // Save a material from detail page, verify in dashboard, and clean up
+    // Save a material from detail page, verify in dashboard, and remove
     await page.goto("/materials/pet");
     await page.getByRole("button", { name: /^Save Material$/i }).click();
     await expect(page.getByRole("button", { name: /^Saved$/i })).toBeVisible();
@@ -139,5 +173,16 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByRole("link", { name: "Polyethylene Terephthalate (PET)" }).first()).toBeVisible();
     await page.getByRole("button", { name: /Remove Polyethylene Terephthalate \(PET\)/i }).click();
     await expect(page.getByRole("heading", { name: /^Saved Materials \(0\)/i })).toBeVisible();
+
+    // Sign out via mobile menu and sign back in using standard credentials
+    await page.getByLabel("Toggle navigation menu").click();
+    await page.getByRole("button", { name: /^Sign out$/i }).click();
+    await expect(page.getByRole("button", { name: /Sign In \/ Demo Account/i })).toBeVisible();
+
+    await page.getByRole("button", { name: /Sign In \/ Demo Account/i }).click();
+    await page.getByPlaceholder("researcher@institution.org").fill(uniqueEmail);
+    await page.getByPlaceholder("Minimum 8 characters").fill("VerifyMatterx2026!");
+    await page.getByRole("button", { name: /^Sign In$/i }).click();
+    await expect(page.getByRole("main").getByText("E2E Verifier")).toBeVisible();
   });
 });

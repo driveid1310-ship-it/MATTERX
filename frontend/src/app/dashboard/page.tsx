@@ -28,11 +28,82 @@ import { getLocalRecentMaterials, type LocalRecentMaterial } from "@/lib/recent"
 import type { DashboardSummary } from "@/lib/types";
 
 export default function DashboardPage() {
-  const { user, loading: authLoading, openAuthModal } = useAuth();
+  const { user, loading: authLoading, demoEnabled, openAuthModal, logoutAll, refreshUser } = useAuth();
   const [data, setData] = React.useState<DashboardSummary | null>(null);
   const [localRecents, setLocalRecents] = React.useState<LocalRecentMaterial[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [actionError, setActionError] = React.useState<string | null>(null);
+  const [actionNotice, setActionNotice] = React.useState<string | null>(null);
+  const [busyKey, setBusyKey] = React.useState<string | null>(null);
+  const [resetToken, setResetToken] = React.useState<string | null>(null);
+  const [newPassword, setNewPassword] = React.useState("");
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const vToken = params.get("verify_token");
+    const rToken = params.get("reset_token");
+    if (vToken) {
+      matterxApi
+        .verifyEmail(vToken)
+        .then(async (res) => {
+          setActionNotice(res.message);
+          await refreshUser();
+        })
+        .catch((err) => setActionError(err instanceof Error ? err.message : "Email verification failed."));
+    }
+    if (rToken) {
+      setResetToken(rToken);
+    }
+  }, [refreshUser]);
+
+  const handleCompleteReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetToken) return;
+    setBusyKey("reset");
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      const res = await matterxApi.resetPassword(resetToken, newPassword);
+      setActionNotice(res.message);
+      setResetToken(null);
+      setNewPassword("");
+      await refreshUser();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Password reset failed.");
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!user) return;
+    setBusyKey("resend-verify");
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      const res = await matterxApi.resendVerification(user.email);
+      setActionNotice(res.message);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to resend verification email.");
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleLogoutAll = async () => {
+    setBusyKey("logout-all");
+    setActionError(null);
+    try {
+      await logoutAll();
+      setActionNotice("All active sessions have been signed out.");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to revoke all sessions.");
+    } finally {
+      setBusyKey(null);
+    }
+  };
 
   const loadDashboard = React.useCallback(async () => {
     if (!user) return;
@@ -58,13 +129,33 @@ export default function DashboardPage() {
   }, [user, loadDashboard]);
 
   const handleRemoveMaterial = async (slug: string) => {
-    await matterxApi.unsaveMaterial(slug);
-    loadDashboard();
+    setBusyKey(`mat:${slug}`);
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      await matterxApi.unsaveMaterial(slug);
+      setActionNotice("Removed material from saved list.");
+      await loadDashboard();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to remove saved material.");
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   const handleRemoveRoute = async (slug: string) => {
-    await matterxApi.unsaveRoute(slug);
-    loadDashboard();
+    setBusyKey(`route:${slug}`);
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      await matterxApi.unsaveRoute(slug);
+      setActionNotice("Removed transformation route from saved list.");
+      await loadDashboard();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to remove saved route.");
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   if (authLoading) return <LoadingPanel label="Checking researcher session..." />;
@@ -81,6 +172,37 @@ export default function DashboardPage() {
           </p>
         </div>
 
+        {actionError && <ErrorState title="Workspace Action Failed" message={actionError} />}
+        {actionNotice && (
+          <div className="rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2 text-xs text-teal-200">
+            {actionNotice}
+          </div>
+        )}
+
+        {resetToken && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Complete Password Reset</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleCompleteReset} className="flex flex-wrap items-center gap-3">
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New password (min 8 chars)"
+                  className="h-9 min-w-[240px] rounded-lg border border-slate-700 bg-graphite-950 px-3 text-xs text-slate-100"
+                />
+                <Button type="submit" size="sm" disabled={busyKey === "reset"}>
+                  Update Password
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
         <Card className="glass-panel">
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div className="space-y-1">
@@ -88,11 +210,13 @@ export default function DashboardPage() {
                 Sign in or create an account
               </h2>
               <p className="text-xs text-slate-400">
-                You can register a new researcher account or click the one-click Demo Researcher button inside the sign-in modal.
+                {demoEnabled
+                  ? "You can register a new researcher account or click the Demo Researcher option inside the sign-in dialog."
+                  : "Sign in with your researcher credentials or register a new account to persist saved items."}
               </p>
             </div>
             <Button onClick={openAuthModal}>
-              <LogIn className="h-4 w-4" /> Sign In / Demo Account
+              <LogIn className="h-4 w-4" /> {demoEnabled ? "Sign In / Demo Account" : "Sign In / Register"}
             </Button>
           </CardContent>
         </Card>
@@ -149,14 +273,64 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="teal">Role: {user.role}</Badge>
-            <Badge variant="emerald">Active Session</Badge>
+            <Badge variant={user.email_verified ? "emerald" : "amber"}>
+              {user.email_verified ? "Email Verified" : "Email Unverified"}
+            </Badge>
+            {!user.email_verified && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busyKey === "resend-verify"}
+                onClick={handleResendVerification}
+              >
+                Resend Verification
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busyKey === "logout-all"}
+              onClick={handleLogoutAll}
+            >
+              Sign Out All Sessions
+            </Button>
           </div>
         </CardContent>
       </Card>
 
+      {resetToken && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Complete Password Reset</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleCompleteReset} className="flex flex-wrap items-center gap-3">
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="New password (min 8 chars)"
+                className="h-9 min-w-[240px] rounded-lg border border-slate-700 bg-graphite-950 px-3 text-xs text-slate-100"
+              />
+              <Button type="submit" size="sm" disabled={busyKey === "reset"}>
+                Update Password
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
       {error && <ErrorState message={error} onRetry={loadDashboard} />}
+      {actionError && <ErrorState title="Workspace Action Failed" message={actionError} />}
+      {actionNotice && (
+        <div className="rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2 text-xs text-teal-200">
+          {actionNotice}
+        </div>
+      )}
 
       {loading || !data ? (
         <LoadingPanel label="Loading saved researcher workspace..." />
@@ -194,12 +368,14 @@ export default function DashboardPage() {
                         {sm.name}
                       </Link>
                       <div className="text-slate-400">{sm.category.replace(/-/g, " ")}</div>
+                      {sm.notes && <p className="mt-1 text-[11px] text-slate-300">{sm.notes}</p>}
                     </div>
                     <button
                       type="button"
+                      disabled={busyKey === `mat:${sm.slug}`}
                       onClick={() => handleRemoveMaterial(sm.slug)}
                       aria-label={`Remove ${sm.name}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300"
+                      className="rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300 disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -245,12 +421,14 @@ export default function DashboardPage() {
                         <span>·</span>
                         <span>{sr.maturity_level}</span>
                       </div>
+                      {sr.notes && <p className="mt-1 text-[11px] text-slate-300">{sr.notes}</p>}
                     </div>
                     <button
                       type="button"
+                      disabled={busyKey === `route:${sr.slug}`}
                       onClick={() => handleRemoveRoute(sr.slug)}
                       aria-label={`Remove ${sr.title}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300"
+                      className="rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300 disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

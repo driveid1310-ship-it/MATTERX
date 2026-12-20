@@ -219,13 +219,18 @@ export default function ScannerPage() {
                 </Button>
               </form>
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {["plastics-polymers", "metals-alloys", "glass-ceramics", "batteries-ewaste"].map((cat) => (
+                {[
+                  { slug: "plastics-polymers", label: "Plastics & Polymers" },
+                  { slug: "metals-alloys", label: "Metals & Alloys" },
+                  { slug: "glass-ceramics", label: "Glass & Ceramics" },
+                  { slug: "batteries-ewaste", label: "Batteries & E-Waste" },
+                ].map((cat) => (
                   <Link
-                    key={cat}
-                    href={`/explorer?category=${cat}`}
+                    key={cat.slug}
+                    href={`/explorer?category=${cat.slug}`}
                     className="rounded border border-slate-800 bg-graphite-950 px-2.5 py-1 text-[11px] text-slate-300 hover:border-teal-500/45 hover:text-teal-300"
                   >
-                    {cat.replace(/-/g, " ")}
+                    {cat.label}
                   </Link>
                 ))}
               </div>

@@ -46,6 +46,8 @@ export default function MaterialDetailPage() {
   const [activeTab, setActiveTab] = React.useState("overview");
   const [saved, setSaved] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = React.useState<string | null>(null);
   const [pubchemLoading, setPubchemLoading] = React.useState(false);
   const [pubchemData, setPubchemData] = React.useState<{
     ok: boolean;
@@ -104,14 +106,20 @@ export default function MaterialDetailPage() {
       return;
     }
     setSaving(true);
+    setSaveError(null);
+    setSaveNotice(null);
     try {
       if (saved) {
         await matterxApi.unsaveMaterial(material.slug);
         setSaved(false);
+        setSaveNotice("Removed from saved materials.");
       } else {
         await matterxApi.saveMaterial(material.slug);
         setSaved(true);
+        setSaveNotice("Saved to your Researcher Dashboard.");
       }
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : "Could not update saved material state.");
     } finally {
       setSaving(false);
     }
@@ -172,18 +180,30 @@ export default function MaterialDetailPage() {
               <MessageSquareText className="h-3.5 w-3.5" /> Ask Assistant
             </Button>
           </Link>
-          <Link href={`/transformations?material=${encodeURIComponent(material.slug)}`}>
-            <Button variant="secondary" size="sm">
-              <GitBranch className="h-3.5 w-3.5" /> Explore Graph
+          {material.routes.length > 0 ? (
+            <Link href={`/transformations?material=${encodeURIComponent(material.slug)}`}>
+              <Button variant="secondary" size="sm">
+                <GitBranch className="h-3.5 w-3.5" /> Explore Graph
+              </Button>
+            </Link>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setActiveTab("pathways")}
+            >
+              <GitBranch className="h-3.5 w-3.5" /> Process Overviews
             </Button>
-          </Link>
+          )}
           <Button
             variant={saved ? "secondary" : "primary"}
             size="sm"
             disabled={saving}
             onClick={toggleSave}
           >
-            {saved ? (
+            {saving ? (
+              <>Saving...</>
+            ) : saved ? (
               <>
                 <BookmarkCheck className="h-3.5 w-3.5 text-teal-400" /> Saved
               </>
@@ -195,6 +215,19 @@ export default function MaterialDetailPage() {
           </Button>
         </div>
       </div>
+
+      {saveError && (
+        <ErrorState
+          title="Workspace Update Failed"
+          message={saveError}
+          onRetry={() => setSaveError(null)}
+        />
+      )}
+      {saveNotice && (
+        <div className="rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2 text-xs text-teal-200">
+          {saveNotice}
+        </div>
+      )}
 
       {/* Hero Summary Card */}
       <section className="glass-panel rounded-2xl p-6">
@@ -512,8 +545,22 @@ export default function MaterialDetailPage() {
             <CardContent>
               {material.routes.length === 0 ? (
                 <EmptyState
-                  title="No transformation routes seeded for this material yet"
-                  description="Overview mechanisms are documented above; detailed multi-node routes can be explored across similar category materials."
+                  title="No interactive transformation graph seeded for this material yet"
+                  description="Scientific breakdown, dissolution, recycling, and transformation overviews are documented above. Browse existing transformation graphs across related materials or ask the Research Assistant."
+                  action={
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Link href="/transformations">
+                        <Button variant="secondary" size="sm">
+                          <GitBranch className="h-3.5 w-3.5" /> Browse All Pathway Graphs
+                        </Button>
+                      </Link>
+                      <Link href={`/assistant?material=${encodeURIComponent(material.slug)}`}>
+                        <Button variant="primary" size="sm">
+                          <MessageSquareText className="h-3.5 w-3.5" /> Ask Research Assistant
+                        </Button>
+                      </Link>
+                    </div>
+                  }
                 />
               ) : (
                 <div className="grid gap-3 md:grid-cols-2">
@@ -610,11 +657,20 @@ export default function MaterialDetailPage() {
               ) : (
                 material.environmental_metrics.map((em) => (
                   <div key={em.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-slate-100">{em.metric_name}</span>
                       <Badge variant={em.is_verified_quantitative ? "emerald" : "teal"}>
-                        {em.is_verified_quantitative ? "Quantitative" : "Qualitative Assessment"}
+                        {em.is_verified_quantitative ? "Verified Quantitative LCI" : "Qualitative / Bounds Unknown"}
                       </Badge>
+                    </div>
+                    {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
+                      <div className="mt-2 rounded-md border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 font-mono text-sm font-semibold text-emerald-300">
+                        {em.value_numeric} {em.unit ?? ""}
+                      </div>
+                    )}
+                    <div className="mt-1.5 text-[11px] text-slate-400">
+                      Boundary / Scope: <span className="text-slate-300">{em.scope}</span>
+                      {em.geographic_scope ? ` · Geography: ${em.geographic_scope}` : ""}
                     </div>
                     <p className="mt-1.5 leading-relaxed text-slate-300">{em.qualitative_assessment}</p>
                     <p className="mt-1.5 text-[11px] text-amber-300/90">Uncertainty: {em.uncertainty_note}</p>

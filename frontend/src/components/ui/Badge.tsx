@@ -9,7 +9,7 @@ const BADGE_CLASSES: Record<NonNullable<BadgeProps["variant"]>, string> = {
   teal: "border-teal-500/35 bg-teal-500/10 text-teal-300",
   cyan: "border-cyan-500/35 bg-cyan-500/10 text-cyan-300",
   emerald: "border-emerald-500/35 bg-emerald-500/10 text-emerald-300",
-  amber: "border-amber-500/40 bg-amber-500/12 text-amber-200",
+  amber: "border-amber-500/40 bg-amber-500/15 text-amber-200",
   rose: "border-rose-500/40 bg-rose-500/15 text-rose-300",
   sky: "border-sky-500/35 bg-sky-500/10 text-sky-300",
 };

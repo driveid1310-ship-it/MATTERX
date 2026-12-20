@@ -59,6 +59,8 @@ export function TransformationsClient() {
   const [loadingDetail, setLoadingDetail] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [saved, setSaved] = React.useState(false);
+  const [savingRoute, setSavingRoute] = React.useState(false);
+  const [routeSaveError, setRouteSaveError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     setMaterialFilter(initialMaterial);
@@ -145,12 +147,20 @@ export function TransformationsClient() {
       openAuthModal();
       return;
     }
-    if (saved) {
-      await matterxApi.unsaveRoute(routeDetail.slug);
-      setSaved(false);
-    } else {
-      await matterxApi.saveRoute(routeDetail.slug);
-      setSaved(true);
+    setSavingRoute(true);
+    setRouteSaveError(null);
+    try {
+      if (saved) {
+        await matterxApi.unsaveRoute(routeDetail.slug);
+        setSaved(false);
+      } else {
+        await matterxApi.saveRoute(routeDetail.slug);
+        setSaved(true);
+      }
+    } catch (err) {
+      setRouteSaveError(err instanceof Error ? err.message : "Failed to update saved route.");
+    } finally {
+      setSavingRoute(false);
     }
   };
 
@@ -172,8 +182,10 @@ export function TransformationsClient() {
                 <GitCompareArrows className="h-3.5 w-3.5" /> Compare Route
               </Button>
             </Link>
-            <Button variant={saved ? "secondary" : "primary"} size="sm" onClick={toggleSaveRoute}>
-              {saved ? (
+            <Button variant={saved ? "secondary" : "primary"} size="sm" disabled={savingRoute} onClick={toggleSaveRoute}>
+              {savingRoute ? (
+                <>Saving...</>
+              ) : saved ? (
                 <>
                   <BookmarkCheck className="h-3.5 w-3.5 text-teal-400" /> Saved Route
                 </>
@@ -252,24 +264,36 @@ export function TransformationsClient() {
       </div>
 
       {error && <ErrorState message={error} onRetry={loadRoutes} />}
+      {routeSaveError && <ErrorState title="Workspace Action Failed" message={routeSaveError} />}
 
       {loadingDetail || (loadingList && !routeDetail) ? (
         <LoadingPanel label="Rendering interactive transformation graph..." />
       ) : !routeDetail ? (
         <EmptyState
-          title="No transformation routes match these filters"
-          description="Clear the material or process category filter to view documented pathways."
+          title={
+            materialFilter
+              ? `No interactive graph pathways seeded yet for '${materialFilter}'`
+              : "No transformation routes match these filters"
+          }
+          description="Narrative degradation, dissolution, and recycling overviews are available in the material dossier, or you can view all 19 documented transformation graphs."
           action={
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setMaterialFilter("");
-                setProcCatFilter("");
-              }}
-            >
-              Reset Filters
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              {materialFilter && (
+                <Link href={`/materials/${encodeURIComponent(materialFilter)}`}>
+                  <Button variant="primary" size="sm">Open Material Dossier</Button>
+                </Link>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setMaterialFilter("");
+                  setProcCatFilter("");
+                }}
+              >
+                Show All Documented Routes
+              </Button>
+            </div>
           }
         />
       ) : (

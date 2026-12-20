@@ -35,7 +35,7 @@ function PathwayNode({ data, selected }: NodeProps<Node<PathwayNodePayload>>) {
 
   return (
     <div
-      className={`min-w-[205px] max-w-[235px] rounded-xl border px-3.5 py-2.5 shadow-lg transition-all ${style} ${
+      className={`min-w-[190px] max-w-[215px] rounded-xl border px-3 py-2.5 shadow-lg transition-all ${style} ${
         selected ? "ring-2 ring-teal-400" : ""
       }`}
     >
@@ -76,7 +76,7 @@ export function TransformationGraph({
       (route.graph_metadata?.nodes || []).map((n) => ({
         id: n.id,
         type: "pathwayNode",
-        position: { x: n.x, y: n.y },
+        position: { x: Math.round(n.x * 1.5), y: n.y },
         data: {
           label: n.label,
           subtitle: n.subtitle,
@@ -102,8 +102,10 @@ export function TransformationGraph({
             strokeWidth: 2,
             strokeDasharray: isIllustrative ? "6 4" : undefined,
           },
-          labelStyle: { fill: "#cbd5e1", fontSize: 11, fontWeight: 500 },
-          labelBgStyle: { fill: "#0c1118", fillOpacity: 0.9 },
+          labelStyle: { fill: "#e2e8f0", fontSize: 10.5, fontWeight: 500 },
+          labelBgStyle: { fill: "#0c1118", fillOpacity: 0.94 },
+          labelBgPadding: [6, 3] as [number, number],
+          labelBgBorderRadius: 4,
           markerEnd: {
             type: MarkerType.ArrowClosed,
             color: isIllustrative ? "#f59e0b" : "#14b8a6",
@@ -119,13 +121,15 @@ export function TransformationGraph({
   );
 
   return (
-    <div className="h-[420px] w-full overflow-hidden rounded-xl border border-slate-800 bg-graphite-950">
+    <div className="h-[340px] w-full overflow-hidden rounded-xl border border-slate-800 bg-graphite-950 sm:h-[420px]">
       <ReactFlow
+        key={route.id}
         nodes={nodes}
         edges={edges}
         nodeTypes={NODE_TYPES}
+        minZoom={0.2}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.16 }}
         onNodeClick={(_evt, node) => {
           onSelectItem({
             kind: "node",
@@ -149,7 +153,12 @@ export function TransformationGraph({
       >
         <Background color="rgba(148, 163, 184, 0.14)" gap={24} />
         <Controls />
-        <MiniMap nodeColor="#14b8a6" maskColor="rgba(8, 11, 16, 0.78)" />
+        <MiniMap
+          className="!hidden sm:!block !border !border-slate-700 !bg-graphite-900"
+          nodeColor="#2dd4bf"
+          nodeStrokeColor="#0f766e"
+          maskColor="rgba(10, 14, 22, 0.72)"
+        />
       </ReactFlow>
     </div>
   );

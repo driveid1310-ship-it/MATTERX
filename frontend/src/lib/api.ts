@@ -16,23 +16,28 @@ import type {
 
 const API_BASE =
   typeof window !== "undefined"
-    ? process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+    ? process.env.NEXT_PUBLIC_USE_DIRECT_API === "true" && process.env.NEXT_PUBLIC_API_URL
+      ? process.env.NEXT_PUBLIC_API_URL
+      : ""
+    : process.env.BACKEND_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-const TOKEN_STORAGE_KEY = "matterx_access_token";
+const LEGACY_TOKEN_STORAGE_KEY = "matterx_access_token";
+const CSRF_COOKIE_NAME = "matterx_csrf_token";
 
-export function getStoredToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+export function clearLegacyStoredToken(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage access issues
+  }
 }
 
-export function setStoredToken(token: string | null): void {
-  if (typeof window === "undefined") return;
-  if (token) {
-    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  } else {
-    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
-  }
+function getCookieValue(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
 }
 
 export class ApiError extends Error {
@@ -46,25 +51,74 @@ export class ApiError extends Error {
   }
 }
 
+let inFlightRefresh: Promise<boolean> | null = null;
+
+async function attemptCookieRefresh(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  if (inFlightRefresh) return inFlightRefresh;
+
+  inFlightRefresh = (async () => {
+    try {
+      const headers = new Headers({ "Content-Type": "application/json" });
+      const csrf = getCookieValue(CSRF_COOKIE_NAME);
+      if (csrf) headers.set("X-CSRF-Token", csrf);
+      const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        cache: "no-store",
+        body: JSON.stringify({}),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
 async function apiFetch<T>(
   path: string,
-  options: RequestInit & { auth?: boolean } = {}
+  options: RequestInit & { auth?: boolean; _retriedRefresh?: boolean } = {}
 ): Promise<T> {
-  const { auth = false, headers: customHeaders, ...rest } = options;
+  const { auth = false, _retriedRefresh = false, headers: customHeaders, ...rest } = options;
+  const method = (rest.method || "GET").toUpperCase();
   const headers = new Headers(customHeaders);
   if (!(rest.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const token = getStoredToken();
-  if (token && (auth || path.startsWith("/api/v1/materials/search") || path.startsWith("/api/v1/auth"))) {
-    headers.set("Authorization", `Bearer ${token}`);
+  if (typeof window !== "undefined" && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const csrf = getCookieValue(CSRF_COOKIE_NAME);
+    if (csrf) {
+      headers.set("X-CSRF-Token", csrf);
+    }
   }
 
   const res = await fetch(`${API_BASE}${path}`, {
     ...rest,
     headers,
+    credentials: "include",
     cache: "no-store",
   });
+
+  if (
+    res.status === 401 &&
+    typeof window !== "undefined" &&
+    !_retriedRefresh &&
+    !path.startsWith("/api/v1/auth/login") &&
+    !path.startsWith("/api/v1/auth/register") &&
+    !path.startsWith("/api/v1/auth/demo") &&
+    !path.startsWith("/api/v1/auth/refresh") &&
+    (auth || path === "/api/v1/auth/me")
+  ) {
+    const refreshed = await attemptCookieRefresh();
+    if (refreshed) {
+      return apiFetch<T>(path, { ...options, _retriedRefresh: true });
+    }
+  }
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
@@ -193,10 +247,55 @@ export const matterxApi = {
       body: JSON.stringify({ email, password }),
     }),
 
-  register: (payload: { email: string; full_name: string; password: string; organization?: string }) =>
-    apiFetch<{ access_token: string; token_type: string; user: UserProfile }>("/api/v1/auth/register", {
+  demoLogin: () =>
+    apiFetch<{ access_token: string; token_type: string; user: UserProfile }>("/api/v1/auth/demo", {
       method: "POST",
-      body: JSON.stringify(payload),
+    }),
+
+  register: (payload: { email: string; full_name: string; password: string; organization?: string }) =>
+    apiFetch<{ access_token: string; token_type: string; email_verification_sent?: boolean; user: UserProfile }>(
+      "/api/v1/auth/register",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  logout: () =>
+    apiFetch<{ message: string }>("/api/v1/auth/logout", {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify({}),
+    }),
+
+  logoutAll: () =>
+    apiFetch<{ message: string }>("/api/v1/auth/logout-all", {
+      method: "POST",
+      auth: true,
+    }),
+
+  forgotPassword: (email: string) =>
+    apiFetch<{ message: string; email_dispatched?: boolean | null }>("/api/v1/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  resetPassword: (token: string, newPassword: string) =>
+    apiFetch<{ message: string }>("/api/v1/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, new_password: newPassword }),
+    }),
+
+  verifyEmail: (token: string) =>
+    apiFetch<{ message: string }>("/api/v1/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
+
+  resendVerification: (email: string) =>
+    apiFetch<{ message: string; email_dispatched?: boolean | null }>("/api/v1/auth/verify-email/resend", {
+      method: "POST",
+      body: JSON.stringify({ email }),
     }),
 
   me: () => apiFetch<UserProfile>("/api/v1/auth/me", { auth: true }),
