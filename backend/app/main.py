@@ -29,27 +29,56 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
     )
 
     @app.middleware("http")
-    async def request_logging_middleware(request: Request, call_next):
+    async def security_and_logging_middleware(request: Request, call_next):
         start = time.perf_counter()
         response = await call_next(request)
         elapsed_ms = (time.perf_counter() - start) * 1000.0
         logger.info("%s %s -> %d (%.1fms)", request.method, request.url.path, response.status_code, elapsed_ms)
+
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        if request.url.path in ("/docs", "/redoc"):
+            response.headers.setdefault(
+                "Content-Security-Policy",
+                "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'",
+            )
+        else:
+            response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        if settings.is_production:
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return response
 
     @app.exception_handler(HTTPException)
     async def http_exception_handler(_request: Request, exc: HTTPException) -> JSONResponse:
+        code = "rate_limit_exceeded" if exc.status_code == 429 else f"http_{exc.status_code}"
+        if isinstance(exc.detail, dict):
+            message = str(exc.detail.get("message") or "Request error")
+            details = exc.detail
+        elif isinstance(exc.detail, str):
+            message = exc.detail
+            details = None
+        else:
+            message = "Request error"
+            details = exc.detail
+
         return JSONResponse(
             status_code=exc.status_code,
+            headers=exc.headers,
             content={
                 "error": {
-                    "code": f"http_{exc.status_code}",
-                    "message": exc.detail if isinstance(exc.detail, str) else "Request error",
-                    "details": exc.detail if not isinstance(exc.detail, str) else None,
+                    "code": code,
+                    "message": message,
+                    "details": details,
                 }
             },
         )

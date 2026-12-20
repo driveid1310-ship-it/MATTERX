@@ -6,8 +6,32 @@ import httpx
 
 from app.core.config import get_settings
 from app.core.logging import logger
+from app.models.source import VECTOR_EMBEDDING_DIM
 
-VECTOR_DIM = 128
+VECTOR_DIM = VECTOR_EMBEDDING_DIM
+
+
+def normalize_l2(vec: list[float]) -> list[float]:
+    """L2-normalize a dense vector safely without zero division."""
+    norm = math.sqrt(sum(v * v for v in vec))
+    if norm == 0.0:
+        return [0.0] * len(vec)
+    return [round(v / norm, 6) for v in vec]
+
+
+def fit_vector_dim(vec: list[float], target_dim: int = VECTOR_DIM) -> list[float]:
+    """Map an arbitrary-length embedding deterministically into the fixed pgvector dimension."""
+    if not vec:
+        return [0.0] * target_dim
+    if len(vec) == target_dim:
+        return normalize_l2(vec)
+    projected = [0.0] * target_dim
+    for i, val in enumerate(vec):
+        digest = hashlib.blake2b(f"proj:{i}".encode(), digest_size=6).digest()
+        idx = int.from_bytes(digest[:4], "little") % target_dim
+        sign = 1.0 if (digest[4] & 1) == 0 else -1.0
+        projected[idx] += sign * float(val)
+    return normalize_l2(projected)
 
 
 def _deterministic_vector(text: str, dim: int = VECTOR_DIM) -> list[float]:
@@ -30,10 +54,7 @@ def _deterministic_vector(text: str, dim: int = VECTOR_DIM) -> list[float]:
         sign = 1.0 if (digest[4] & 1) == 0 else -1.0
         vec[idx] += sign * weight
 
-    norm = math.sqrt(sum(v * v for v in vec))
-    if norm == 0.0:
-        return vec
-    return [round(v / norm, 6) for v in vec]
+    return normalize_l2(vec)
 
 
 def cosine_similarity(a: list[float], b: list[float]) -> float:
@@ -49,7 +70,7 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
 
 
 async def embed_text(text: str) -> tuple[list[float], str]:
-    """Generate an embedding via configured provider or deterministic local vector fallback."""
+    """Generate a fixed-dimension embedding via configured provider or deterministic local vector."""
     settings = get_settings()
     if settings.is_embedding_configured:
         provider = settings.embedding_provider.strip().lower()
@@ -66,7 +87,7 @@ async def embed_text(text: str) -> tuple[list[float], str]:
                     resp.raise_for_status()
                     emb = resp.json().get("embedding", [])
                     if emb:
-                        return emb, f"ollama:{model}"
+                        return fit_vector_dim([float(x) for x in emb]), f"ollama:{model}"
                 else:
                     resp = await client.post(
                         f"{base_url}/embeddings",
@@ -76,7 +97,7 @@ async def embed_text(text: str) -> tuple[list[float], str]:
                     resp.raise_for_status()
                     data = resp.json().get("data", [])
                     if data and data[0].get("embedding"):
-                        return data[0]["embedding"], f"openai_compatible:{model}"
+                        return fit_vector_dim([float(x) for x in data[0]["embedding"]]), f"openai_compatible:{model}"
         except Exception as exc:
             logger.warning("External embedding provider failed; falling back to local lexical vector: %s", exc)
 

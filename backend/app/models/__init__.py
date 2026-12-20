@@ -15,11 +15,14 @@ from app.models.transformation import (
     RouteProduct,
     TransformationRoute,
 )
-from app.models.user import User
+from app.models.user import AuthActionToken, RevokedToken, User, UserSession
 from app.models.workspace import RecentView, SavedMaterial, SavedRoute, SearchHistory
 
 __all__ = [
     "User",
+    "UserSession",
+    "RevokedToken",
+    "AuthActionToken",
     "MaterialCategory",
     "Material",
     "MaterialAlias",

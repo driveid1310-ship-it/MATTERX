@@ -1,6 +1,8 @@
 import hashlib
 import hmac
 import os
+import secrets
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -10,6 +12,8 @@ from app.core.config import get_settings
 
 ALGORITHM = "HS256"
 PBKDF2_ITERATIONS = 260_000
+_DUMMY_SALT = b"matterx-dummy-01"
+_DUMMY_HASH = hashlib.pbkdf2_hmac("sha256", b"dummy-password-for-timing", _DUMMY_SALT, PBKDF2_ITERATIONS)
 
 
 def hash_password(password: str) -> str:
@@ -35,14 +39,34 @@ def verify_password(password: str, stored_hash: str) -> bool:
     return hmac.compare_digest(candidate, expected)
 
 
-def create_access_token(subject: str, extra_claims: dict[str, Any] | None = None) -> str:
-    """Create a signed JWT access token."""
+def dummy_password_verify(password: str) -> None:
+    """Consume equivalent CPU time when email lookup misses to resist timing enumeration."""
+    candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), _DUMMY_SALT, PBKDF2_ITERATIONS)
+    hmac.compare_digest(candidate, _DUMMY_HASH)
+
+
+def create_access_token(
+    subject: str,
+    extra_claims: dict[str, Any] | None = None,
+    *,
+    token_version: int = 1,
+) -> tuple[str, str, datetime]:
+    """Create a signed JWT access token returning (token, jti, expires_at)."""
     settings = get_settings()
-    expire = datetime.now(UTC) + timedelta(minutes=settings.access_token_expire_minutes)
-    payload: dict[str, Any] = {"sub": subject, "exp": expire, "iat": datetime.now(UTC)}
+    now = datetime.now(UTC)
+    expire = now + timedelta(minutes=settings.access_token_expire_minutes)
+    jti = str(uuid.uuid4())
+    payload: dict[str, Any] = {
+        "sub": subject,
+        "jti": jti,
+        "tv": token_version,
+        "exp": expire,
+        "iat": now,
+    }
     if extra_claims:
         payload.update(extra_claims)
-    return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
+    token = jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
+    return token, jti, expire
 
 
 def decode_access_token(token: str) -> dict[str, Any] | None:
@@ -52,3 +76,18 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
         return jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
     except jwt.PyJWTError:
         return None
+
+
+def generate_opaque_token(nbytes: int = 36) -> str:
+    """Generate a cryptographically random URL-safe opaque token."""
+    return secrets.token_urlsafe(nbytes)
+
+
+def hash_opaque_token(raw_token: str, *, purpose: str = "session") -> str:
+    """Compute a domain-separated HMAC-SHA256 digest of an opaque secret token."""
+    settings = get_settings()
+    return hmac.new(
+        settings.secret_key.encode(),
+        f"{purpose}:{raw_token}".encode(),
+        hashlib.sha256,
+    ).hexdigest()

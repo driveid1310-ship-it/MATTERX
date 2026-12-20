@@ -1,10 +1,13 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.enums import new_uuid, utcnow
+
+VECTOR_EMBEDDING_DIM = 128
 
 
 class Source(Base):
@@ -48,9 +51,18 @@ class EvidenceLink(Base):
 
 
 class KnowledgeChunk(Base):
-    """Indexed scientific passage with vector representation for RAG retrieval across PostgreSQL/SQLite."""
+    """Indexed scientific passage storing both JSON fallback and native pgvector(128) embeddings."""
 
     __tablename__ = "knowledge_chunks"
+    __table_args__ = (
+        Index(
+            "ix_knowledge_chunks_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_with={"m": 16, "ef_construction": 64},
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     entity_type: Mapped[str] = mapped_column(String(48), index=True, nullable=False)
@@ -63,5 +75,9 @@ class KnowledgeChunk(Base):
     title: Mapped[str] = mapped_column(String(240), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     embedding_json: Mapped[list[float]] = mapped_column(JSON, default=list, nullable=False)
+    embedding: Mapped[list[float] | None] = mapped_column(
+        Vector(VECTOR_EMBEDDING_DIM).with_variant(JSON(), "sqlite"),
+        nullable=True,
+    )
     embedding_model: Mapped[str] = mapped_column(String(80), default="lexical_hash_v1", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

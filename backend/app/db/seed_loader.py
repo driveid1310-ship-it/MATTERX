@@ -5,6 +5,7 @@ import asyncio
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.logging import logger
 from app.core.security import hash_password
@@ -31,7 +32,7 @@ from app.models import (
     TransformationRoute,
     User,
 )
-from app.services.embedding_service import embed_text
+from app.services.embedding_service import VECTOR_DIM, embed_text, fit_vector_dim
 
 
 async def _seed_knowledge_chunk(
@@ -43,42 +44,60 @@ async def _seed_knowledge_chunk(
     source_id: str | None = None,
 ) -> None:
     vec, model_name = await embed_text(f"{title}\n{content}")
+    fitted = fit_vector_dim(vec, VECTOR_DIM)
     chunk = KnowledgeChunk(
         entity_type=entity_type,
         entity_id=entity_id,
         source_id=source_id,
         title=title,
         content=content,
-        embedding_json=vec,
+        embedding_json=fitted,
+        embedding=fitted,
         embedding_model=model_name,
     )
     db.add(chunk)
 
 
-async def seed_database(db: Session) -> dict[str, int]:
-    """Seed categories, sources, processes, products, 35 materials, 14+ routes, and RAG chunks."""
-    existing_count = db.query(Material).count()
-    if existing_count >= len(MATERIALS_SEED):
-        logger.info("Database already seeded (%d materials present). Skipping seed.", existing_count)
-        return {
-            "materials": existing_count,
-            "routes": db.query(TransformationRoute).count(),
-            "sources": db.query(Source).count(),
-        }
+async def backfill_knowledge_chunk_vectors(db: Session) -> int:
+    """Ensure every KnowledgeChunk populates fixed-dim vector storage without losing existing data."""
+    updated = 0
+    chunks = list(db.scalars(select(KnowledgeChunk)).all())
+    for chunk in chunks:
+        if chunk.embedding is None or len(chunk.embedding) != VECTOR_DIM:
+            if chunk.embedding_json and len(chunk.embedding_json) > 0:
+                chunk.embedding = fit_vector_dim([float(x) for x in chunk.embedding_json], VECTOR_DIM)
+            else:
+                vec, model_name = await embed_text(f"{chunk.title}\n{chunk.content}")
+                fitted = fit_vector_dim(vec, VECTOR_DIM)
+                chunk.embedding_json = fitted
+                chunk.embedding = fitted
+                chunk.embedding_model = model_name
+            updated += 1
+    if updated > 0:
+        db.commit()
+    return updated
 
-    # 1. Demo researcher account (for optional Dashboard walkthrough)
-    demo_email = "researcher@matterx.science"
-    demo_user = db.scalar(select(User).where(User.email == demo_email))
-    if not demo_user:
-        demo_user = User(
-            email=demo_email,
-            full_name="Dr. Elena Vance (Demo Researcher)",
-            password_hash=hash_password("MatterxDemo2026!"),
-            role="researcher",
-            organization="MATTERX Materials Lab",
-        )
-        db.add(demo_user)
-        db.flush()
+
+async def seed_database(db: Session, *, enable_demo_account: bool | None = None) -> dict[str, int]:
+    """Idempotently seed/sync categories, sources, processes, products, materials, routes, and vectors."""
+    settings = get_settings()
+    seed_demo = settings.is_demo_account_enabled if enable_demo_account is None else enable_demo_account
+
+    # 1. Optional Demo researcher account (disabled by default in production)
+    if seed_demo:
+        demo_email = settings.demo_account_email.lower().strip()
+        demo_user = db.scalar(select(User).where(User.email == demo_email))
+        if not demo_user:
+            demo_user = User(
+                email=demo_email,
+                full_name="Dr. Elena Vance (Demo Researcher)",
+                password_hash=hash_password(settings.demo_account_password),
+                role="researcher",
+                organization="MATTERX Materials Lab",
+                email_verified=True,
+            )
+            db.add(demo_user)
+            db.flush()
 
     # 2. Categories
     for cat in CATEGORIES_SEED:
@@ -124,12 +143,44 @@ async def seed_database(db: Session) -> dict[str, int]:
             db.flush()
             product_map[prod_data["slug"]] = prod
 
-    # 6. Materials
+    # 6. Materials (idempotent create or incremental metric/evidence sync)
     material_map: dict[str, Material] = {}
     for m in MATERIALS_SEED:
         existing_mat = db.scalar(select(Material).where(Material.slug == m["slug"]))
         if existing_mat:
             material_map[m["slug"]] = existing_mat
+            existing_metric_names = {
+                em.metric_name
+                for em in db.scalars(
+                    select(EnvironmentalMetric).where(EnvironmentalMetric.material_id == existing_mat.id)
+                ).all()
+            }
+            for env in m["environmental_metrics"]:
+                if env["metric_name"] not in existing_metric_names:
+                    db.add(EnvironmentalMetric(material_id=existing_mat.id, **env))
+
+            existing_src_ids = {
+                ev.source_id
+                for ev in db.scalars(
+                    select(EvidenceLink).where(
+                        EvidenceLink.entity_type == "material",
+                        EvidenceLink.entity_id == existing_mat.id,
+                    )
+                ).all()
+            }
+            for skey in m["source_keys"]:
+                src = source_map.get(skey)
+                if src and src.id not in existing_src_ids:
+                    db.add(
+                        EvidenceLink(
+                            source_id=src.id,
+                            entity_type="material",
+                            entity_id=existing_mat.id,
+                            claim_summary=f"Scientific identity, properties, and end-of-life considerations for {existing_mat.name}.",
+                            evidence_strength="authoritative_database" if src.source_type in ("chemical_database", "government_agency", "standards_body") else "systematic_review",
+                            confidence=existing_mat.evidence_quality if existing_mat.evidence_quality in ("high", "moderate", "low") else "moderate",
+                        )
+                    )
             continue
 
         mat = Material(
@@ -320,6 +371,7 @@ async def seed_database(db: Session) -> dict[str, int]:
         )
 
     db.commit()
+    await backfill_knowledge_chunk_vectors(db)
     mats_n = db.query(Material).count()
     routes_n = db.query(TransformationRoute).count()
     sources_n = db.query(Source).count()

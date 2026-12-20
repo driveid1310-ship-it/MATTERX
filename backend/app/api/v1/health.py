@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -11,7 +12,7 @@ router = APIRouter(tags=["Health"])
 
 
 @router.get("/health", response_model=HealthResponse, summary="Service and dependency health status")
-def health_check(db: Session = Depends(get_db)) -> HealthResponse:
+def health_check(db: Session = Depends(get_db)) -> HealthResponse | JSONResponse:
     settings = get_settings()
     db_ok = False
     materials_count = 0
@@ -24,8 +25,8 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse:
     except Exception:
         db_ok = False
 
-    return HealthResponse(
-        status="ok" if db_ok else "degraded",
+    payload = HealthResponse(
+        status="ok" if db_ok else "unhealthy",
         service=settings.app_name,
         version=settings.app_version,
         database_connected=db_ok,
@@ -38,4 +39,8 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse:
         vision_configured=settings.is_vision_configured,
         vision_provider=settings.vision_provider,
         pubchem_enabled=settings.pubchem_enabled,
+        demo_login_enabled=settings.is_demo_account_enabled,
     )
+    if not db_ok:
+        return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content=payload.model_dump())
+    return payload

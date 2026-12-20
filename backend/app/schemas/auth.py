@@ -15,6 +15,32 @@ class UserLogin(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str | None = None
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str | None = None
+
+
+class EmailOnlyRequest(BaseModel):
+    email: EmailStr
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(min_length=12, max_length=256)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=12, max_length=256)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class AuthMessageResponse(BaseModel):
+    message: str
+    email_dispatched: bool | None = None
+
+
 class UserOut(BaseModel):
     id: str
     email: EmailStr
@@ -22,6 +48,7 @@ class UserOut(BaseModel):
     role: str
     organization: str | None = None
     is_active: bool
+    email_verified: bool = False
     created_at: datetime
 
     model_config = {"from_attributes": True}
@@ -29,5 +56,7 @@ class UserOut(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str | None = None
     token_type: str = "bearer"
+    email_verification_sent: bool = False
     user: UserOut

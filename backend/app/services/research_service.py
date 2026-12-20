@@ -1,19 +1,65 @@
 import httpx
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
 from app.core.logging import logger
-from app.models import EvidenceLink, KnowledgeChunk, Material, Source, TransformationRoute
+from app.models import (
+    EvidenceLink,
+    KnowledgeChunk,
+    Material,
+    MaterialCategory,
+    Source,
+    TransformationRoute,
+)
 from app.services.adapters.open_literature import OpenLiteratureAdapter
-from app.services.embedding_service import cosine_similarity, embed_text
-from app.services.material_service import list_materials
-from app.services.safety_service import build_safety_notice, is_hazardous_operational_request
+from app.services.embedding_service import cosine_similarity, embed_text, fit_vector_dim
+from app.services.material_service import _build_material_summary, list_materials
+from app.services.safety_service import (
+    SafetyAssessment,
+    assess_safety_request,
+    build_refusal_response,
+    build_safety_notice,
+    enforce_output_safety,
+)
 
 
-async def _retrieve_chunks(db: Session, query: str, material_slug: str | None = None, top_k: int = 5) -> list[tuple[KnowledgeChunk, float]]:
-    """Retrieve top scientific chunks using embedding cosine similarity + keyword boost."""
+def build_pgvector_similarity_query(query_vector: list[float], *, candidate_limit: int = 20):
+    """Build native pgvector cosine distance (<=>) query compatible with PostgreSQL HNSW index."""
+    fitted = fit_vector_dim(query_vector)
+    distance_expr = KnowledgeChunk.embedding.cosine_distance(fitted).label("cosine_distance")
+    return (
+        select(KnowledgeChunk, distance_expr)
+        .where(KnowledgeChunk.embedding.is_not(None))
+        .order_by(distance_expr.asc())
+        .limit(candidate_limit)
+    )
+
+
+def _score_chunk_terms(
+    ch: KnowledgeChunk,
+    *,
+    sim: float,
+    terms: list[str],
+    target_mat_id: str | None,
+) -> float:
+    lower_blob = f"{ch.title} {ch.content}".lower()
+    keyword_hits = sum(1 for t in terms if t in lower_blob)
+    boost = min(0.45, keyword_hits * 0.08)
+    if target_mat_id and ch.entity_id == target_mat_id:
+        boost += 0.35
+    return sim + boost
+
+
+async def _retrieve_chunks(
+    db: Session,
+    query: str,
+    material_slug: str | None = None,
+    top_k: int = 5,
+) -> list[tuple[KnowledgeChunk, float]]:
+    """Retrieve top scientific chunks using PostgreSQL pgvector cosine similarity or SQLite fallback."""
     query_vec, _ = await embed_text(query)
+    fitted_vec = fit_vector_dim(query_vec)
     terms = [t.lower() for t in query.split() if len(t) >= 3]
 
     target_mat_id: str | None = None
@@ -22,21 +68,67 @@ async def _retrieve_chunks(db: Session, query: str, material_slug: str | None = 
         if mat:
             target_mat_id = mat.id
 
-    chunks = list(db.scalars(select(KnowledgeChunk)).all())
     scored: list[tuple[KnowledgeChunk, float]] = []
+    dialect_name = db.bind.dialect.name if db.bind is not None else "sqlite"
+
+    if dialect_name == "postgresql":
+        try:
+            pg_stmt = build_pgvector_similarity_query(fitted_vec, candidate_limit=max(top_k * 4, 20))
+            pg_rows = db.execute(pg_stmt).all()
+            seen_ids: set[str] = set()
+            for ch, cosine_dist in pg_rows:
+                seen_ids.add(ch.id)
+                sim = max(0.0, 1.0 - float(cosine_dist or 0.0))
+                total_score = _score_chunk_terms(ch, sim=sim, terms=terms, target_mat_id=target_mat_id)
+                if total_score > 0.12 or (target_mat_id and ch.entity_id == target_mat_id):
+                    scored.append((ch, total_score))
+            if target_mat_id:
+                extra_chunks = list(
+                    db.scalars(select(KnowledgeChunk).where(KnowledgeChunk.entity_id == target_mat_id)).all()
+                )
+                for ch in extra_chunks:
+                    if ch.id not in seen_ids:
+                        vec = ch.embedding or ch.embedding_json or []
+                        sim = cosine_similarity(fitted_vec, fit_vector_dim([float(x) for x in vec]) if vec else [])
+                        scored.append((ch, _score_chunk_terms(ch, sim=sim, terms=terms, target_mat_id=target_mat_id)))
+            if scored:
+                scored.sort(key=lambda item: item[1], reverse=True)
+                return scored[:top_k]
+        except Exception as exc:
+            logger.warning("Native pgvector query failed; falling back to in-memory cosine scoring: %s", type(exc).__name__)
+
+    chunks = list(db.scalars(select(KnowledgeChunk)).all())
     for ch in chunks:
-        sim = cosine_similarity(query_vec, ch.embedding_json or [])
-        lower_blob = f"{ch.title} {ch.content}".lower()
-        keyword_hits = sum(1 for t in terms if t in lower_blob)
-        boost = min(0.45, keyword_hits * 0.08)
-        if target_mat_id and ch.entity_id == target_mat_id:
-            boost += 0.35
-        total_score = sim + boost
+        stored = ch.embedding or ch.embedding_json or []
+        sim = cosine_similarity(fitted_vec, fit_vector_dim([float(x) for x in stored]) if stored else [])
+        total_score = _score_chunk_terms(ch, sim=sim, terms=terms, target_mat_id=target_mat_id)
         if total_score > 0.12 or (target_mat_id and ch.entity_id == target_mat_id):
             scored.append((ch, total_score))
 
     scored.sort(key=lambda item: item[1], reverse=True)
     return scored[:top_k]
+
+
+def _load_material_summaries_by_ids(db: Session, material_ids: list[str]) -> list[dict]:
+    if not material_ids:
+        return []
+    mats = list(
+        db.scalars(
+            select(Material)
+            .options(selectinload(Material.aliases))
+            .where(Material.id.in_(material_ids))
+        ).all()
+    )
+    cat_rows = db.execute(select(MaterialCategory.slug, MaterialCategory.name)).all()
+    category_names = {slug: name for slug, name in cat_rows}
+    route_rows = db.execute(
+        select(TransformationRoute.primary_material_id, func.count(TransformationRoute.id))
+        .where(TransformationRoute.primary_material_id.in_(material_ids))
+        .group_by(TransformationRoute.primary_material_id)
+    ).all()
+    route_counts = {mat_id: int(cnt) for mat_id, cnt in route_rows}
+    by_id = {m.id: _build_material_summary(m, category_names, route_counts) for m in mats}
+    return [by_id[mid] for mid in material_ids if mid in by_id]
 
 
 def _collect_related_materials_and_sources(
@@ -68,7 +160,6 @@ def _collect_related_materials_and_sources(
             if r.primary_material_id not in material_ids:
                 material_ids.append(r.primary_material_id)
 
-    # Pull all evidence links for matched materials/routes
     ev_filters = []
     if material_ids:
         ev_filters.append((EvidenceLink.entity_type == "material") & (EvidenceLink.entity_id.in_(material_ids)))
@@ -93,23 +184,18 @@ def _collect_related_materials_and_sources(
                 seen_src.add(src.id)
                 citations.append({"source": src, "relevance_note": "Primary indexed record citation."})
 
-    # Convert matched material IDs into MaterialSummaryOut dicts
-    all_matched_summaries: list[dict] = []
     if material_ids:
-        items, _ = list_materials(db, limit=100, offset=0)
-        by_id = {m["id"]: m for m in items}
-        for mid in material_ids[:5]:
-            if mid in by_id:
-                all_matched_summaries.append(by_id[mid])
+        all_matched_summaries = _load_material_summaries_by_ids(db, material_ids[:5])
     elif query:
-        items, _ = list_materials(db, q=query, limit=4, offset=0)
-        all_matched_summaries.extend(items)
+        all_matched_summaries, _ = list_materials(db, q=query, limit=4, offset=0)
+    else:
+        all_matched_summaries = []
 
     safety_classes = [m["safety_classification"] for m in all_matched_summaries]
     return all_matched_summaries, citations[:8], safety_classes
 
 
-async def _call_configured_llm(question: str, context_blocks: list[str], operational_blocked: bool) -> str | None:
+async def _call_configured_llm(question: str, context_blocks: list[str]) -> str | None:
     settings = get_settings()
     if not settings.is_llm_configured:
         return None
@@ -122,8 +208,6 @@ async def _call_configured_llm(question: str, context_blocks: list[str], operati
         "Never provide actionable recipes, temperatures/reagent ratios, or DIY instructions for hazardous chemical dissolution, "
         "burning, acid leaching, or battery disassembly. Clearly note uncertainty and missing data."
     )
-    if operational_blocked:
-        system_prompt += " The user prompt appears to ask for operational/hazardous steps; refuse operational instructions and explain safety constraints at a high educational level."
 
     user_content = f"Question: {question}\n\nVerified Context:\n" + "\n---\n".join(context_blocks)
     provider = settings.llm_provider.strip().lower()
@@ -160,7 +244,7 @@ async def _call_configured_llm(question: str, context_blocks: list[str], operati
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"]
     except Exception as exc:
-        logger.warning("Configured LLM call failed; falling back to deterministic synthesis: %s", exc)
+        logger.warning("Configured LLM call failed; falling back to deterministic synthesis: %s", type(exc).__name__)
         return None
 
 
@@ -168,24 +252,14 @@ def _build_deterministic_answer(
     question: str,
     ranked_chunks: list[tuple[KnowledgeChunk, float]],
     matched_materials: list[dict],
-    operational_blocked: bool,
+    assessment: SafetyAssessment,
 ) -> tuple[str, str, str, list[str]]:
     """Produce a transparent, honest, non-fabricated deterministic retrieval answer."""
     missing: list[str] = []
 
-    if operational_blocked:
-        answer = (
-            "MATTERX cannot provide operational laboratory/industrial recipes, solvent or acid formulations, "
-            "or instructions for hazardous processes.\n\n"
-            "From the verified knowledge base, relevant scientific context indicates:\n"
-        )
-        if ranked_chunks:
-            for ch, _ in ranked_chunks[:2]:
-                answer += f"- **{ch.title}**: {ch.content[:380]}...\n"
-        else:
-            answer += "- No safe operational data exists; consult certified hazardous-waste engineering standards.\n"
+    if assessment.blocked:
         return (
-            answer,
+            build_refusal_response(assessment),
             "moderate" if ranked_chunks else "low",
             "Operational parameters are intentionally withheld per MATTERX Safety Policy.",
             ["Permitted facility engineering specifications", "Analytical feedstock assay"],
@@ -240,7 +314,8 @@ async def run_research_query(
     include_external_literature: bool = False,
 ) -> dict:
     settings = get_settings()
-    operational_blocked = is_hazardous_operational_request(question)
+    assessment = assess_safety_request(question)
+    operational_blocked = assessment.blocked
     ranked_chunks = await _retrieve_chunks(db, question, material_slug=material_slug, top_k=5)
     matched_materials, citations, safety_classes = _collect_related_materials_and_sources(
         db, ranked_chunks, question, material_slug
@@ -255,15 +330,16 @@ async def run_research_query(
                     extra_lit_notes.append(f"{rec.get('title')} ({rec.get('doi') or rec.get('url')})")
 
     llm_answer = None
-    if settings.is_llm_configured and ranked_chunks:
+    # Never invoke generative LLM synthesis to answer blocked hazardous operational prompts
+    if settings.is_llm_configured and ranked_chunks and not operational_blocked:
         context_blocks = [f"[{ch.title}]\n{ch.content}" for ch, _ in ranked_chunks[:4]]
-        llm_answer = await _call_configured_llm(question, context_blocks, operational_blocked)
+        llm_answer = await _call_configured_llm(question, context_blocks)
 
     if llm_answer:
         mode = "rag_llm"
         provider_configured = True
         provider_name = f"{settings.llm_provider}:{settings.llm_model}"
-        answer = llm_answer
+        answer = enforce_output_safety(llm_answer, assessment=assessment)
         confidence = "moderate"
         uncertainty = "Generated via configured LLM strictly grounded in retrieved MATTERX scientific chunks; verify critical details against primary citations."
         missing = ["Quantitative site-specific process yields require experimental validation."]
@@ -271,11 +347,12 @@ async def run_research_query(
         mode = "deterministic_retrieval"
         provider_configured = settings.is_llm_configured
         provider_name = settings.llm_provider if settings.is_llm_configured else "none (deterministic retrieval)"
-        answer, confidence, uncertainty, missing = _build_deterministic_answer(
-            question, ranked_chunks, matched_materials, operational_blocked
+        raw_answer, confidence, uncertainty, missing = _build_deterministic_answer(
+            question, ranked_chunks, matched_materials, assessment
         )
+        answer = enforce_output_safety(raw_answer, assessment=assessment)
 
-    if extra_lit_notes:
+    if extra_lit_notes and not operational_blocked:
         answer += "\n\nOpen literature index matches (external metadata):\n" + "\n".join(f"- {n}" for n in extra_lit_notes)
 
     unknown_comp = any(

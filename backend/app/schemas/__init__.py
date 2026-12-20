@@ -1,4 +1,15 @@
-from app.schemas.auth import TokenResponse, UserCreate, UserLogin, UserOut
+from app.schemas.auth import (
+    AuthMessageResponse,
+    EmailOnlyRequest,
+    LogoutRequest,
+    RefreshTokenRequest,
+    ResetPasswordRequest,
+    TokenResponse,
+    UserCreate,
+    UserLogin,
+    UserOut,
+    VerifyEmailRequest,
+)
 from app.schemas.common import APIErrorDetail, HealthResponse, PaginatedMeta
 from app.schemas.material import (
     EnvironmentalMetricOut,
@@ -47,6 +58,12 @@ __all__ = [
     "UserLogin",
     "UserOut",
     "TokenResponse",
+    "RefreshTokenRequest",
+    "LogoutRequest",
+    "EmailOnlyRequest",
+    "VerifyEmailRequest",
+    "ResetPasswordRequest",
+    "AuthMessageResponse",
     "MaterialCategoryOut",
     "MaterialAliasOut",
     "MaterialCompositionOut",
