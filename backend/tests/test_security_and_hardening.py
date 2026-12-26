@@ -222,3 +222,110 @@ def test_postgres_url_normalization_and_alias():
 
     eng = create_engine(s2.database_url)
     assert eng.dialect.driver == "psycopg"
+
+
+def test_health_live_ready_and_request_id_header(client):
+    live = client.get("/api/v1/health/live")
+    assert live.status_code == 200
+    assert live.json()["status"] == "alive"
+    assert "x-request-id" in live.headers
+
+    ready = client.get("/api/v1/health/ready", headers={"X-Request-ID": "trace-abc-123"})
+    assert ready.status_code == 200
+    assert ready.headers["x-request-id"] == "trace-abc-123"
+    body = ready.json()
+    assert body["status"] == "ok"
+    assert body["redis_status"] == "not_configured"
+
+
+def test_redis_sliding_window_limiter_quota_and_fallback(monkeypatch):
+    import json as _json
+    import logging
+
+    from app.core.logging import JsonLogFormatter
+    from app.core.rate_limit import InMemorySlidingWindowLimiter, RedisSlidingWindowLimiter
+
+    class _FakePipe:
+        def __init__(self, store: dict[str, list[tuple[str, float]]]):
+            self._store = store
+            self._ops: list = []
+
+        def zremrangebyscore(self, key, _min, cutoff):
+            self._ops.append(("zrem", key, float(cutoff)))
+
+        def zcard(self, key):
+            self._ops.append(("zcard", key))
+
+        def zrange(self, key, start, end, withscores=False):
+            self._ops.append(("zrange", key, start, end, withscores))
+
+        def zadd(self, key, mapping):
+            self._ops.append(("zadd", key, mapping))
+
+        def expire(self, key, ttl):
+            self._ops.append(("expire", key, ttl))
+
+        def execute(self):
+            out = []
+            for op in self._ops:
+                kind = op[0]
+                if kind == "zrem":
+                    _, k, cutoff = op
+                    items = [x for x in self._store.get(k, []) if x[1] > cutoff]
+                    self._store[k] = items
+                    out.append(0)
+                elif kind == "zcard":
+                    out.append(len(self._store.get(op[1], [])))
+                elif kind == "zrange":
+                    items = sorted(self._store.get(op[1], []), key=lambda x: x[1])
+                    out.append(items[:1])
+                elif kind == "zadd":
+                    _, k, mapping = op
+                    lst = self._store.setdefault(k, [])
+                    for m, score in mapping.items():
+                        lst.append((m, float(score)))
+                    out.append(len(mapping))
+                elif kind == "expire":
+                    out.append(True)
+            self._ops.clear()
+            return out
+
+    class _FakeRedis:
+        def __init__(self):
+            self.store: dict[str, list[tuple[str, float]]] = {}
+            self.fail = False
+
+        def ping(self):
+            if self.fail:
+                raise ConnectionError("redis down")
+            return True
+
+        def pipeline(self):
+            if self.fail:
+                raise ConnectionError("redis down")
+            return _FakePipe(self.store)
+
+    fallback = InMemorySlidingWindowLimiter()
+    limiter = RedisSlidingWindowLimiter("redis://localhost:6379/0", fallback)
+    fake = _FakeRedis()
+    limiter._client = fake
+
+    assert limiter.ping() is True
+    assert limiter.check("k1", max_requests=2, window_seconds=60)[0] is True
+    assert limiter.check("k1", max_requests=2, window_seconds=60)[0] is True
+    allowed, retry = limiter.check("k1", max_requests=2, window_seconds=60)
+    assert allowed is False
+    assert retry >= 1
+
+    # Graceful fallback when Redis is unreachable
+    fake.fail = True
+    assert limiter.ping() is False
+    assert limiter.check("k2", max_requests=1, window_seconds=60)[0] is True
+    assert limiter.check("k2", max_requests=1, window_seconds=60)[0] is False
+
+    # Structured JSON formatter emits valid JSON
+    formatter = JsonLogFormatter()
+    rec = logging.LogRecord("matterx", logging.INFO, __file__, 1, "hello %s", ("world",), None)
+    parsed = _json.loads(formatter.format(rec))
+    assert parsed["level"] == "INFO"
+    assert parsed["message"] == "hello world"

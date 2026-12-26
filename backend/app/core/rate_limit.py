@@ -1,20 +1,17 @@
 import math
 import threading
 import time
+import uuid
 from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request, status
 
 from app.core.config import get_settings
+from app.core.logging import logger
 
 
 class InMemorySlidingWindowLimiter:
-    """Thread-safe per-process sliding-window rate limiter.
-
-    Note: In-memory storage applies per worker process. Multi-worker or multi-replica
-    production deployments should enforce shared rate limits at the reverse proxy,
-    API gateway, or Redis layer.
-    """
+    """Thread-safe per-process sliding-window rate limiter."""
 
     def __init__(self) -> None:
         self._buckets: dict[str, deque[float]] = defaultdict(deque)
@@ -38,7 +35,85 @@ class InMemorySlidingWindowLimiter:
             return True, 0
 
 
+class RedisSlidingWindowLimiter:
+    """Multi-worker sliding-window rate limiter backed by Redis sorted sets.
+
+    Falls back to the in-memory limiter if Redis is temporarily unreachable so
+    a cache outage does not cause a total API availability failure.
+    """
+
+    def __init__(self, redis_url: str, fallback: InMemorySlidingWindowLimiter) -> None:
+        import redis
+
+        self._client = redis.Redis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=1.5,
+            socket_timeout=1.5,
+        )
+        self._fallback = fallback
+
+    def ping(self) -> bool:
+        try:
+            return bool(self._client.ping())
+        except Exception:
+            return False
+
+    def check(self, key: str, *, max_requests: int, window_seconds: int) -> tuple[bool, int]:
+        now = time.time()
+        cutoff = now - window_seconds
+        redis_key = f"matterx:rl:{key}"
+        member = f"{now}:{uuid.uuid4().hex[:8]}"
+        try:
+            pipe = self._client.pipeline()
+            pipe.zremrangebyscore(redis_key, "-inf", cutoff)
+            pipe.zcard(redis_key)
+            pipe.zrange(redis_key, 0, 0, withscores=True)
+            _, count, oldest = pipe.execute()
+
+            if int(count) >= max_requests:
+                oldest_ts = float(oldest[0][1]) if oldest else now
+                retry_after = max(1, math.ceil(window_seconds - (now - oldest_ts)))
+                return False, retry_after
+
+            write_pipe = self._client.pipeline()
+            write_pipe.zadd(redis_key, {member: now})
+            write_pipe.expire(redis_key, window_seconds + 5)
+            write_pipe.execute()
+            return True, 0
+        except Exception as exc:
+            logger.warning("Redis rate limiter unavailable (%s); falling back to in-memory limiter.", type(exc).__name__)
+            return self._fallback.check(key, max_requests=max_requests, window_seconds=window_seconds)
+
+
 rate_limiter = InMemorySlidingWindowLimiter()
+_redis_limiter_cache: tuple[str, RedisSlidingWindowLimiter] | None = None
+_redis_limiter_lock = threading.Lock()
+
+
+def _get_active_limiter() -> InMemorySlidingWindowLimiter | RedisSlidingWindowLimiter:
+    global _redis_limiter_cache
+    redis_url = get_settings().redis_url.strip()
+    if not redis_url:
+        return rate_limiter
+
+    with _redis_limiter_lock:
+        if _redis_limiter_cache and _redis_limiter_cache[0] == redis_url:
+            return _redis_limiter_cache[1]
+        limiter = RedisSlidingWindowLimiter(redis_url, rate_limiter)
+        _redis_limiter_cache = (redis_url, limiter)
+        return limiter
+
+
+def check_redis_health() -> str:
+    """Return 'not_configured', 'ok', or 'unreachable' for health/readiness probes."""
+    redis_url = get_settings().redis_url.strip()
+    if not redis_url:
+        return "not_configured"
+    limiter = _get_active_limiter()
+    if isinstance(limiter, RedisSlidingWindowLimiter):
+        return "ok" if limiter.ping() else "unreachable"
+    return "not_configured"
 
 
 def resolve_client_ip(request: Request) -> str:
@@ -70,7 +145,8 @@ def enforce_rate_limit(request: Request, *, scope: str, max_requests: int) -> No
         return
 
     client_ip = resolve_client_ip(request)
-    allowed, retry_after = rate_limiter.check(
+    limiter = _get_active_limiter()
+    allowed, retry_after = limiter.check(
         f"{scope}:{client_ip}",
         max_requests=max_requests,
         window_seconds=settings.rate_limit_window_seconds,

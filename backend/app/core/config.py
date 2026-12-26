@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     env: str = Field(default="development", alias="MATTERX_ENV")
     log_level: str = Field(default="INFO", alias="MATTERX_LOG_LEVEL")
+    log_format: str = Field(default="text", alias="MATTERX_LOG_FORMAT")
 
     cors_origins_raw: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000",
