@@ -128,10 +128,10 @@ export function CompareClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Compare Transformation Routes
           </h1>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             Evaluate 2 to 4 pathways side-by-side across process category, feedstock requirements, maturity, scale suitability, limitations, and evidence quality.
           </p>
         </div>
@@ -179,21 +179,21 @@ export function CompareClient() {
                   key={r.id}
                   type="button"
                   onClick={() => toggleRoute(r.slug)}
-                  className={`flex items-start justify-between gap-2 rounded-lg border p-2.5 text-left text-xs transition ${
+                  className={`flex items-start justify-between gap-2 rounded-md border p-2.5 text-left text-xs transition ${
                     active
-                      ? "border-teal-500/55 bg-teal-500/15 text-slate-100"
-                      : "border-slate-800 bg-graphite-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-brand bg-brand-soft text-ink"
+                      : "border-line bg-subtle/40 text-ink-secondary hover:border-line-strong hover:text-ink"
                   }`}
                 >
                   <div>
                     <div className="font-medium">{r.title}</div>
-                    <div className="mt-0.5 text-[11px] opacity-75">
+                    <div className="mt-0.5 text-[11px] text-ink-muted">
                       {r.process_category} · {r.maturity_level}
                     </div>
                   </div>
                   <span
                     className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                      active ? "border-teal-400 bg-teal-500 text-slate-950" : "border-slate-700"
+                      active ? "border-brand bg-brand text-white dark:text-slate-950" : "border-line-strong"
                     }`}
                   >
                     {active && <Check className="h-3 w-3" />}
@@ -216,11 +216,11 @@ export function CompareClient() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <GitCompareArrows className="h-4 w-4 text-teal-400" /> Analytical Observations
+                  <GitCompareArrows className="h-4 w-4 text-brand-fg" /> Analytical Observations
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-2 text-xs leading-relaxed text-slate-300">
+                <ul className="space-y-2 text-xs leading-relaxed text-ink-secondary">
                   {notes.map((n, idx) => {
                     const formatted = n
                       .replace(/\bhazardous_restricted\b/g, "Hazardous / Restricted")
@@ -229,7 +229,7 @@ export function CompareClient() {
                       .replace(/\billustrative_pathway\b/g, "Illustrative Pathway");
                     return (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                         <span>{formatted}</span>
                       </li>
                     );
@@ -245,22 +245,22 @@ export function CompareClient() {
               <CardTitle>Technology Maturity Tier Comparison (Ordinal Stage 1–5)</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="mb-3 text-[11px] text-slate-400">
+              <p className="mb-3 text-[11px] text-ink-muted">
                 1 = Conceptual · 2 = Laboratory · 3 = Emerging / Pilot · 4 = Industrial · 5 = Commercial. Environmental figures are intentionally NOT interpolated as synthetic numbers.
               </p>
               <div className="h-52 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={maturityChartData} layout="vertical" margin={{ top: 4, right: 20, left: 10, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" horizontal={false} />
-                    <XAxis type="number" domain={[0, 5]} ticks={[1, 2, 3, 4, 5]} stroke="#64748b" fontSize={11} />
-                    <YAxis type="category" dataKey="name" width={190} stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" horizontal={false} />
+                    <XAxis type="number" domain={[0, 5]} ticks={[1, 2, 3, 4, 5]} stroke="var(--text-muted)" fontSize={11} />
+                    <YAxis type="category" dataKey="name" width={190} stroke="var(--text-secondary)" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#0c1118",
-                        borderColor: "#1e2938",
-                        borderRadius: "8px",
+                        backgroundColor: "var(--bg-surface)",
+                        borderColor: "var(--border-default)",
+                        borderRadius: "6px",
                         fontSize: "12px",
-                        color: "#e2e8f0",
+                        color: "var(--text-primary)",
                       }}
                       formatter={(_v, _k, item) => {
                         const label = String(item?.payload?.maturityLabel || "");
@@ -268,7 +268,7 @@ export function CompareClient() {
                         return [label, seriesName];
                       }}
                     />
-                    <Bar dataKey="maturityIndex" fill="#14b8a6" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="maturityIndex" fill="#0f766e" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -280,26 +280,26 @@ export function CompareClient() {
             <CardContent className="overflow-x-auto p-0">
               <table className="w-full min-w-[780px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 bg-graphite-950/80">
-                    <th className="w-44 p-4 font-semibold text-slate-400">Dimension</th>
+                  <tr className="border-b border-line bg-subtle/80">
+                    <th className="w-44 p-4 font-semibold text-ink-muted">Dimension</th>
                     {compared.map((r) => (
                       <th key={r.id} className="p-4 align-top">
                         <Link
                           href={`/transformations?route=${encodeURIComponent(r.slug)}`}
-                          className="font-display text-sm font-semibold text-teal-300 hover:underline"
+                          className="font-display text-sm font-semibold text-brand-fg hover:underline"
                         >
                           {r.title}
                         </Link>
-                        <div className="mt-1 font-normal text-slate-400">
+                        <div className="mt-1 font-normal text-ink-muted">
                           Feedstock: {r.primary_material_name}
                         </div>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-line">
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Process Category</td>
+                    <td className="p-4 font-medium text-ink-muted">Process Category</td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4">
                         <span
@@ -313,23 +313,23 @@ export function CompareClient() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Technology Maturity</td>
+                    <td className="p-4 font-medium text-ink-muted">Technology Maturity</td>
                     {compared.map((r) => (
-                      <td key={r.id} className="p-4 text-slate-200">
+                      <td key={r.id} className="p-4 text-ink">
                         {MATURITY_LABELS[r.maturity_level]}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Industrial vs. Lab Suitability</td>
+                    <td className="p-4 font-medium text-ink-muted">Industrial vs. Lab Suitability</td>
                     {compared.map((r) => (
-                      <td key={r.id} className="p-4 capitalize text-slate-200">
+                      <td key={r.id} className="p-4 capitalize text-ink">
                         {r.scale_suitability.replace(/_/g, " ")}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Safety Classification</td>
+                    <td className="p-4 font-medium text-ink-muted">Safety Classification</td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4">
                         <span
@@ -343,40 +343,40 @@ export function CompareClient() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Input Requirements</td>
+                    <td className="p-4 font-medium text-ink-muted">Input Requirements</td>
                     {compared.map((r) => (
-                      <td key={r.id} className="p-4 align-top text-slate-300">
+                      <td key={r.id} className="p-4 align-top text-ink-secondary">
                         {r.inputs.map((i) => (
                           <div key={i.id} className="mb-2 last:mb-0">
-                            <div className="font-medium text-slate-100">{i.input_name}</div>
-                            <div className="text-[11px] text-slate-400">{i.purity_requirement}</div>
+                            <div className="font-medium text-ink">{i.input_name}</div>
+                            <div className="text-[11px] text-ink-muted">{i.purity_requirement}</div>
                           </div>
                         ))}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Output Products</td>
+                    <td className="p-4 font-medium text-ink-muted">Output Products</td>
                     {compared.map((r) => (
-                      <td key={r.id} className="p-4 align-top text-slate-300">
+                      <td key={r.id} className="p-4 align-top text-ink-secondary">
                         {r.outputs.map((o) => (
                           <div key={o.id} className="mb-2 last:mb-0">
-                            <div className="font-medium text-emerald-300">{o.output_name}</div>
-                            <div className="text-[11px] text-slate-400">{o.quality_grade}</div>
+                            <div className="font-medium text-emerald-700 dark:text-emerald-300">{o.output_name}</div>
+                            <div className="text-[11px] text-ink-muted">{o.quality_grade}</div>
                           </div>
                         ))}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Energy &amp; Environmental Notes</td>
+                    <td className="p-4 font-medium text-ink-muted">Energy &amp; Environmental Notes</td>
                     {compared.map((r) => (
-                      <td key={r.id} className="p-4 align-top leading-relaxed text-slate-300">
+                      <td key={r.id} className="p-4 align-top leading-relaxed text-ink-secondary">
                         <p>{r.energy_considerations}</p>
                         {r.environmental_metrics.map((em) => (
-                          <div key={em.id} className="mt-1.5 text-[11px] text-slate-400">
+                          <div key={em.id} className="mt-1.5 text-[11px] text-ink-muted">
                             {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
-                              <span className="mr-1.5 font-mono font-semibold text-emerald-300">
+                              <span className="mr-1.5 font-mono font-semibold text-emerald-700 dark:text-emerald-300">
                                 {em.value_numeric} {em.unit ?? ""} ·
                               </span>
                             )}
@@ -387,15 +387,15 @@ export function CompareClient() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Limitations</td>
+                    <td className="p-4 font-medium text-ink-muted">Limitations</td>
                     {compared.map((r) => (
-                      <td key={r.id} className="p-4 align-top leading-relaxed text-slate-300">
+                      <td key={r.id} className="p-4 align-top leading-relaxed text-ink-secondary">
                         {r.limitations}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-slate-400">Evidence Basis &amp; Quality</td>
+                    <td className="p-4 font-medium text-ink-muted">Evidence Basis &amp; Quality</td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 align-top space-y-1.5">
                         <div>
@@ -408,7 +408,7 @@ export function CompareClient() {
                           </span>
                         </div>
                         <Badge>Quality: {r.evidence_quality}</Badge>
-                        <p className="text-[11px] text-amber-300/90">{r.uncertainty_notes}</p>
+                        <p className="text-[11px] text-amber-800 dark:text-amber-300/90">{r.uncertainty_notes}</p>
                       </td>
                     ))}
                   </tr>

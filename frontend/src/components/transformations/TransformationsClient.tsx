@@ -168,10 +168,10 @@ export function TransformationsClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Transformation Explorer
           </h1>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             Inspect interactive React Flow pathway graphs distinguishing dissolution, separation, recycling, degradation, decomposition, and chemical transformation.
           </p>
         </div>
@@ -187,7 +187,7 @@ export function TransformationsClient() {
                 <>Saving...</>
               ) : saved ? (
                 <>
-                  <BookmarkCheck className="h-3.5 w-3.5 text-teal-400" /> Saved Route
+                  <BookmarkCheck className="h-3.5 w-3.5 text-brand-fg" /> Saved Route
                 </>
               ) : (
                 <>
@@ -200,9 +200,9 @@ export function TransformationsClient() {
       </div>
 
       {/* Filters & Route Selector */}
-      <div className="glass-panel grid gap-3 rounded-xl p-4 md:grid-cols-12">
+      <div className="grid gap-3 rounded-lg border border-line bg-surface p-4 shadow-panel md:grid-cols-12">
         <div className="md:col-span-5">
-          <label className="mb-1 block text-[11px] font-medium text-slate-400">
+          <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Select Transformation Pathway
           </label>
           <Select
@@ -220,7 +220,7 @@ export function TransformationsClient() {
         </div>
 
         <div className="md:col-span-4">
-          <label className="mb-1 block text-[11px] font-medium text-slate-400">
+          <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Process Category Filter
           </label>
           <Select
@@ -242,7 +242,7 @@ export function TransformationsClient() {
         </div>
 
         <div className="md:col-span-3">
-          <label className="mb-1 block text-[11px] font-medium text-slate-400">
+          <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Feedstock Material Filter
           </label>
           <Select
@@ -330,15 +330,15 @@ export function TransformationsClient() {
               </div>
 
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-xl font-bold text-slate-100">{routeDetail.title}</h2>
+                <h2 className="font-display text-xl font-bold text-ink">{routeDetail.title}</h2>
                 <Link
                   href={`/materials/${routeDetail.primary_material_slug}`}
-                  className="text-xs font-medium text-teal-400 hover:underline"
+                  className="text-xs font-medium text-brand-fg hover:underline"
                 >
                   Primary Material: {routeDetail.primary_material_name}
                 </Link>
               </div>
-              <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{routeDetail.summary}</p>
+              <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">{routeDetail.summary}</p>
             </CardContent>
           </Card>
 
@@ -352,14 +352,14 @@ export function TransformationsClient() {
           {/* Graph + Node/Edge Inspector */}
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="space-y-2 lg:col-span-8">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <span>Click any node or edge on the React Flow canvas to inspect scientific details.</span>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-0.5 w-4 bg-teal-400" /> Documented / Industrial
+                    <span className="h-0.5 w-4 bg-brand" /> Documented / Industrial
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-0.5 w-4 border-t-2 border-dashed border-amber-400" /> Illustrative
+                    <span className="h-0.5 w-4 border-t-2 border-dashed border-amber-600 dark:border-amber-400" /> Illustrative
                   </span>
                 </div>
               </div>
@@ -372,31 +372,31 @@ export function TransformationsClient() {
               </CardHeader>
               <CardContent className="space-y-4 text-xs">
                 {inspected ? (
-                  <div className="rounded-lg border border-teal-500/35 bg-teal-950/20 p-3.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-400">
+                  <div className="rounded-md border border-brand/35 bg-brand-soft p-3.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-brand-fg">
                       Selected {inspected.kind}
                     </div>
-                    <div className="mt-1 font-display text-sm font-semibold text-slate-100">
+                    <div className="mt-1 font-display text-sm font-semibold text-ink">
                       {inspected.title}
                     </div>
-                    <p className="mt-1 text-slate-300">{inspected.subtitle}</p>
+                    <p className="mt-1 text-ink-secondary">{inspected.subtitle}</p>
                   </div>
                 ) : (
-                  <div className="flex items-start gap-2 rounded-lg border border-slate-800 bg-graphite-950/60 p-3 text-slate-400">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                  <div className="flex items-start gap-2 rounded-md border border-line bg-subtle/50 p-3 text-ink-muted">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-fg" />
                     <span>Select a node or edge in the diagram to inspect its stage role.</span>
                   </div>
                 )}
 
-                <div className="space-y-2 border-t border-slate-800 pt-3">
-                  <div className="font-semibold text-slate-200">Scientific Mechanism</div>
-                  <p className="leading-relaxed text-slate-400">{routeDetail.mechanism_overview}</p>
+                <div className="space-y-2 border-t border-line pt-3">
+                  <div className="font-semibold text-ink">Scientific Mechanism</div>
+                  <p className="leading-relaxed text-ink-secondary">{routeDetail.mechanism_overview}</p>
                 </div>
 
-                <div className="space-y-1.5 border-t border-slate-800 pt-3">
-                  <div className="font-semibold text-slate-200">Limitations &amp; Uncertainty</div>
-                  <p className="leading-relaxed text-slate-400">{routeDetail.limitations}</p>
-                  <p className="text-amber-300/90">{routeDetail.uncertainty_notes}</p>
+                <div className="space-y-1.5 border-t border-line pt-3">
+                  <div className="font-semibold text-ink">Limitations &amp; Uncertainty</div>
+                  <p className="leading-relaxed text-ink-secondary">{routeDetail.limitations}</p>
+                  <p className="text-amber-800 dark:text-amber-300/90">{routeDetail.uncertainty_notes}</p>
                 </div>
               </CardContent>
             </Card>
@@ -410,13 +410,13 @@ export function TransformationsClient() {
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
                 {routeDetail.inputs.map((inp) => (
-                  <div key={inp.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3">
+                  <div key={inp.id} className="rounded-md border border-line bg-subtle/40 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-100">{inp.input_name}</span>
+                      <span className="font-semibold text-ink">{inp.input_name}</span>
                       <Badge>{inp.role.replace(/_/g, " ")}</Badge>
                     </div>
-                    <p className="mt-1.5 text-slate-300">Purity: {inp.purity_requirement}</p>
-                    <p className="mt-1 text-slate-400">Tolerance: {inp.contamination_tolerance}</p>
+                    <p className="mt-1.5 text-ink-secondary">Purity: {inp.purity_requirement}</p>
+                    <p className="mt-1 text-ink-muted">Tolerance: {inp.contamination_tolerance}</p>
                   </div>
                 ))}
               </CardContent>
@@ -428,17 +428,17 @@ export function TransformationsClient() {
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
                 {routeDetail.outputs.map((out) => (
-                  <div key={out.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3">
+                  <div key={out.id} className="rounded-md border border-line bg-subtle/40 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-100">{out.output_name}</span>
+                      <span className="font-semibold text-ink">{out.output_name}</span>
                       <Badge variant="emerald">{out.quality_grade}</Badge>
                     </div>
-                    <p className="mt-1.5 text-slate-400">Yield note: {out.yield_status}</p>
+                    <p className="mt-1.5 text-ink-muted">Yield note: {out.yield_status}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {out.expected_applications.map((appName, i) => (
                         <span
                           key={i}
-                          className="rounded border border-slate-700 bg-slate-800/70 px-2 py-0.5 text-[11px] text-slate-300"
+                          className="rounded border border-line bg-surface px-2 py-0.5 text-[11px] text-ink-secondary"
                         >
                           {appName}
                         </span>
@@ -447,21 +447,21 @@ export function TransformationsClient() {
                   </div>
                 ))}
                 {routeDetail.route_products.length > 0 && (
-                  <div className="border-t border-slate-800 pt-3">
-                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="border-t border-line pt-3">
+                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                       Downstream Product Catalog Links
                     </div>
                     <div className="space-y-2">
                       {routeDetail.route_products.map((rp) => (
                         <div
                           key={rp.id}
-                          className="rounded-lg border border-slate-800/80 bg-graphite-900/60 p-2.5"
+                          className="rounded-md border border-line bg-subtle/40 p-2.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-teal-300">{rp.product.name}</span>
+                            <span className="font-medium text-brand-fg">{rp.product.name}</span>
                             <Badge variant="cyan">{rp.substitution_potential.replace(/_/g, " ")}</Badge>
                           </div>
-                          <p className="mt-1 text-slate-400">{rp.product.description}</p>
+                          <p className="mt-1 text-ink-muted">{rp.product.description}</p>
                         </div>
                       ))}
                     </div>
@@ -478,25 +478,25 @@ export function TransformationsClient() {
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-lg border border-slate-800 bg-graphite-950/60 p-3">
-                  <div className="font-semibold text-slate-200">Geographic &amp; Regulatory Scope</div>
-                  <p className="mt-1 text-slate-400">{routeDetail.geographic_applicability}</p>
-                  <p className="mt-1 text-slate-300">{routeDetail.regulatory_notes}</p>
+                <div className="rounded-md border border-line bg-subtle/40 p-3">
+                  <div className="font-semibold text-ink">Geographic &amp; Regulatory Scope</div>
+                  <p className="mt-1 text-ink-muted">{routeDetail.geographic_applicability}</p>
+                  <p className="mt-1 text-ink-secondary">{routeDetail.regulatory_notes}</p>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-graphite-950/60 p-3">
-                  <div className="font-semibold text-slate-200">Energy Considerations</div>
-                  <p className="mt-1 text-slate-400">{routeDetail.energy_considerations}</p>
+                <div className="rounded-md border border-line bg-subtle/40 p-3">
+                  <div className="font-semibold text-ink">Energy Considerations</div>
+                  <p className="mt-1 text-ink-muted">{routeDetail.energy_considerations}</p>
                 </div>
               </div>
 
               {routeDetail.evidence.map((ev) => (
                 <div
                   key={ev.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-graphite-950/75 p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-subtle/40 p-3"
                 >
                   <div>
-                    <div className="font-medium text-slate-100">{ev.source.title}</div>
-                    <div className="text-slate-400">
+                    <div className="font-medium text-ink">{ev.source.title}</div>
+                    <div className="text-ink-muted">
                       {ev.source.authors_or_org} ({ev.source.publication_date}) · {ev.claim_summary}
                     </div>
                   </div>
@@ -505,7 +505,7 @@ export function TransformationsClient() {
                       href={ev.source.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-teal-400 hover:underline"
+                      className="inline-flex items-center gap-1 font-medium text-brand-fg hover:underline"
                     >
                       Source <ExternalLink className="h-3 w-3" />
                     </a>

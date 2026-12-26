@@ -163,22 +163,22 @@ export function AuthProvider({
 
       {authModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Researcher Account Authentication"
         >
-          <div className="w-full max-w-md rounded-xl border border-slate-700/80 bg-graphite-900 p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-elevated">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
-                <h2 className="font-display text-base font-semibold text-slate-100">
+                <h2 className="font-display text-base font-semibold text-ink">
                   {mode === "login"
                     ? "Sign in to MATTERX"
                     : mode === "register"
                       ? "Create Researcher Account"
                       : "Reset Password"}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   {mode === "forgot"
                     ? "Request a single-use password reset link when SMTP delivery is configured."
                     : "Save materials, transformation pathways, and search logs to your workspace."}
@@ -192,7 +192,7 @@ export function AuthProvider({
                   setError(null);
                   setNotice(null);
                 }}
-                className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded px-2 py-1 text-xs text-ink-muted hover:bg-subtle hover:text-ink"
               >
                 Close
               </button>
@@ -202,7 +202,7 @@ export function AuthProvider({
               {mode === "register" && (
                 <>
                   <div>
-                    <label htmlFor="auth-full-name" className="mb-1 block text-xs font-medium text-slate-300">Full Name</label>
+                    <label htmlFor="auth-full-name" className="mb-1 block text-xs font-medium text-ink-secondary">Full Name</label>
                     <input
                       id="auth-full-name"
                       required
@@ -210,23 +210,23 @@ export function AuthProvider({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Dr. Ada Lovelace"
-                      className="h-9 w-full rounded-lg border border-slate-700 bg-graphite-950 px-3 text-sm text-slate-100 focus:border-teal-400 focus:outline-none"
+                      className="h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
-                    <label htmlFor="auth-org" className="mb-1 block text-xs font-medium text-slate-300">Organization (optional)</label>
+                    <label htmlFor="auth-org" className="mb-1 block text-xs font-medium text-ink-secondary">Organization (optional)</label>
                     <input
                       id="auth-org"
                       value={organization}
                       onChange={(e) => setOrganization(e.target.value)}
                       placeholder="Materials Research Institute"
-                      className="h-9 w-full rounded-lg border border-slate-700 bg-graphite-950 px-3 text-sm text-slate-100 focus:border-teal-400 focus:outline-none"
+                      className="h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                 </>
               )}
               <div>
-                <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-slate-300">Email</label>
+                <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-ink-secondary">Email</label>
                 <input
                   id="auth-email"
                   type="email"
@@ -234,12 +234,12 @@ export function AuthProvider({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="researcher@institution.org"
-                  className="h-9 w-full rounded-lg border border-slate-700 bg-graphite-950 px-3 text-sm text-slate-100 focus:border-teal-400 focus:outline-none"
+                  className="h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               {mode !== "forgot" && (
                 <div>
-                  <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-slate-300">Password</label>
+                  <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-ink-secondary">Password</label>
                   <input
                     id="auth-password"
                     type="password"
@@ -248,18 +248,18 @@ export function AuthProvider({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="h-9 w-full rounded-lg border border-slate-700 bg-graphite-950 px-3 text-sm text-slate-100 focus:border-teal-400 focus:outline-none"
+                    className="h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 </div>
               )}
 
               {error && (
-                <p className="rounded-lg border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-300">
+                <p className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-300">
                   {error}
                 </p>
               )}
               {notice && (
-                <p className="rounded-lg border border-teal-500/40 bg-teal-950/30 px-3 py-2 text-xs text-teal-200">
+                <p className="rounded-md border border-teal-300 bg-teal-50 px-3 py-2 text-xs text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/30 dark:text-teal-200">
                   {notice}
                 </p>
               )}
@@ -267,7 +267,7 @@ export function AuthProvider({
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-9 w-full rounded-lg bg-teal-500 text-sm font-medium text-slate-950 hover:bg-teal-400 disabled:opacity-50"
+                className="h-9 w-full rounded-md bg-brand text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50 dark:text-slate-950"
               >
                 {submitting
                   ? "Submitting..."
@@ -279,18 +279,18 @@ export function AuthProvider({
               </button>
             </form>
 
-            <div className="mt-4 space-y-2 border-t border-slate-800 pt-3">
+            <div className="mt-4 space-y-2 border-t border-line pt-3">
               {demoEnabled && mode !== "forgot" && (
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={handleDemoLogin}
-                  className="h-9 w-full rounded-lg border border-teal-500/40 bg-teal-500/10 text-xs font-medium text-teal-300 hover:bg-teal-500/20 disabled:opacity-50"
+                  className="h-9 w-full rounded-md border border-brand/40 bg-brand-soft text-xs font-medium text-brand-fg hover:bg-brand hover:text-white dark:hover:text-slate-950 disabled:opacity-50"
                 >
                   Use Demo Researcher Account (Development Only)
                 </button>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <button
                   type="button"
                   onClick={() => {
@@ -298,7 +298,7 @@ export function AuthProvider({
                     setError(null);
                     setNotice(null);
                   }}
-                  className="hover:text-teal-300"
+                  className="hover:text-brand-fg"
                 >
                   {mode === "login" ? "Need an account? Register here" : "Already registered? Sign in"}
                 </button>
@@ -310,7 +310,7 @@ export function AuthProvider({
                       setError(null);
                       setNotice(null);
                     }}
-                    className="hover:text-teal-300"
+                    className="hover:text-brand-fg"
                   >
                     Forgot password?
                   </button>

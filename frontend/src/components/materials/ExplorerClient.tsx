@@ -1,12 +1,23 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Filter, RotateCcw, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Filter,
+  LayoutGrid,
+  List,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+} from "lucide-react";
 import { matterxApi } from "@/lib/api";
+import { SAFETY_CLASS_META } from "@/lib/constants";
 import type { MaterialCategory, MaterialSummary } from "@/lib/types";
 import { MaterialCard } from "@/components/materials/MaterialCard";
 import {
+  Badge,
   Button,
   EmptyState,
   ErrorState,
@@ -28,6 +39,7 @@ export function ExplorerClient() {
   const [category, setCategory] = React.useState(initialCat);
   const [safety, setSafety] = React.useState(initialSafety);
   const [sortBy, setSortBy] = React.useState(initialSort);
+  const [viewMode, setViewMode] = React.useState<"table" | "grid">("table");
   const [offset, setOffset] = React.useState(0);
   const limit = 18;
 
@@ -100,23 +112,48 @@ export function ExplorerClient() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
-          Material Explorer
-        </h1>
-        <p className="text-xs text-slate-400 sm:text-sm">
-          Search across curated material profiles by common name, chemical identity, formula, CAS number, or resin code.
-        </p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            Material Explorer
+          </h1>
+          <p className="text-xs text-ink-muted sm:text-sm">
+            Search curated material profiles by common name, chemical identity, formula, CAS number, or resin code.
+          </p>
+        </div>
+
+        <div className="hidden items-center gap-1 rounded-md border border-line bg-surface p-0.5 md:inline-flex">
+          <button
+            type="button"
+            onClick={() => setViewMode("table")}
+            aria-label="Table view"
+            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
+              viewMode === "table" ? "bg-brand-soft text-brand-fg" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            <List className="h-3.5 w-3.5" /> Table
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            aria-label="Card grid view"
+            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
+              viewMode === "grid" ? "bg-brand-soft text-brand-fg" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" /> Cards
+          </button>
+        </div>
       </div>
 
       {/* Filter Toolbar */}
       <form
         onSubmit={handleSubmit}
-        className="glass-panel grid gap-3 rounded-xl p-4 md:grid-cols-12"
+        className="grid gap-3 rounded-lg border border-line bg-surface p-4 shadow-panel md:grid-cols-12"
       >
         <div className="relative md:col-span-5">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <Input
             aria-label="Search query"
             value={query}
@@ -140,7 +177,9 @@ export function ExplorerClient() {
               syncUrl(query, val, safety, sortBy);
             }}
           >
-            <option value="">All Categories ({categories.reduce((acc, c) => acc + c.material_count, 0) || 35})</option>
+            <option value="">
+              All Categories ({categories.reduce((acc, c) => acc + c.material_count, 0) || 35})
+            </option>
             {categories.map((cat) => (
               <option key={cat.slug} value={cat.slug}>
                 {cat.name} ({cat.material_count})
@@ -187,12 +226,12 @@ export function ExplorerClient() {
           </Select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 md:col-span-12">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Filter className="h-3.5 w-3.5 text-teal-400" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 md:col-span-12">
+          <div className="flex items-center gap-2 text-xs text-ink-muted">
+            <Filter className="h-3.5 w-3.5 text-brand-fg" />
             <span>
-              Showing <strong className="text-slate-200">{materials.length}</strong> of{" "}
-              <strong className="text-slate-200">{total}</strong> matching materials
+              Showing <strong className="text-ink">{materials.length}</strong> of{" "}
+              <strong className="text-ink">{total}</strong> matching materials
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -211,9 +250,9 @@ export function ExplorerClient() {
       {error && <ErrorState message={error} onRetry={fetchMaterials} />}
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <Skeleton key={i} className="h-56" />
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-14" />
           ))}
         </div>
       ) : materials.length === 0 ? (
@@ -228,14 +267,94 @@ export function ExplorerClient() {
         />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {/* Desktop Specification Table */}
+          {viewMode === "table" && (
+            <div className="hidden overflow-x-auto rounded-lg border border-line bg-surface shadow-panel md:block">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-line bg-subtle/80 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="px-4 py-2.5">Material</th>
+                    <th className="px-4 py-2.5">Formula / CAS</th>
+                    <th className="px-4 py-2.5">Category</th>
+                    <th className="px-4 py-2.5">Safety Tier</th>
+                    <th className="px-4 py-2.5">Evidence</th>
+                    <th className="px-4 py-2.5 text-right">Routes</th>
+                    <th className="px-4 py-2.5 text-right">Dossier</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {materials.map((m) => {
+                    const safetyMeta =
+                      SAFETY_CLASS_META[m.safety_classification] ||
+                      SAFETY_CLASS_META.general_educational;
+                    return (
+                      <tr key={m.id} className="hover:bg-subtle/40">
+                        <td className="max-w-[280px] px-4 py-3 align-top">
+                          <Link
+                            href={`/materials/${m.slug}`}
+                            className="font-display text-sm font-semibold text-ink hover:text-brand-fg"
+                          >
+                            {m.name}
+                          </Link>
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-muted">{m.summary}</p>
+                        </td>
+                        <td className="px-4 py-3 align-top font-mono text-[11px] text-ink-secondary">
+                          <div>{m.chemical_formula || "—"}</div>
+                          {m.cas_number && <div className="text-ink-muted">CAS {m.cas_number}</div>}
+                          {m.resin_identification_code && (
+                            <Badge variant="cyan" className="mt-1">
+                              {m.resin_identification_code}
+                            </Badge>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 align-top text-ink-secondary">
+                          {m.category_name}
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium ${safetyMeta.colorClass}`}
+                          >
+                            {m.safety_classification === "hazardous_restricted" && (
+                              <ShieldAlert className="h-3 w-3" />
+                            )}
+                            {safetyMeta.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          <Badge>{m.evidence_quality}</Badge>
+                        </td>
+                        <td className="px-4 py-3 align-top text-right font-mono text-ink-secondary">
+                          {m.routes_count}
+                        </td>
+                        <td className="px-4 py-3 align-top text-right">
+                          <Link
+                            href={`/materials/${m.slug}`}
+                            className="inline-flex items-center gap-1 font-medium text-brand-fg hover:underline"
+                          >
+                            Open <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Mobile Cards (or Desktop when Grid View is selected) */}
+          <div
+            className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${
+              viewMode === "table" ? "md:hidden" : ""
+            }`}
+          >
             {materials.map((m) => (
               <MaterialCard key={m.id} material={m} />
             ))}
           </div>
 
           {total > limit && (
-            <div className="flex items-center justify-between border-t border-slate-800 pt-4 text-xs text-slate-400">
+            <div className="flex items-center justify-between border-t border-line pt-4 text-xs text-ink-muted">
               <span>
                 Page {Math.floor(offset / limit) + 1} of {Math.ceil(total / limit)}
               </span>

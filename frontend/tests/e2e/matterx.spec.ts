@@ -26,7 +26,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await page.getByRole("button", { name: /Search Catalog/i }).click();
 
     await expect(page).toHaveURL(/\/explorer\?q=C2H6O2/);
-    await expect(page.getByText("Ethylene Glycol (Monoethylene Glycol)")).toBeVisible();
+    await expect(page.getByText("Ethylene Glycol (Monoethylene Glycol)").first()).toBeVisible();
   });
 
   test("Explorer filtering, Material Detail tabs, and no dead-end graph link for unrouted materials", async ({ page }) => {
@@ -34,7 +34,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByRole("heading", { name: "Material Explorer" })).toBeVisible();
 
     await page.getByLabel("Filter by material category").selectOption("plastics-polymers");
-    await expect(page.getByText("Polyethylene Terephthalate (PET)")).toBeVisible();
+    await expect(page.getByText("Polyethylene Terephthalate (PET)").first()).toBeVisible();
 
     await page.getByText("Polyethylene Terephthalate (PET)").first().click();
     await expect(page).toHaveURL(/\/materials\/pet/);
@@ -184,5 +184,37 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await page.getByPlaceholder("Minimum 8 characters").fill("VerifyMatterx2026!");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await expect(page.getByRole("main").getByText("E2E Verifier")).toBeVisible();
+  });
+
+  test("Theme toggle, Explorer table/card toggle, and desktop/tablet responsive layout", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    // Light theme is default
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.getByRole("button", { name: /Switch to dark theme/i }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+
+    // Persists on navigation and toggles back
+    await page.goto("/explorer");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.getByRole("button", { name: /Switch to light theme/i }).click();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+    // Desktop table view is active and can switch to card grid view
+    await expect(page.getByRole("table")).toBeVisible();
+    await page.getByRole("button", { name: /Card grid view/i }).click();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await page.getByRole("button", { name: /Table view/i }).click();
+    await expect(page.getByRole("table")).toBeVisible();
+
+    // Check zero horizontal overflow on desktop & tablet
+    for (const route of ["/", "/explorer", "/transformations", "/compare"]) {
+      await page.goto(route);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow).toBe(false);
+    }
   });
 });

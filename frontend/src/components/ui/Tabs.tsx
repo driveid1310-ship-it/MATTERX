@@ -19,7 +19,7 @@ export function Tabs({ items, activeTab, onChange, className = "" }: TabsProps) 
   return (
     <div
       role="tablist"
-      className={`flex flex-wrap gap-1.5 border-b border-slate-800 pb-2 ${className}`}
+      className={`flex flex-wrap gap-1 border-b border-line ${className}`}
     >
       {items.map((item) => {
         const active = item.id === activeTab;
@@ -30,15 +30,15 @@ export function Tabs({ items, activeTab, onChange, className = "" }: TabsProps) 
             type="button"
             aria-selected={active}
             onClick={() => onChange(item.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors ${
               active
-                ? "border border-teal-500/40 bg-teal-500/15 text-teal-300"
-                : "border border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-200"
+                ? "border-brand text-brand-fg"
+                : "border-transparent text-ink-muted hover:border-line-strong hover:text-ink"
             }`}
           >
             <span>{item.label}</span>
             {item.badge !== undefined && (
-              <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+              <span className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary">
                 {item.badge}
               </span>
             )}

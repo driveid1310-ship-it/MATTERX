@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,22 +10,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        canvas: "var(--bg-canvas)",
+        surface: "var(--bg-surface)",
+        subtle: "var(--bg-subtle)",
+        ink: {
+          DEFAULT: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
+        },
+        line: {
+          DEFAULT: "var(--border-default)",
+          strong: "var(--border-strong)",
+        },
+        brand: {
+          DEFAULT: "var(--accent-primary)",
+          hover: "var(--accent-primary-hover)",
+          soft: "var(--accent-primary-soft)",
+          fg: "var(--accent-primary-fg)",
+        },
         graphite: {
-          950: "#080b10",
-          900: "#0c1118",
-          850: "#101720",
-          800: "#151e29",
-          700: "#1e2938",
-          600: "#2b3a4f",
-        },
-        teal: {
-          400: "#2dd4bf",
-          500: "#14b8a6",
-          600: "#0d9488",
-        },
-        cyan: {
-          400: "#22d3ee",
-          500: "#06b6d4",
+          950: "#0b1014",
+          900: "#11181e",
+          850: "#162028",
+          800: "#1c2832",
+          700: "#24313c",
+          600: "#334352",
         },
       },
       fontFamily: {
@@ -33,8 +43,8 @@ const config: Config = {
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
       boxShadow: {
-        panel: "0 1px 0 0 rgba(255,255,255,0.04) inset, 0 12px 32px -12px rgba(0,0,0,0.6)",
-        glow: "0 0 28px -8px rgba(20, 184, 166, 0.25)",
+        panel: "0 1px 2px 0 rgba(15, 23, 42, 0.05)",
+        elevated: "0 4px 16px -4px rgba(15, 23, 42, 0.08)",
       },
     },
   },

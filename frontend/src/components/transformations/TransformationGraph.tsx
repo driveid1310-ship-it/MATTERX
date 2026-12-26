@@ -26,28 +26,32 @@ interface PathwayNodePayload extends Record<string, unknown> {
 
 function PathwayNode({ data, selected }: NodeProps<Node<PathwayNodePayload>>) {
   const accentMap = {
-    input: "border-sky-500/50 bg-sky-950/40 text-sky-200",
-    process: "border-teal-500/60 bg-teal-950/40 text-teal-200",
-    intermediate: "border-cyan-500/50 bg-cyan-950/35 text-cyan-200",
-    output: "border-emerald-500/55 bg-emerald-950/40 text-emerald-200",
+    input:
+      "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-500/50 dark:bg-sky-950/60 dark:text-sky-100",
+    process:
+      "border-teal-400 bg-teal-50 text-teal-950 dark:border-teal-500/60 dark:bg-teal-950/60 dark:text-teal-100",
+    intermediate:
+      "border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-500/50 dark:bg-indigo-950/60 dark:text-indigo-100",
+    output:
+      "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/55 dark:bg-emerald-950/60 dark:text-emerald-100",
   };
   const style = accentMap[data.kind] || accentMap.process;
 
   return (
     <div
-      className={`min-w-[190px] max-w-[215px] rounded-xl border px-3 py-2.5 shadow-lg transition-all ${style} ${
-        selected ? "ring-2 ring-teal-400" : ""
+      className={`min-w-[190px] max-w-[220px] rounded-lg border px-3 py-2.5 shadow-panel transition-all ${style} ${
+        selected ? "ring-2 ring-brand" : ""
       }`}
     >
-      <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-teal-400" />
-      <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">
+      <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-brand" />
+      <div className="text-[10px] font-semibold uppercase tracking-wider opacity-75">
         {data.kind} · {data.category}
       </div>
-      <div className="mt-1 font-display text-xs font-semibold leading-snug text-slate-100">
+      <div className="mt-1 font-display text-xs font-semibold leading-snug">
         {data.label}
       </div>
-      <div className="mt-1 text-[11px] text-slate-300/85">{data.subtitle}</div>
-      <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-teal-400" />
+      <div className="mt-1 text-[11px] opacity-85">{data.subtitle}</div>
+      <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-brand" />
     </div>
   );
 }
@@ -98,17 +102,17 @@ export function TransformationGraph({
           label: e.label,
           animated: !isIllustrative,
           style: {
-            stroke: isIllustrative ? "#f59e0b" : "#14b8a6",
+            stroke: isIllustrative ? "#d97706" : "#0f766e",
             strokeWidth: 2,
             strokeDasharray: isIllustrative ? "6 4" : undefined,
           },
-          labelStyle: { fill: "#e2e8f0", fontSize: 10.5, fontWeight: 500 },
-          labelBgStyle: { fill: "#0c1118", fillOpacity: 0.94 },
+          labelStyle: { fill: "var(--text-primary)", fontSize: 10.5, fontWeight: 500 },
+          labelBgStyle: { fill: "var(--bg-surface)", fillOpacity: 0.95 },
           labelBgPadding: [6, 3] as [number, number],
           labelBgBorderRadius: 4,
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: isIllustrative ? "#f59e0b" : "#14b8a6",
+            color: isIllustrative ? "#d97706" : "#0f766e",
           },
           data: {
             processCategory: e.process_category,
@@ -121,7 +125,7 @@ export function TransformationGraph({
   );
 
   return (
-    <div className="h-[340px] w-full overflow-hidden rounded-xl border border-slate-800 bg-graphite-950 sm:h-[420px]">
+    <div className="h-[340px] w-full overflow-hidden rounded-lg border border-line bg-canvas sm:h-[440px]">
       <ReactFlow
         key={route.id}
         nodes={nodes}
@@ -151,13 +155,13 @@ export function TransformationGraph({
           });
         }}
       >
-        <Background color="rgba(148, 163, 184, 0.14)" gap={24} />
+        <Background color="var(--border-default)" gap={24} />
         <Controls />
         <MiniMap
-          className="!hidden sm:!block !border !border-slate-700 !bg-graphite-900"
-          nodeColor="#2dd4bf"
-          nodeStrokeColor="#0f766e"
-          maskColor="rgba(10, 14, 22, 0.72)"
+          className="!hidden sm:!block"
+          nodeColor="#0f766e"
+          nodeStrokeColor="#0d5e58"
+          maskColor="rgba(15, 23, 42, 0.12)"
         />
       </ReactFlow>
     </div>

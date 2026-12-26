@@ -170,7 +170,7 @@ export default function MaterialDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/explorer"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-teal-300"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-brand-fg"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Explorer
         </Link>
@@ -205,7 +205,7 @@ export default function MaterialDetailPage() {
               <>Saving...</>
             ) : saved ? (
               <>
-                <BookmarkCheck className="h-3.5 w-3.5 text-teal-400" /> Saved
+                <BookmarkCheck className="h-3.5 w-3.5 text-brand-fg" /> Saved
               </>
             ) : (
               <>
@@ -224,22 +224,22 @@ export default function MaterialDetailPage() {
         />
       )}
       {saveNotice && (
-        <div className="rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2 text-xs text-teal-200">
+        <div className="rounded-md border border-teal-300 bg-teal-50 px-4 py-2 text-xs text-teal-800 dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-teal-200">
           {saveNotice}
         </div>
       )}
 
-      {/* Hero Summary Card */}
-      <section className="glass-panel rounded-2xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-3xl space-y-3">
+      {/* Hero Summary Dossier */}
+      <section className="rounded-lg border border-line bg-surface p-6 shadow-panel">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="max-w-3xl flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="teal">{material.category_name}</Badge>
               {material.resin_identification_code && (
                 <Badge variant="cyan">{material.resin_identification_code}</Badge>
               )}
               <span
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${safetyMeta.colorClass}`}
+                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${safetyMeta.colorClass}`}
               >
                 {material.safety_classification === "hazardous_restricted" && (
                   <ShieldAlert className="h-3 w-3" />
@@ -250,17 +250,17 @@ export default function MaterialDetailPage() {
               <Badge>Composition: {material.composition_completeness.replace(/_/g, " ")}</Badge>
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {material.name}
             </h1>
 
             {material.aliases.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-                <span className="text-slate-500">Aliases:</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                <span>Aliases:</span>
                 {material.aliases.map((a) => (
                   <span
                     key={a.id}
-                    className="rounded border border-slate-800 bg-graphite-950/70 px-2 py-0.5 text-slate-300"
+                    className="rounded border border-line bg-subtle/60 px-2 py-0.5 text-ink-secondary"
                   >
                     {a.alias}
                   </span>
@@ -268,35 +268,35 @@ export default function MaterialDetailPage() {
               </div>
             )}
 
-            <p className="text-sm leading-relaxed text-slate-300">{material.summary}</p>
+            <p className="text-sm leading-relaxed text-ink-secondary">{material.summary}</p>
           </div>
 
-          <div className="w-full rounded-xl border border-slate-800 bg-graphite-950/75 p-4 lg:w-72">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="w-full rounded-md border border-line bg-subtle/40 p-4 lg:w-72">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Chemical Identity
             </div>
             <dl className="mt-2.5 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Chemical Name</dt>
-                <dd className="text-right text-slate-200">{material.chemical_name || "Mixture / Variable"}</dd>
+                <dt className="text-ink-muted">Chemical Name</dt>
+                <dd className="text-right text-ink">{material.chemical_name || "Mixture / Variable"}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Formula</dt>
-                <dd className="font-mono text-teal-300">{material.chemical_formula || "N/A (Composite/Blend)"}</dd>
+                <dt className="text-ink-muted">Formula</dt>
+                <dd className="font-mono text-brand-fg">{material.chemical_formula || "N/A (Composite/Blend)"}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">CAS Registry</dt>
-                <dd className="font-mono text-slate-200">{material.cas_number || "Not single CAS"}</dd>
+                <dt className="text-ink-muted">CAS Registry</dt>
+                <dd className="font-mono text-ink">{material.cas_number || "Not single CAS"}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">PubChem CID</dt>
-                <dd className="font-mono text-slate-200">
+                <dt className="text-ink-muted">PubChem CID</dt>
+                <dd className="font-mono text-ink">
                   {material.pubchem_cid ? (
                     <a
                       href={`https://pubchem.ncbi.nlm.nih.gov/compound/${material.pubchem_cid}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-cyan-400 hover:underline"
+                      className="inline-flex items-center gap-1 text-brand-fg hover:underline"
                     >
                       {material.pubchem_cid} <ExternalLink className="h-3 w-3" />
                     </a>
@@ -317,16 +317,16 @@ export default function MaterialDetailPage() {
               Live PubChem Check
             </Button>
             {pubchemData && (
-              <div className="mt-2.5 rounded-lg border border-slate-800 bg-graphite-900 p-2.5 text-[11px]">
+              <div className="mt-2.5 rounded-md border border-line bg-surface p-2.5 text-[11px]">
                 {pubchemData.ok && pubchemData.records && pubchemData.records.length > 0 ? (
-                  <div className="space-y-1 text-slate-300">
-                    <div className="font-medium text-teal-300">PubChem Match Found</div>
+                  <div className="space-y-1 text-ink-secondary">
+                    <div className="font-medium text-brand-fg">PubChem Match Found</div>
                     <div>CID: {pubchemData.records[0].cid}</div>
                     <div>Formula: {pubchemData.records[0].molecular_formula}</div>
                     <div>MW: {pubchemData.records[0].molecular_weight} g/mol</div>
                   </div>
                 ) : (
-                  <div className="text-slate-400">
+                  <div className="text-ink-muted">
                     {pubchemData.error || "No direct small-molecule PubChem record returned."}
                   </div>
                 )}
@@ -357,29 +357,29 @@ export default function MaterialDetailPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400">
+                      <tr className="border-b border-line text-ink-muted">
                         <th className="pb-2 font-medium">Component</th>
                         <th className="pb-2 font-medium">Role</th>
                         <th className="pb-2 font-medium">Share</th>
                         <th className="pb-2 font-medium">Characterization</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/70">
+                    <tbody className="divide-y divide-line">
                       {material.compositions.map((comp) => (
                         <tr key={comp.id}>
                           <td className="py-2.5 pr-3">
-                            <div className="font-medium text-slate-200">{comp.component_name}</div>
+                            <div className="font-medium text-ink">{comp.component_name}</div>
                             {comp.chemical_formula && (
-                              <div className="font-mono text-[11px] text-slate-400">{comp.chemical_formula}</div>
+                              <div className="font-mono text-[11px] text-ink-muted">{comp.chemical_formula}</div>
                             )}
                             {comp.uncertainty_note && (
-                              <div className="mt-0.5 text-[11px] text-amber-300/90">{comp.uncertainty_note}</div>
+                              <div className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300/90">{comp.uncertainty_note}</div>
                             )}
                           </td>
-                          <td className="py-2.5 pr-3 capitalize text-slate-300">
+                          <td className="py-2.5 pr-3 capitalize text-ink-secondary">
                             {comp.component_role.replace(/_/g, " ")}
                           </td>
-                          <td className="py-2.5 pr-3 font-mono text-slate-200">
+                          <td className="py-2.5 pr-3 font-mono text-ink">
                             {comp.percentage_min !== null || comp.percentage_max !== null
                               ? `${comp.percentage_min ?? "?"}–${comp.percentage_max ?? "?"} ${comp.unit}`
                               : "Variable"}
@@ -405,10 +405,10 @@ export default function MaterialDetailPage() {
                   <CardTitle>Common Applications</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-2 text-xs text-slate-300">
+                  <ul className="space-y-2 text-xs text-ink-secondary">
                     {material.applications.map((appName, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                         <span>{appName}</span>
                       </li>
                     ))}
@@ -420,15 +420,15 @@ export default function MaterialDetailPage() {
                 <CardHeader>
                   <CardTitle>Identification Limitations &amp; Contamination</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3 text-xs leading-relaxed text-slate-300">
+                <CardContent className="space-y-3 text-xs leading-relaxed text-ink-secondary">
                   <div>
-                    <div className="font-semibold text-amber-300">Identification Limits</div>
-                    <p className="mt-1 text-slate-400">{material.identification_limitations}</p>
+                    <div className="font-semibold text-amber-800 dark:text-amber-300">Identification Limits</div>
+                    <p className="mt-1 text-ink-muted">{material.identification_limitations}</p>
                   </div>
                   {material.contamination_notes && (
-                    <div className="border-t border-slate-800 pt-3">
-                      <div className="font-semibold text-slate-200">Typical Stream Contamination</div>
-                      <p className="mt-1 text-slate-400">{material.contamination_notes}</p>
+                    <div className="border-t border-line pt-3">
+                      <div className="font-semibold text-ink">Typical Stream Contamination</div>
+                      <p className="mt-1 text-ink-muted">{material.contamination_notes}</p>
                     </div>
                   )}
                 </CardContent>
@@ -454,7 +454,7 @@ export default function MaterialDetailPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-400">
+                    <tr className="border-b border-line text-ink-muted">
                       <th className="pb-2 font-medium">Group</th>
                       <th className="pb-2 font-medium">Property</th>
                       <th className="pb-2 font-medium">Value &amp; Unit</th>
@@ -463,7 +463,7 @@ export default function MaterialDetailPage() {
                       <th className="pb-2 font-medium">Origin</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className="divide-y divide-line">
                     {material.properties.map((prop) => {
                       const valDisplay =
                         prop.value_numeric !== null
@@ -473,10 +473,10 @@ export default function MaterialDetailPage() {
                             : prop.value_text || "—";
                       return (
                         <tr key={prop.id}>
-                          <td className="py-3 pr-3 capitalize text-teal-300">{prop.property_group}</td>
-                          <td className="py-3 pr-3 font-medium text-slate-200">{prop.property_name}</td>
-                          <td className="py-3 pr-3 font-mono text-slate-100">{valDisplay}</td>
-                          <td className="py-3 pr-3 text-slate-400">
+                          <td className="py-3 pr-3 capitalize text-brand-fg">{prop.property_group}</td>
+                          <td className="py-3 pr-3 font-medium text-ink">{prop.property_name}</td>
+                          <td className="py-3 pr-3 font-mono text-ink">{valDisplay}</td>
+                          <td className="py-3 pr-3 text-ink-muted">
                             {prop.test_condition && <div>Condition: {prop.test_condition}</div>}
                             {prop.uncertainty && <div>Uncertainty: {prop.uncertainty}</div>}
                             {!prop.test_condition && !prop.uncertainty && "Standard reference range"}
@@ -486,7 +486,7 @@ export default function MaterialDetailPage() {
                               {prop.confidence_level}
                             </Badge>
                           </td>
-                          <td className="py-3 font-mono text-[11px] text-slate-400">
+                          <td className="py-3 font-mono text-[11px] text-ink-muted">
                             {prop.data_origin}
                           </td>
                         </tr>
@@ -508,7 +508,7 @@ export default function MaterialDetailPage() {
               <CardHeader>
                 <CardTitle>Breakdown &amp; Degradation</CardTitle>
               </CardHeader>
-              <CardContent className="text-xs leading-relaxed text-slate-300">
+              <CardContent className="text-xs leading-relaxed text-ink-secondary">
                 {material.breakdown_overview}
               </CardContent>
             </Card>
@@ -516,7 +516,7 @@ export default function MaterialDetailPage() {
               <CardHeader>
                 <CardTitle>Dissolution &amp; Separation</CardTitle>
               </CardHeader>
-              <CardContent className="text-xs leading-relaxed text-slate-300">
+              <CardContent className="text-xs leading-relaxed text-ink-secondary">
                 {material.dissolution_separation_overview}
               </CardContent>
             </Card>
@@ -524,7 +524,7 @@ export default function MaterialDetailPage() {
               <CardHeader>
                 <CardTitle>Recycling Methods</CardTitle>
               </CardHeader>
-              <CardContent className="text-xs leading-relaxed text-slate-300">
+              <CardContent className="text-xs leading-relaxed text-ink-secondary">
                 {material.recycling_overview}
               </CardContent>
             </Card>
@@ -532,7 +532,7 @@ export default function MaterialDetailPage() {
               <CardHeader>
                 <CardTitle>Transformation &amp; Output Potential</CardTitle>
               </CardHeader>
-              <CardContent className="text-xs leading-relaxed text-slate-300">
+              <CardContent className="text-xs leading-relaxed text-ink-secondary">
                 {material.transformation_overview}
               </CardContent>
             </Card>
@@ -571,7 +571,7 @@ export default function MaterialDetailPage() {
                       <Link
                         key={rt.id}
                         href={`/transformations?route=${encodeURIComponent(rt.slug)}`}
-                        className="rounded-xl border border-slate-800 bg-graphite-950/75 p-4 transition hover:border-teal-500/50"
+                        className="rounded-md border border-line bg-subtle/40 p-4 transition hover:border-brand"
                       >
                         <div className="flex flex-wrap items-center gap-1.5">
                           {pMeta && (
@@ -586,10 +586,10 @@ export default function MaterialDetailPage() {
                           )}
                           <Badge>{rt.maturity_level}</Badge>
                         </div>
-                        <div className="mt-2 font-display text-sm font-semibold text-slate-100">
+                        <div className="mt-2 font-display text-sm font-semibold text-ink">
                           {rt.title}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-400">{rt.summary}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">{rt.summary}</p>
                       </Link>
                     );
                   })}
@@ -609,21 +609,21 @@ export default function MaterialDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {material.hazards.length === 0 ? (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-ink-muted">
                   No acute special hazard records logged beyond standard industrial dust/thermal hygiene; always verify unknown additives.
                 </p>
               ) : (
                 material.hazards.map((h) => (
-                  <div key={h.id} className="rounded-lg border border-rose-500/30 bg-rose-950/15 p-3.5 text-xs">
+                  <div key={h.id} className="rounded-md border border-rose-300 bg-rose-50 p-3.5 text-xs dark:border-rose-500/30 dark:bg-rose-950/20">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-rose-200">
-                        <AlertTriangle className="h-3.5 w-3.5 text-rose-400" /> {h.title}
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-200">
+                        <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" /> {h.title}
                       </span>
                       <Badge variant="rose">Severity: {h.severity}</Badge>
                     </div>
-                    <p className="mt-1.5 leading-relaxed text-slate-300">{h.description}</p>
+                    <p className="mt-1.5 leading-relaxed text-rose-900 dark:text-slate-300">{h.description}</p>
                     {h.regulatory_flag && (
-                      <div className="mt-1.5 font-mono text-[11px] text-rose-300/90">
+                      <div className="mt-1.5 font-mono text-[11px] text-rose-700 dark:text-rose-300/90">
                         Regulatory: {h.regulatory_flag}
                       </div>
                     )}
@@ -632,12 +632,12 @@ export default function MaterialDetailPage() {
               )}
 
               {material.safety_controls.length > 0 && (
-                <div className="space-y-2 border-t border-slate-800 pt-3">
-                  <div className="text-xs font-semibold text-slate-200">Required Engineering &amp; Regulatory Controls</div>
+                <div className="space-y-2 border-t border-line pt-3">
+                  <div className="text-xs font-semibold text-ink">Required Engineering &amp; Regulatory Controls</div>
                   {material.safety_controls.map((c) => (
-                    <div key={c.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3 text-xs">
-                      <div className="font-medium text-teal-300">{c.title}</div>
-                      <p className="mt-1 text-slate-400">{c.description}</p>
+                    <div key={c.id} className="rounded-md border border-line bg-subtle/40 p-3 text-xs">
+                      <div className="font-medium text-brand-fg">{c.title}</div>
+                      <p className="mt-1 text-ink-muted">{c.description}</p>
                     </div>
                   ))}
                 </div>
@@ -651,29 +651,29 @@ export default function MaterialDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {material.environmental_metrics.length === 0 ? (
-                <div className="rounded-lg border border-slate-800 bg-graphite-950/70 p-4 text-xs text-slate-400">
+                <div className="rounded-md border border-line bg-subtle/40 p-4 text-xs text-ink-muted">
                   No single-number environmental metric is fabricated for this material. Lifecycle outcomes depend on local collection sorting, contamination level, and facility energy source.
                 </div>
               ) : (
                 material.environmental_metrics.map((em) => (
-                  <div key={em.id} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3.5 text-xs">
+                  <div key={em.id} className="rounded-md border border-line bg-subtle/40 p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-100">{em.metric_name}</span>
+                      <span className="font-semibold text-ink">{em.metric_name}</span>
                       <Badge variant={em.is_verified_quantitative ? "emerald" : "teal"}>
                         {em.is_verified_quantitative ? "Verified Quantitative LCI" : "Qualitative / Bounds Unknown"}
                       </Badge>
                     </div>
                     {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
-                      <div className="mt-2 rounded-md border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 font-mono text-sm font-semibold text-emerald-300">
+                      <div className="mt-2 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 font-mono text-sm font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/25 dark:text-emerald-300">
                         {em.value_numeric} {em.unit ?? ""}
                       </div>
                     )}
-                    <div className="mt-1.5 text-[11px] text-slate-400">
-                      Boundary / Scope: <span className="text-slate-300">{em.scope}</span>
+                    <div className="mt-1.5 text-[11px] text-ink-muted">
+                      Boundary / Scope: <span className="text-ink-secondary">{em.scope}</span>
                       {em.geographic_scope ? ` · Geography: ${em.geographic_scope}` : ""}
                     </div>
-                    <p className="mt-1.5 leading-relaxed text-slate-300">{em.qualitative_assessment}</p>
-                    <p className="mt-1.5 text-[11px] text-amber-300/90">Uncertainty: {em.uncertainty_note}</p>
+                    <p className="mt-1.5 leading-relaxed text-ink-secondary">{em.qualitative_assessment}</p>
+                    <p className="mt-1.5 text-[11px] text-amber-800 dark:text-amber-300/90">Uncertainty: {em.uncertainty_note}</p>
                   </div>
                 ))
               )}
@@ -689,12 +689,12 @@ export default function MaterialDetailPage() {
             <CardHeader>
               <CardTitle>Evidence Quality &amp; Scientific Uncertainty</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-xs leading-relaxed text-slate-300">
+            <CardContent className="space-y-2 text-xs leading-relaxed text-ink-secondary">
               <div className="flex items-center gap-2">
-                <FlaskConical className="h-4 w-4 text-teal-400" />
-                <span>Overall Evidence Rating: <strong className="uppercase text-slate-100">{material.evidence_quality}</strong></span>
+                <FlaskConical className="h-4 w-4 text-brand-fg" />
+                <span>Overall Evidence Rating: <strong className="uppercase text-ink">{material.evidence_quality}</strong></span>
               </div>
-              <p className="text-slate-400">{material.uncertainty_notes}</p>
+              <p className="text-ink-muted">{material.uncertainty_notes}</p>
             </CardContent>
           </Card>
 
@@ -704,26 +704,26 @@ export default function MaterialDetailPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {material.evidence.map((ev) => (
-                <div key={ev.id} className="rounded-xl border border-slate-800 bg-graphite-950/75 p-4 text-xs">
+                <div key={ev.id} className="rounded-md border border-line bg-subtle/40 p-4 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-100">{ev.source.title}</span>
+                    <span className="font-semibold text-ink">{ev.source.title}</span>
                     <div className="flex gap-1.5">
                       <Badge variant="cyan">{ev.source.external_system}</Badge>
                       <Badge>Confidence: {ev.confidence}</Badge>
                     </div>
                   </div>
-                  <div className="mt-1 text-slate-400">
+                  <div className="mt-1 text-ink-muted">
                     {ev.source.authors_or_org} · {ev.source.publisher} ({ev.source.publication_date}) · Accessed {ev.source.access_date}
                   </div>
-                  <p className="mt-2 text-slate-300">Claim: {ev.claim_summary}</p>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
+                  <p className="mt-2 text-ink-secondary">Claim: {ev.claim_summary}</p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-[11px] text-ink-muted">
                     <span>License: {ev.source.license_terms}</span>
                     {ev.source.url && (
                       <a
                         href={ev.source.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-teal-400 hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-brand-fg hover:underline"
                       >
                         {ev.source.doi ? `DOI: ${ev.source.doi}` : "Reference Link"}{" "}
                         <ExternalLink className="h-3 w-3" />

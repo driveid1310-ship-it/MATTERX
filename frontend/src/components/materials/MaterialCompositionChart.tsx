@@ -35,29 +35,29 @@ export function MaterialCompositionChart({
   if (chartData.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-graphite-950/60 p-4">
+    <div className="rounded-lg border border-line bg-subtle/40 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-300">
+        <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-ink-secondary">
           Reported Composition Share (Midpoint of Curated Range, % wt)
         </h4>
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[11px] text-ink-muted">
           Teal: characterized components · Amber: variable / additive fractions
         </span>
       </div>
       <div className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 20, left: 10, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" horizontal={false} />
-            <XAxis type="number" domain={[0, 100]} stroke="#64748b" fontSize={11} unit="%" />
-            <YAxis type="category" dataKey="name" width={175} stroke="#94a3b8" fontSize={11} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" horizontal={false} />
+            <XAxis type="number" domain={[0, 100]} stroke="var(--text-muted)" fontSize={11} unit="%" />
+            <YAxis type="category" dataKey="name" width={175} stroke="var(--text-secondary)" fontSize={11} />
             <Tooltip
-              cursor={{ fill: "rgba(20,184,166,0.06)" }}
+              cursor={{ fill: "rgba(15, 118, 110, 0.08)" }}
               contentStyle={{
-                backgroundColor: "#0c1118",
-                borderColor: "#1e2938",
-                borderRadius: "8px",
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-default)",
+                borderRadius: "6px",
                 fontSize: "12px",
-                color: "#e2e8f0",
+                color: "var(--text-primary)",
               }}
               formatter={(_val, _name, item) => [
                 item?.payload?.rangeLabel ?? "",
@@ -66,7 +66,7 @@ export function MaterialCompositionChart({
             />
             <Bar dataKey="midpoint" radius={[0, 4, 4, 0]}>
               {chartData.map((entry, idx) => (
-                <Cell key={idx} fill={entry.isKnown ? "#14b8a6" : "#f59e0b"} />
+                <Cell key={idx} fill={entry.isKnown ? "#0f766e" : "#d97706"} />
               ))}
             </Bar>
           </BarChart>
