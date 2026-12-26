@@ -197,3 +197,11 @@ Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL/pgvector ORM & DDL, SQ
 - Normalized comparison-note status labels (`hazardous_restricted` -> `Hazardous / Restricted`, etc.) in `CompareClient.tsx`, formatted quick category chips cleanly in `/scanner`, and added modal mode reset + explicit `<label htmlFor>` input bindings in `AuthProvider.tsx`.
 - Live local full-stack deployment verified (`uvicorn` backend on `http://127.0.0.1:8000` + `next start` frontend on `http://127.0.0.1:3000`) via TypeScript, ESLint, Next.js production build, Ruff, Pytest (`71 passed`), and Playwright E2E (`7 passed`).
 - **AI-Assisted Development Disclosure:** AI coding agents, primarily Antigravity, generated much of the implementation. My contributions included product planning, requirements, technical specifications, architectural direction, development coordination, testing, debugging, code review and functionality verification.
+
+---
+
+## 18. Desktop-First UI/UX Redesign & Discovery/Safety Hardening (Dec 26, 2026)
+
+- **Desktop-First Scientific Identity (`PR #1`):** Replaced the dark-only glassmorphism/neon-glow layout with a light-first **Mineral Paper & Lab Slate** design system plus an accessible **Dark Laboratory Mode** toggle (`ThemeProvider`), a persistent desktop left navigation rail + top quick-lookup bar (`AppShell`), custom hexagonal lattice SVG mark, a 6-row Scientific Process Distinction specification table on Home (`/`), and a desktop **Specification Table View** (with Card Grid toggle) in Material Explorer (`/explorer`).
+- **Material Discovery & Practical Guidance:** Added `has_routes` and `composition_completeness` API/UI filters on `/api/v1/materials` and `/explorer`, rate-limited `/api/v1/materials/{material_ref}/pubchem-preview` (`20/min`), and added explicit **Household & Citizen vs. Industrial & Controlled Lab Scope** guidance on material dossiers (`/materials/[slug]`).
+- **Verified Post-Redesign Checks:** **`73/73` Pytest tests**, **`0` Ruff issues**, **`0` TS/ESLint errors**, clean Next.js production build (`10/10` routes), **`8/8` Playwright Chromium E2E tests** (desktop `1280x800` + mobile `390x844`), and GitHub Actions CI green (including live PostgreSQL 16 + `pgvector` HNSW migration check).

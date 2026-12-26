@@ -58,3 +58,26 @@ def test_material_detail_and_not_found(client):
     missing = client.get("/api/v1/materials/non-existent-material-xyz")
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "http_404"
+
+
+def test_filter_has_routes_and_composition_completeness(client):
+    routed = client.get("/api/v1/materials", params={"has_routes": True, "limit": 50})
+    assert routed.status_code == 200
+    routed_items = routed.json()["items"]
+    assert len(routed_items) >= 1
+    assert all(m["routes_count"] >= 1 for m in routed_items)
+
+    unrouted = client.get("/api/v1/materials", params={"has_routes": False, "limit": 50})
+    assert unrouted.status_code == 200
+    unrouted_items = unrouted.json()["items"]
+    assert len(unrouted_items) >= 1
+    assert all(m["routes_count"] == 0 for m in unrouted_items)
+
+    well_defined = client.get(
+        "/api/v1/materials",
+        params={"composition_completeness": "well_defined", "limit": 50},
+    )
+    assert well_defined.status_code == 200
+    wd_items = well_defined.json()["items"]
+    assert len(wd_items) >= 1
+    assert all(m["composition_completeness"] == "well_defined" for m in wd_items)

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_optional_user
 from app.core.database import get_db
+from app.core.rate_limit import limit_pubchem
 from app.models import SearchHistory, User
 from app.schemas import MaterialDetailOut, MaterialListResponse, TransformationRouteSummaryOut
 from app.services.adapters.pubchem import PubChemAdapter
@@ -18,6 +19,8 @@ def get_materials(
     category: str | None = Query(default=None, max_length=64),
     safety_classification: str | None = Query(default=None, max_length=48),
     evidence_quality: str | None = Query(default=None, max_length=32),
+    composition_completeness: str | None = Query(default=None, max_length=32),
+    has_routes: bool | None = Query(default=None),
     featured: bool | None = Query(default=None),
     sort_by: str = Query(default="featured_name", pattern="^(featured_name|name_asc|name_desc|category|evidence)$"),
     limit: int = Query(default=24, ge=1, le=100),
@@ -30,6 +33,8 @@ def get_materials(
         category=category,
         safety_classification=safety_classification,
         evidence_quality=evidence_quality,
+        composition_completeness=composition_completeness,
+        has_routes=has_routes,
         featured=featured,
         sort_by=sort_by,
         limit=limit,
@@ -43,6 +48,8 @@ def search_materials(
     q: str = Query(default="", max_length=200),
     category: str | None = Query(default=None, max_length=64),
     safety_classification: str | None = Query(default=None, max_length=48),
+    composition_completeness: str | None = Query(default=None, max_length=32),
+    has_routes: bool | None = Query(default=None),
     sort_by: str = Query(default="featured_name", pattern="^(featured_name|name_asc|name_desc|category|evidence)$"),
     limit: int = Query(default=24, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
@@ -54,6 +61,8 @@ def search_materials(
         q=q,
         category=category,
         safety_classification=safety_classification,
+        composition_completeness=composition_completeness,
+        has_routes=has_routes,
         sort_by=sort_by,
         limit=limit,
         offset=offset,
@@ -100,7 +109,11 @@ def get_material_routes(
     return routes
 
 
-@router.get("/{material_ref}/pubchem-preview", summary="Live non-destructive PubChem verification lookup")
+@router.get(
+    "/{material_ref}/pubchem-preview",
+    dependencies=[Depends(limit_pubchem)],
+    summary="Live non-destructive PubChem verification lookup",
+)
 async def preview_pubchem_metadata(
     material_ref: str,
     db: Session = Depends(get_db),

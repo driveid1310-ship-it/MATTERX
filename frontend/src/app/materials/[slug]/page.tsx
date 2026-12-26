@@ -503,6 +503,29 @@ export default function MaterialDetailPage() {
       {/* TAB 3: PROCESSES & TRANSFORMATION PATHWAYS */}
       {activeTab === "pathways" && (
         <div className="space-y-6">
+          {/* Practical Scale & Household vs. Industrial Guidance */}
+          <div className="rounded-lg border border-line bg-subtle/50 p-4 text-xs">
+            <div className="font-display text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+              Practical Scale &amp; Household vs. Industrial Guidance
+            </div>
+            <div className="mt-2 grid gap-3 md:grid-cols-2">
+              <div className="rounded-md border border-line bg-surface p-3">
+                <div className="font-semibold text-ink">Household &amp; Citizen Scope</div>
+                <p className="mt-1 leading-relaxed text-ink-muted">
+                  {material.safety_classification === "hazardous_restricted"
+                    ? "Do NOT open, heat, burn, or chemically treat at home. Keep intact and route through designated municipal hazardous-waste or certified take-back collection."
+                    : "Limited to clean, dry physical sorting and municipal/curbside or drop-off collection (avoiding mixed food/chemical contamination). Never apply solvents or open heat at home."}
+                </p>
+              </div>
+              <div className="rounded-md border border-line bg-surface p-3">
+                <div className="font-semibold text-ink">Industrial &amp; Controlled Lab Scope</div>
+                <p className="mt-1 leading-relaxed text-ink-muted">
+                  Chemical transformation, solvolysis, thermal depolymerization, and smelting require permitted facilities with off-gas scrubbing, thermal controls, and verified feedstock purity.
+                </p>
+              </div>
+            </div>
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>

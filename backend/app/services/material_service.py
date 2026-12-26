@@ -70,6 +70,8 @@ def list_materials(
     category: str | None = None,
     safety_classification: str | None = None,
     evidence_quality: str | None = None,
+    composition_completeness: str | None = None,
+    has_routes: bool | None = None,
     featured: bool | None = None,
     sort_by: str = "featured_name",
     limit: int = 24,
@@ -84,6 +86,11 @@ def list_materials(
         stmt = stmt.where(Material.safety_classification == safety_classification.strip())
     if evidence_quality:
         stmt = stmt.where(Material.evidence_quality == evidence_quality.strip())
+    if composition_completeness:
+        stmt = stmt.where(Material.composition_completeness == composition_completeness.strip())
+    if has_routes is not None:
+        routed_ids = select(TransformationRoute.primary_material_id).distinct()
+        stmt = stmt.where(Material.id.in_(routed_ids) if has_routes else ~Material.id.in_(routed_ids))
     if featured is not None:
         stmt = stmt.where(Material.is_featured.is_(featured))
 
