@@ -114,3 +114,19 @@ curl -i http://localhost:8000/api/v1/health
 # 6. Run backend tests against Postgres container or run Playwright E2E against http://127.0.0.1:3000
 cd frontend && npx playwright test --reporter=list
 ```
+
+---
+
+## 5. Multi-Worker Scaling, Monitoring & Backups
+
+- **Distributed Rate Limiting (`REDIS_URL`)**: Set `REDIS_URL=redis://...` (or `rediss://...`) in production to enable `RedisSlidingWindowLimiter` across multiple Uvicorn/Gunicorn workers. If Redis is temporarily unreachable, MATTERX logs a warning and falls back to `InMemorySlidingWindowLimiter`.
+- **Health & Readiness Probes**:
+  - `GET /api/v1/health/live` — lightweight process liveness probe (`200` without DB query).
+  - `GET /api/v1/health/ready` — readiness probe verifying PostgreSQL connectivity and optional Redis `PING` (`200` when ready, `503` when DB is down).
+- **Structured Logging & Request Tracing**: Set `MATTERX_LOG_FORMAT=json` in production (`render.yaml` sets this by default). Every response includes `X-Request-ID` for log correlation.
+- **PostgreSQL Backups & Restore**:
+  - Run `DATABASE_URL=postgresql://... ./infrastructure/scripts/backup_postgres.sh` to create a custom-format `pg_dump` archive under `./backups/`.
+  - Restore with `DATABASE_URL=postgresql://... ./infrastructure/scripts/restore_postgres.sh ./backups/<file>.dump`.
+- **Deployment Manifests Included**:
+  - `render.yaml`: Render Docker blueprint for `matterx-api` (`/api/v1/health/ready`, `MATTERX_LOG_FORMAT=json`, `MATTERX_ENABLE_DEMO_ACCOUNT=false`).
+  - `frontend/vercel.json`: Vercel build configuration (set `BACKEND_INTERNAL_URL` and `NEXT_PUBLIC_API_URL` to your Render backend URL so `/api/v1/*` same-origin rewrites work seamlessly for `HttpOnly` cookies).

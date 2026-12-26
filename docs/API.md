@@ -6,7 +6,9 @@ Interactive OpenAPI documentation is automatically served at `/docs` and `/redoc
 
 | Method | Path | Auth / Limits | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Public | Returns HTTP `200` (`status="ok"`) when DB is connected, or HTTP `503` (`status="unhealthy"`) when DB fails; reports config & `demo_login_enabled` flags |
+| `GET` | `/api/v1/health` | Public | Returns HTTP `200` (`status="ok"`) when DB is connected, or HTTP `503` (`status="unhealthy"`) when DB fails; reports config, `redis_status`, and `demo_login_enabled` flags |
+| `GET` | `/api/v1/health/live` | Public | Lightweight liveness probe (`status="alive"`) without DB dependency |
+| `GET` | `/api/v1/health/ready` | Public | Readiness probe checking DB connectivity and optional Redis `PING` |
 | `POST` | `/api/v1/auth/register` | Public (Rate limited: 5/min) | Register user, create verification token, set HttpOnly cookies, and return token envelope |
 | `POST` | `/api/v1/auth/login` | Public (Rate limited: 10/min) | Authenticate user (constant-time on unknown email), set HttpOnly cookies, return token envelope |
 | `POST` | `/api/v1/auth/demo` | Public when enabled (Rate limited: 10/min) | Issue demo researcher session (`403` when `MATTERX_ENABLE_DEMO_ACCOUNT=false`) |
