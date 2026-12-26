@@ -149,6 +149,8 @@ export const matterxApi = {
     q?: string;
     category?: string;
     safety_classification?: string;
+    composition_completeness?: string;
+    has_routes?: boolean;
     featured?: boolean;
     sort_by?: string;
     limit?: number;
@@ -158,6 +160,8 @@ export const matterxApi = {
     if (params.q) sp.set("q", params.q);
     if (params.category) sp.set("category", params.category);
     if (params.safety_classification) sp.set("safety_classification", params.safety_classification);
+    if (params.composition_completeness) sp.set("composition_completeness", params.composition_completeness);
+    if (params.has_routes !== undefined) sp.set("has_routes", String(params.has_routes));
     if (params.featured !== undefined) sp.set("featured", String(params.featured));
     if (params.sort_by) sp.set("sort_by", params.sort_by);
     if (params.limit !== undefined) sp.set("limit", String(params.limit));

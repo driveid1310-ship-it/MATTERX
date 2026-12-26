@@ -19,11 +19,11 @@ Interactive OpenAPI documentation is automatically served at `/docs` and `/redoc
 | `POST` | `/api/v1/auth/reset-password` | Public (Rate limited) | Reset password via single-use token and revoke all active sessions |
 | `GET` | `/api/v1/auth/me` | Cookie / Bearer | Current authenticated user profile (`email_verified` included) |
 | `GET` | `/api/v1/categories` | Public | Active material categories with item counts |
-| `GET` | `/api/v1/materials` | Public | Paginated, filtered, and sorted materials list |
+| `GET` | `/api/v1/materials` | Public | Paginated, filtered (`category`, `safety_classification`, `composition_completeness`, `has_routes`, `featured`), and sorted materials list |
 | `GET` | `/api/v1/materials/search` | Optional Bearer | Search by name, chemical name, formula, CAS, alias, or resin code (logs history if authenticated) |
 | `GET` | `/api/v1/materials/{id}` | Public | Full material dossier by UUID or slug |
 | `GET` | `/api/v1/materials/{id}/routes` | Public | Transformation routes for a material |
-| `GET` | `/api/v1/materials/{id}/pubchem-preview` | Public | Non-destructive live PubChem PUG REST lookup |
+| `GET` | `/api/v1/materials/{id}/pubchem-preview` | Public (Rate limited: 20/min) | Non-destructive live PubChem PUG REST lookup |
 | `GET` | `/api/v1/processes` | Public | Process taxonomy filtered optionally by `process_category` |
 | `GET` | `/api/v1/routes` | Public | Filterable list of transformation pathways |
 | `GET` | `/api/v1/routes/{id}` | Public | Full pathway detail including `graph_metadata` for React Flow |

@@ -113,3 +113,7 @@ def limit_password_reset(request: Request) -> None:
         scope="auth_password_reset",
         max_requests=get_settings().rate_limit_password_reset_max,
     )
+
+
+def limit_pubchem(request: Request) -> None:
+    enforce_rate_limit(request, scope="pubchem_preview", max_requests=20)

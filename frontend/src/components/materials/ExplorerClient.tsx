@@ -33,11 +33,13 @@ export function ExplorerClient() {
   const initialQ = searchParams.get("q") || "";
   const initialCat = searchParams.get("category") || "";
   const initialSafety = searchParams.get("safety") || "";
+  const initialRoutes = searchParams.get("routes") || "";
   const initialSort = searchParams.get("sort") || "featured_name";
 
   const [query, setQuery] = React.useState(initialQ);
   const [category, setCategory] = React.useState(initialCat);
   const [safety, setSafety] = React.useState(initialSafety);
+  const [routesFilter, setRoutesFilter] = React.useState(initialRoutes);
   const [sortBy, setSortBy] = React.useState(initialSort);
   const [viewMode, setViewMode] = React.useState<"table" | "grid">("table");
   const [offset, setOffset] = React.useState(0);
@@ -47,9 +49,10 @@ export function ExplorerClient() {
     setQuery(initialQ);
     setCategory(initialCat);
     setSafety(initialSafety);
+    setRoutesFilter(initialRoutes);
     setSortBy(initialSort);
     setOffset(0);
-  }, [initialQ, initialCat, initialSafety, initialSort]);
+  }, [initialQ, initialCat, initialSafety, initialRoutes, initialSort]);
 
   const [categories, setCategories] = React.useState<MaterialCategory[]>([]);
   const [materials, setMaterials] = React.useState<MaterialSummary[]>([]);
@@ -69,6 +72,7 @@ export function ExplorerClient() {
         q: query.trim() || undefined,
         category: category || undefined,
         safety_classification: safety || undefined,
+        has_routes: routesFilter === "with_routes" ? true : routesFilter === "unrouted" ? false : undefined,
         sort_by: sortBy,
         limit,
         offset,
@@ -80,17 +84,18 @@ export function ExplorerClient() {
     } finally {
       setLoading(false);
     }
-  }, [query, category, safety, sortBy, offset]);
+  }, [query, category, safety, routesFilter, sortBy, offset]);
 
   React.useEffect(() => {
     fetchMaterials();
   }, [fetchMaterials]);
 
-  const syncUrl = (nextQ: string, nextCat: string, nextSafety: string, nextSort: string) => {
+  const syncUrl = (nextQ: string, nextCat: string, nextSafety: string, nextRoutes: string, nextSort: string) => {
     const sp = new URLSearchParams();
     if (nextQ.trim()) sp.set("q", nextQ.trim());
     if (nextCat) sp.set("category", nextCat);
     if (nextSafety) sp.set("safety", nextSafety);
+    if (nextRoutes) sp.set("routes", nextRoutes);
     if (nextSort && nextSort !== "featured_name") sp.set("sort", nextSort);
     const qs = sp.toString();
     router.replace(qs ? `/explorer?${qs}` : "/explorer", { scroll: false });
@@ -99,13 +104,14 @@ export function ExplorerClient() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setOffset(0);
-    syncUrl(query, category, safety, sortBy);
+    syncUrl(query, category, safety, routesFilter, sortBy);
   };
 
   const handleReset = () => {
     setQuery("");
     setCategory("");
     setSafety("");
+    setRoutesFilter("");
     setSortBy("featured_name");
     setOffset(0);
     router.replace("/explorer", { scroll: false });
@@ -174,7 +180,7 @@ export function ExplorerClient() {
               const val = e.target.value;
               setCategory(val);
               setOffset(0);
-              syncUrl(query, val, safety, sortBy);
+              syncUrl(query, val, safety, routesFilter, sortBy);
             }}
           >
             <option value="">
@@ -196,7 +202,7 @@ export function ExplorerClient() {
               const val = e.target.value;
               setSafety(val);
               setOffset(0);
-              syncUrl(query, category, val, sortBy);
+              syncUrl(query, category, val, routesFilter, sortBy);
             }}
           >
             <option value="">All Safety Tiers</option>
@@ -215,7 +221,7 @@ export function ExplorerClient() {
               const val = e.target.value;
               setSortBy(val);
               setOffset(0);
-              syncUrl(query, category, safety, val);
+              syncUrl(query, category, safety, routesFilter, val);
             }}
           >
             <option value="featured_name">Featured First</option>
@@ -227,15 +233,30 @@ export function ExplorerClient() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 md:col-span-12">
-          <div className="flex items-center gap-2 text-xs text-ink-muted">
-            <Filter className="h-3.5 w-3.5 text-brand-fg" />
-            <span>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <Filter className="h-3.5 w-3.5 text-brand-fg" />
               Showing <strong className="text-ink">{materials.length}</strong> of{" "}
               <strong className="text-ink">{total}</strong> matching materials
             </span>
+            <Select
+              aria-label="Filter by transformation route availability"
+              value={routesFilter}
+              onChange={(e) => {
+                const val = e.target.value;
+                setRoutesFilter(val);
+                setOffset(0);
+                syncUrl(query, category, safety, val, sortBy);
+              }}
+              className="h-7 w-auto text-xs"
+            >
+              <option value="">All Pathway Coverage</option>
+              <option value="with_routes">With Pathway Graphs</option>
+              <option value="unrouted">Process Overviews Only</option>
+            </Select>
           </div>
           <div className="flex items-center gap-2">
-            {(query || category || safety || sortBy !== "featured_name") && (
+            {(query || category || safety || routesFilter || sortBy !== "featured_name") && (
               <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
                 <RotateCcw className="h-3.5 w-3.5" /> Reset filters
               </Button>
