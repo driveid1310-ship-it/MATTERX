@@ -7,19 +7,19 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-teal-500 text-slate-950 font-medium hover:bg-teal-400 focus-visible:ring-2 focus-visible:ring-teal-400/70 disabled:bg-teal-500/40 disabled:text-slate-900/70",
+    "bg-brand text-white font-medium hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:opacity-50 dark:text-slate-950",
   secondary:
-    "border border-slate-700/80 bg-graphite-800/90 text-slate-100 hover:border-teal-500/50 hover:bg-graphite-700 focus-visible:ring-2 focus-visible:ring-teal-400/50",
+    "border border-line-strong bg-surface text-ink font-medium hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50",
   ghost:
-    "text-slate-300 hover:bg-slate-800/70 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-400/40",
+    "text-ink-secondary hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50",
   danger:
-    "border border-rose-500/40 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 focus-visible:ring-2 focus-visible:ring-rose-400/50",
+    "border border-rose-300 bg-rose-50 text-rose-800 font-medium hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25",
 };
 
 const SIZE_CLASSES: Record<NonNullable<ButtonProps["size"]>, string> = {
   sm: "h-8 px-3 text-xs rounded-md gap-1.5",
-  md: "h-10 px-4 text-sm rounded-lg gap-2",
-  lg: "h-11 px-5 text-sm rounded-lg gap-2",
+  md: "h-9 px-4 text-sm rounded-md gap-2",
+  lg: "h-10 px-5 text-sm rounded-md gap-2",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

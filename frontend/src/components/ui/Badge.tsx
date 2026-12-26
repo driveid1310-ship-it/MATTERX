@@ -5,19 +5,26 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const BADGE_CLASSES: Record<NonNullable<BadgeProps["variant"]>, string> = {
-  default: "border-slate-700/80 bg-slate-800/70 text-slate-300",
-  teal: "border-teal-500/35 bg-teal-500/10 text-teal-300",
-  cyan: "border-cyan-500/35 bg-cyan-500/10 text-cyan-300",
-  emerald: "border-emerald-500/35 bg-emerald-500/10 text-emerald-300",
-  amber: "border-amber-500/40 bg-amber-500/15 text-amber-200",
-  rose: "border-rose-500/40 bg-rose-500/15 text-rose-300",
-  sky: "border-sky-500/35 bg-sky-500/10 text-sky-300",
+  default:
+    "border-line bg-subtle text-ink-secondary",
+  teal:
+    "border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-teal-300",
+  cyan:
+    "border-sky-300 bg-sky-50 text-sky-800 dark:border-cyan-500/35 dark:bg-cyan-500/10 dark:text-cyan-300",
+  emerald:
+    "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300",
+  amber:
+    "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200",
+  rose:
+    "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300",
+  sky:
+    "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/10 dark:text-sky-300",
 };
 
 export function Badge({ className = "", variant = "default", children, ...props }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tracking-wide ${BADGE_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium tracking-wide ${BADGE_CLASSES[variant]} ${className}`}
       {...props}
     >
       {children}

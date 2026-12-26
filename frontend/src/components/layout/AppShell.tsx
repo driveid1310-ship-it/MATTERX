@@ -2,9 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  Atom,
   Bookmark,
   Camera,
   Compass,
@@ -13,77 +12,141 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  Moon,
   Search,
+  ShieldCheck,
+  Sun,
   User,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { useTheme } from "./ThemeProvider";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Discover", icon: Compass },
-  { href: "/explorer", label: "Explorer", icon: Search },
-  { href: "/transformations", label: "Transformations", icon: GitBranch },
-  { href: "/compare", label: "Compare", icon: GitCompareArrows },
-  { href: "/assistant", label: "Assistant", icon: MessageSquareText },
-  { href: "/scanner", label: "Scanner", icon: Camera },
-  { href: "/dashboard", label: "Dashboard", icon: Bookmark },
+const NAV_GROUPS = [
+  {
+    title: "Catalog & Screening",
+    items: [
+      { href: "/", label: "Overview", icon: Compass },
+      { href: "/explorer", label: "Material Explorer", icon: Search },
+      { href: "/scanner", label: "Material Scanner", icon: Camera },
+    ],
+  },
+  {
+    title: "Pathways & Analysis",
+    items: [
+      { href: "/transformations", label: "Transformations", icon: GitBranch },
+      { href: "/compare", label: "Compare Routes", icon: GitCompareArrows },
+    ],
+  },
+  {
+    title: "Research & Workspace",
+    items: [
+      { href: "/assistant", label: "Research Assistant", icon: MessageSquareText },
+      { href: "/dashboard", label: "Dashboard", icon: Bookmark },
+    ],
+  },
 ];
+
+function MatterxMark() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 32 32"
+      fill="none"
+      className="h-7 w-7 shrink-0"
+      aria-hidden="true"
+    >
+      <rect width="32" height="32" rx="6" fill="#0F766E" />
+      <path
+        d="M16 5.5L25 10.75V21.25L16 26.5L7 21.25V10.75L16 5.5Z"
+        stroke="#FFFFFF"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <circle cx="16" cy="16" r="2.8" fill="#FFFFFF" />
+      <path
+        d="M16 5.5V13.2M25 10.75L18.5 14.5M7 10.75L13.5 14.5M16 18.8V26.5"
+        stroke="#99F6E4"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout, openAuthModal } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [headerQuery, setHeaderQuery] = React.useState("");
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+  const handleHeaderSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = headerQuery.trim();
+    router.push(q ? `/explorer?q=${encodeURIComponent(q)}` : "/explorer");
+  };
 
   return (
-    <div className="matterx-grid-bg flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-graphite-950/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-500/40 bg-teal-500/10 text-teal-400 shadow-glow">
-              <Atom className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="font-display text-sm font-bold tracking-[0.12em] text-slate-100">
-                MATTERX
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      {/* Top Utility Bar */}
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+        <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-2.5">
+              <MatterxMark />
+              <div className="leading-tight">
+                <div className="font-display text-sm font-bold tracking-[0.1em] text-ink">
+                  MATTERX
+                </div>
+                <div className="hidden text-[11px] text-ink-muted sm:block">
+                  Material Science &amp; Transformation Intelligence
+                </div>
               </div>
-              <div className="hidden text-[10px] tracking-wide text-slate-400 sm:block">
-                Material Transformation Intelligence
-              </div>
+            </Link>
+          </div>
+
+          {/* Desktop Global Search */}
+          <form
+            onSubmit={handleHeaderSearch}
+            className="hidden max-w-md flex-1 items-center lg:flex"
+            role="search"
+          >
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+              <input
+                type="search"
+                value={headerQuery}
+                onChange={(e) => setHeaderQuery(e.target.value)}
+                placeholder="Quick lookup: PET, C2H6O2, CAS 9002-86-2..."
+                aria-label="Quick material lookup"
+                className="h-8 w-full rounded-md border border-line bg-subtle/60 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
             </div>
-          </Link>
+          </form>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? "border border-teal-500/40 bg-teal-500/15 text-teal-300"
-                      : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
+          {/* Right Utility Controls */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+              title={theme === "light" ? "Dark lab mode" : "Light paper mode"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink"
+            >
+              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+
             {user ? (
-              <div className="hidden items-center gap-2 sm:flex">
+              <div className="hidden items-center gap-1.5 sm:flex">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-graphite-900 px-3 py-1.5 text-xs text-slate-200 hover:border-teal-500/50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink hover:border-brand"
                 >
-                  <User className="h-3.5 w-3.5 text-teal-400" />
+                  <User className="h-3.5 w-3.5 text-brand-fg" />
                   <span className="max-w-[140px] truncate">{user.full_name}</span>
                 </Link>
                 <button
@@ -91,7 +154,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={logout}
                   title="Sign out"
                   aria-label="Sign out"
-                  className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-slate-700 hover:text-white"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-muted hover:bg-subtle hover:text-ink"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -100,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="hidden rounded-lg border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 text-xs font-medium text-teal-300 hover:bg-teal-500/20 sm:inline-flex"
+                className="hidden h-8 items-center rounded-md border border-brand/40 bg-brand-soft px-3 text-xs font-medium text-brand-fg hover:bg-brand hover:text-white dark:hover:text-slate-950 sm:inline-flex"
               >
                 Researcher Sign In
               </button>
@@ -110,42 +173,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-graphite-900 p-2 text-slate-300 hover:text-white lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink lg:hidden"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
+        {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="border-t border-slate-800 bg-graphite-950 px-4 py-3 lg:hidden">
+          <div className="border-t border-line bg-surface px-4 py-3 lg:hidden">
             <nav className="grid grid-cols-2 gap-1.5" aria-label="Mobile Navigation">
-              {NAV_ITEMS.map((item) => {
+              {NAV_GROUPS.flatMap((g) => g.items).map((item) => {
                 const Icon = item.icon;
-                const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active = isActive(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${
+                    className={`flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium ${
                       active
-                        ? "border border-teal-500/40 bg-teal-500/15 text-teal-300"
-                        : "text-slate-300 hover:bg-slate-800/70"
+                        ? "border border-brand/30 bg-brand-soft text-brand-fg"
+                        : "text-ink-secondary hover:bg-subtle hover:text-ink"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
             </nav>
-            <div className="mt-3 border-t border-slate-800 pt-3">
+            <div className="mt-3 border-t border-line pt-3">
               {user ? (
-                <div className="flex items-center justify-between text-xs text-slate-300">
+                <div className="flex items-center justify-between text-xs text-ink-secondary">
                   <span>Signed in as {user.full_name}</span>
                   <button
                     type="button"
@@ -153,7 +214,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       logout();
                       setMobileOpen(false);
                     }}
-                    className="text-rose-300 hover:underline"
+                    className="font-medium text-rose-600 hover:underline dark:text-rose-400"
                   >
                     Sign out
                   </button>
@@ -165,7 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     setMobileOpen(false);
                     openAuthModal();
                   }}
-                  className="w-full rounded-lg border border-teal-500/40 bg-teal-500/15 py-2 text-xs font-medium text-teal-300"
+                  className="w-full rounded-md border border-brand/40 bg-brand-soft py-2 text-xs font-medium text-brand-fg"
                 >
                   Sign In / Demo Researcher
                 </button>
@@ -175,18 +236,70 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      {/* Desktop Split Workspace: Left Navigation Rail + Main Canvas */}
+      <div className="flex flex-1">
+        <aside
+          className="hidden w-60 shrink-0 flex-col justify-between border-r border-line bg-surface lg:flex"
+          aria-label="Primary Navigation"
+        >
+          <div className="sticky top-14 space-y-6 p-4">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-1.5">
+                <div className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {group.title}
+                </div>
+                <nav className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors ${
+                          active
+                            ? "bg-brand-soft text-brand-fg font-semibold"
+                            : "text-ink-secondary hover:bg-subtle hover:text-ink"
+                        }`}
+                      >
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-brand-fg" : "text-ink-muted"}`} />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            ))}
+          </div>
 
-      <footer className="border-t border-slate-800/80 bg-graphite-950/90 py-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div>
-            <span className="font-display font-semibold text-slate-300">MATTERX</span> — Understand every material. Discover what it can become.
+          <div className="border-t border-line p-4">
+            <div className="rounded-md border border-line bg-subtle/70 p-3 text-[11px] leading-relaxed text-ink-muted">
+              <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink-secondary">
+                <ShieldCheck className="h-3.5 w-3.5 text-brand-fg" />
+                <span>Safety Architecture</span>
+              </div>
+              Educational &amp; scientific intelligence only. Non-operational safety gating active.
+            </div>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <span>Educational &amp; scientific intelligence only — never an operational chemical recipe guide.</span>
-          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            {children}
+          </main>
+
+          <footer className="border-t border-line bg-surface py-5">
+            <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
+              <div>
+                <span className="font-display font-semibold text-ink">MATTERX</span> — Material Science &amp; Transformation Intelligence Platform
+              </div>
+              <div>
+                Source-attributed scientific profiles · Never an operational chemical recipe guide.
+              </div>
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

@@ -164,17 +164,17 @@ export default function DashboardPage() {
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Researcher Dashboard
           </h1>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             Sign in to persist saved materials, saved transformation pathways, search history, and cross-session recently viewed materials.
           </p>
         </div>
 
         {actionError && <ErrorState title="Workspace Action Failed" message={actionError} />}
         {actionNotice && (
-          <div className="rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2 text-xs text-teal-200">
+          <div className="rounded-md border border-teal-300 bg-teal-50 px-4 py-2 text-xs text-teal-800 dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-teal-200">
             {actionNotice}
           </div>
         )}
@@ -193,7 +193,7 @@ export default function DashboardPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New password (min 8 chars)"
-                  className="h-9 min-w-[240px] rounded-lg border border-slate-700 bg-graphite-950 px-3 text-xs text-slate-100"
+                  className="h-9 min-w-[240px] rounded-md border border-line-strong bg-surface px-3 text-xs text-ink focus:border-brand focus:outline-none"
                 />
                 <Button type="submit" size="sm" disabled={busyKey === "reset"}>
                   Update Password
@@ -203,13 +203,13 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        <Card className="glass-panel">
+        <Card>
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div className="space-y-1">
-              <h2 className="font-display text-lg font-semibold text-slate-100">
+              <h2 className="font-display text-lg font-semibold text-ink">
                 Sign in or create an account
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 {demoEnabled
                   ? "You can register a new researcher account or click the Demo Researcher option inside the sign-in dialog."
                   : "Sign in with your researcher credentials or register a new account to persist saved items."}
@@ -225,7 +225,7 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-teal-400" /> Local Browser Recently Viewed Materials
+                <Clock className="h-4 w-4 text-brand-fg" /> Local Browser Recently Viewed Materials
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -233,10 +233,10 @@ export default function DashboardPage() {
                 <Link
                   key={item.slug}
                   href={`/materials/${item.slug}`}
-                  className="rounded-xl border border-slate-800 bg-graphite-950/75 p-3.5 hover:border-teal-500/45"
+                  className="rounded-md border border-line bg-subtle/40 p-3.5 hover:border-brand"
                 >
-                  <div className="text-[11px] text-teal-400">{item.category_name}</div>
-                  <div className="mt-1 font-display text-sm font-semibold text-slate-100">{item.name}</div>
+                  <div className="text-[11px] font-medium text-brand-fg">{item.category_name}</div>
+                  <div className="mt-1 font-display text-sm font-semibold text-ink">{item.name}</div>
                 </Link>
               ))}
             </CardContent>
@@ -250,10 +250,10 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Researcher Dashboard
           </h1>
-          <p className="text-xs text-slate-400 sm:text-sm">
+          <p className="text-xs text-ink-muted sm:text-sm">
             Saved materials, transformation pathways, recent investigations, and search history.
           </p>
         </div>
@@ -263,12 +263,12 @@ export default function DashboardPage() {
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-500/40 bg-teal-500/15 text-teal-300">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-brand/30 bg-brand-soft text-brand-fg">
               <UserIcon className="h-5 w-5" />
             </div>
             <div>
-              <div className="font-display text-base font-semibold text-slate-100">{user.full_name}</div>
-              <div className="text-xs text-slate-400">
+              <div className="font-display text-base font-semibold text-ink">{user.full_name}</div>
+              <div className="text-xs text-ink-muted">
                 {user.email} {user.organization ? `· ${user.organization}` : ""}
               </div>
             </div>
@@ -314,7 +314,7 @@ export default function DashboardPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="New password (min 8 chars)"
-                className="h-9 min-w-[240px] rounded-lg border border-slate-700 bg-graphite-950 px-3 text-xs text-slate-100"
+                className="h-9 min-w-[240px] rounded-md border border-line-strong bg-surface px-3 text-xs text-ink focus:border-brand focus:outline-none"
               />
               <Button type="submit" size="sm" disabled={busyKey === "reset"}>
                 Update Password
@@ -327,7 +327,7 @@ export default function DashboardPage() {
       {error && <ErrorState message={error} onRetry={loadDashboard} />}
       {actionError && <ErrorState title="Workspace Action Failed" message={actionError} />}
       {actionNotice && (
-        <div className="rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2 text-xs text-teal-200">
+        <div className="rounded-md border border-teal-300 bg-teal-50 px-4 py-2 text-xs text-teal-800 dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-teal-200">
           {actionNotice}
         </div>
       )}
@@ -340,7 +340,7 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Bookmark className="h-4 w-4 text-teal-400" /> Saved Materials ({data.saved_materials.length})
+                <Bookmark className="h-4 w-4 text-brand-fg" /> Saved Materials ({data.saved_materials.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5 text-xs">
@@ -358,24 +358,24 @@ export default function DashboardPage() {
                 data.saved_materials.map((sm) => (
                   <div
                     key={sm.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-graphite-950/70 p-3"
+                    className="flex items-center justify-between gap-2 rounded-md border border-line bg-subtle/40 p-3"
                   >
                     <div>
                       <Link
                         href={`/materials/${sm.slug}`}
-                        className="font-display text-sm font-semibold text-slate-100 hover:text-teal-300"
+                        className="font-display text-sm font-semibold text-ink hover:text-brand-fg"
                       >
                         {sm.name}
                       </Link>
-                      <div className="text-slate-400">{sm.category.replace(/-/g, " ")}</div>
-                      {sm.notes && <p className="mt-1 text-[11px] text-slate-300">{sm.notes}</p>}
+                      <div className="text-ink-muted">{sm.category.replace(/-/g, " ")}</div>
+                      {sm.notes && <p className="mt-1 text-[11px] text-ink-secondary">{sm.notes}</p>}
                     </div>
                     <button
                       type="button"
                       disabled={busyKey === `mat:${sm.slug}`}
                       onClick={() => handleRemoveMaterial(sm.slug)}
                       aria-label={`Remove ${sm.name}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300 disabled:opacity-40"
+                      className="rounded p-1.5 text-ink-muted hover:bg-subtle hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -389,7 +389,7 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <GitBranch className="h-4 w-4 text-teal-400" /> Saved Transformation Routes ({data.saved_routes.length})
+                <GitBranch className="h-4 w-4 text-brand-fg" /> Saved Transformation Routes ({data.saved_routes.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5 text-xs">
@@ -407,28 +407,28 @@ export default function DashboardPage() {
                 data.saved_routes.map((sr) => (
                   <div
                     key={sr.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-graphite-950/70 p-3"
+                    className="flex items-center justify-between gap-2 rounded-md border border-line bg-subtle/40 p-3"
                   >
                     <div>
                       <Link
                         href={`/transformations?route=${encodeURIComponent(sr.slug)}`}
-                        className="font-display text-sm font-semibold text-slate-100 hover:text-teal-300"
+                        className="font-display text-sm font-semibold text-ink hover:text-brand-fg"
                       >
                         {sr.title}
                       </Link>
-                      <div className="mt-0.5 flex gap-1.5 text-[11px] text-slate-400">
+                      <div className="mt-0.5 flex gap-1.5 text-[11px] text-ink-muted">
                         <span>{sr.process_category}</span>
                         <span>·</span>
                         <span>{sr.maturity_level}</span>
                       </div>
-                      {sr.notes && <p className="mt-1 text-[11px] text-slate-300">{sr.notes}</p>}
+                      {sr.notes && <p className="mt-1 text-[11px] text-ink-secondary">{sr.notes}</p>}
                     </div>
                     <button
                       type="button"
                       disabled={busyKey === `route:${sr.slug}`}
                       onClick={() => handleRemoveRoute(sr.slug)}
                       aria-label={`Remove ${sr.title}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300 disabled:opacity-40"
+                      className="rounded p-1.5 text-ink-muted hover:bg-subtle hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -442,21 +442,21 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-teal-400" /> Recently Viewed Materials ({data.recent_views.length})
+                <Clock className="h-4 w-4 text-brand-fg" /> Recently Viewed Materials ({data.recent_views.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs">
               {data.recent_views.length === 0 ? (
-                <p className="text-slate-400">Materials you open while signed in appear here automatically.</p>
+                <p className="text-ink-muted">Materials you open while signed in appear here automatically.</p>
               ) : (
                 data.recent_views.map((rv) => (
                   <Link
                     key={rv.id}
                     href={`/materials/${rv.slug}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-graphite-950/70 p-3 hover:border-teal-500/45"
+                    className="flex items-center justify-between rounded-md border border-line bg-subtle/40 p-3 hover:border-brand"
                   >
-                    <span className="font-medium text-slate-100">{rv.name}</span>
-                    <span className="text-slate-400">{new Date(rv.viewed_at).toLocaleDateString()}</span>
+                    <span className="font-medium text-ink">{rv.name}</span>
+                    <span className="text-ink-muted">{new Date(rv.viewed_at).toLocaleDateString()}</span>
                   </Link>
                 ))
               )}
@@ -467,23 +467,23 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <History className="h-4 w-4 text-teal-400" /> Search History ({data.search_history.length})
+                <History className="h-4 w-4 text-brand-fg" /> Search History ({data.search_history.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs">
               {data.search_history.length === 0 ? (
-                <p className="text-slate-400">Explorer search queries executed while signed in are logged here.</p>
+                <p className="text-ink-muted">Explorer search queries executed while signed in are logged here.</p>
               ) : (
                 data.search_history.map((sh) => (
                   <Link
                     key={sh.id}
                     href={`/explorer?q=${encodeURIComponent(sh.query_text)}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-graphite-950/70 p-3 hover:border-teal-500/45"
+                    className="flex items-center justify-between rounded-md border border-line bg-subtle/40 p-3 hover:border-brand"
                   >
                     <div>
-                      <span className="font-mono text-teal-300">{sh.query_text}</span>
+                      <span className="font-mono text-brand-fg">{sh.query_text}</span>
                       {sh.category_filter && (
-                        <span className="ml-2 text-slate-400">({sh.category_filter})</span>
+                        <span className="ml-2 text-ink-muted">({sh.category_filter})</span>
                       )}
                     </div>
                     <Badge>{sh.results_count} hits</Badge>

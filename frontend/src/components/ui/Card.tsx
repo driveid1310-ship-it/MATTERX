@@ -7,7 +7,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-xl border border-slate-800/90 bg-graphite-900/85 shadow-panel ${className}`}
+      className={`rounded-lg border border-line bg-surface shadow-panel ${className}`}
       {...props}
     >
       {children}
@@ -21,7 +21,7 @@ export function CardHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`border-b border-slate-800/80 px-5 py-4 ${className}`} {...props}>
+    <div className={`border-b border-line px-5 py-3.5 ${className}`} {...props}>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ export function CardTitle({
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={`font-display text-base font-semibold tracking-tight text-slate-100 ${className}`} {...props}>
+    <h3 className={`font-display text-sm font-semibold tracking-tight text-ink sm:text-base ${className}`} {...props}>
       {children}
     </h3>
   );
@@ -45,7 +45,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`mt-1 text-xs leading-relaxed text-slate-400 ${className}`} {...props}>
+    <p className={`mt-0.5 text-xs leading-relaxed text-ink-muted ${className}`} {...props}>
       {children}
     </p>
   );

@@ -41,7 +41,7 @@ function renderFormattedInline(text: string): React.ReactNode[] {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-slate-100">
+        <strong key={idx} className="font-semibold text-ink">
           {part.slice(2, -2)}
         </strong>
       );
@@ -53,14 +53,14 @@ function renderFormattedInline(text: string): React.ReactNode[] {
 function FormattedScientificAnswer({ text }: { text: string }) {
   const blocks = text.split(/\n{2,}/);
   return (
-    <div className="space-y-3 text-xs leading-relaxed text-slate-200 sm:text-sm">
+    <div className="space-y-3 text-xs leading-relaxed text-ink-secondary sm:text-sm">
       {blocks.map((block, idx) => {
         const lines = block.split("\n").filter((line) => line.trim().length > 0);
         if (lines.length > 0 && lines.every((line) => line.trim().startsWith("- "))) {
           return (
             <ul key={idx} className="space-y-1.5 pl-4">
               {lines.map((line, lineIdx) => (
-                <li key={lineIdx} className="list-disc text-slate-300">
+                <li key={lineIdx} className="list-disc text-ink-secondary">
                   {renderFormattedInline(line.trim().slice(2))}
                 </li>
               ))}
@@ -128,14 +128,14 @@ export function AssistantClient() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Research Assistant
           </h1>
           <Badge variant="cyan">RAG &amp; Source-Grounded Retrieval</Badge>
         </div>
-        <p className="text-xs text-slate-400 sm:text-sm">
+        <p className="text-xs text-ink-muted sm:text-sm">
           Ask scientific material questions grounded in curated MATTERX records and linked citations. When no external LLM provider is configured, MATTERX explicitly runs deterministic retrieval rather than simulating generative AI.
         </p>
       </div>
@@ -147,7 +147,7 @@ export function AssistantClient() {
             <CardContent className="space-y-4">
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  <label className="mb-1.5 block text-xs font-medium text-ink-secondary">
                     Scientific Material Question
                   </label>
                   <Textarea
@@ -162,7 +162,7 @@ export function AssistantClient() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] text-slate-400">
+                    <label className="mb-1 block text-[11px] text-ink-muted">
                       Optional Material Focus Slug (e.g. pet, pvc, lithium-ion-battery)
                     </label>
                     <Input
@@ -172,12 +172,12 @@ export function AssistantClient() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-graphite-950/70 px-3 py-2 text-xs text-slate-300">
+                    <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-subtle/50 px-3 py-2 text-xs text-ink-secondary">
                       <input
                         type="checkbox"
                         checked={includeExternal}
                         onChange={(e) => setIncludeExternal(e.target.checked)}
-                        className="accent-teal-500"
+                        className="accent-teal-700"
                       />
                       Query OpenAlex / Crossref open metadata
                     </label>
@@ -185,7 +185,7 @@ export function AssistantClient() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-ink-muted">
                     Safety filter blocks operational chemical recipes and hazardous DIY steps.
                   </span>
                   <Button type="submit" disabled={loading || question.trim().length < 3}>
@@ -195,8 +195,8 @@ export function AssistantClient() {
                 </div>
               </form>
 
-              <div className="border-t border-slate-800 pt-3">
-                <div className="mb-2 text-[11px] font-medium text-slate-400">Example scientific prompts:</div>
+              <div className="border-t border-line pt-3">
+                <div className="mb-2 text-[11px] font-medium text-ink-muted">Example scientific prompts:</div>
                 <div className="flex flex-wrap gap-1.5">
                   {SUGGESTED_QUESTIONS.map((q) => (
                     <button
@@ -206,7 +206,7 @@ export function AssistantClient() {
                         setQuestion(q);
                         submitQuestion(q);
                       }}
-                      className="rounded-lg border border-slate-800 bg-graphite-950/80 px-2.5 py-1.5 text-left text-[11px] text-slate-300 hover:border-teal-500/45 hover:text-teal-300"
+                      className="rounded-md border border-line bg-subtle/50 px-2.5 py-1.5 text-left text-[11px] text-ink-secondary hover:border-brand hover:text-brand-fg"
                     >
                       {q}
                     </button>
@@ -243,18 +243,18 @@ export function AssistantClient() {
                 <CardContent className="space-y-4">
                   <FormattedScientificAnswer text={response.answer} />
 
-                  <div className="grid gap-4 border-t border-slate-800 pt-4 md:grid-cols-2">
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-950/15 p-3 text-xs">
-                      <div className="flex items-center gap-1.5 font-semibold text-amber-200">
+                  <div className="grid gap-4 border-t border-line pt-4 md:grid-cols-2">
+                    <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs dark:border-amber-500/30 dark:bg-amber-950/20">
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
                         <AlertCircle className="h-3.5 w-3.5" /> Uncertainty &amp; Scope
                       </div>
-                      <p className="mt-1 text-slate-300">{response.uncertainty_summary}</p>
+                      <p className="mt-1 text-amber-900 dark:text-slate-300">{response.uncertainty_summary}</p>
                     </div>
-                    <div className="rounded-lg border border-slate-800 bg-graphite-950/70 p-3 text-xs">
-                      <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-                        <HelpCircle className="h-3.5 w-3.5 text-teal-400" /> Missing Information
+                    <div className="rounded-md border border-line bg-subtle/50 p-3 text-xs">
+                      <div className="flex items-center gap-1.5 font-semibold text-ink">
+                        <HelpCircle className="h-3.5 w-3.5 text-brand-fg" /> Missing Information
                       </div>
-                      <ul className="mt-1.5 space-y-1 text-slate-400">
+                      <ul className="mt-1.5 space-y-1 text-ink-muted">
                         {response.missing_information.map((m, idx) => (
                           <li key={idx}>• {m}</li>
                         ))}
@@ -269,28 +269,28 @@ export function AssistantClient() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <BookOpen className="h-4 w-4 text-teal-400" /> Supporting References
+                      <BookOpen className="h-4 w-4 text-brand-fg" /> Supporting References
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2.5 text-xs">
                     {response.supporting_references.map((cit, idx) => (
                       <div
                         key={idx}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-graphite-950/70 p-3"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-subtle/40 p-3"
                       >
                         <div>
-                          <div className="font-semibold text-slate-100">{cit.source.title}</div>
-                          <div className="text-slate-400">
+                          <div className="font-semibold text-ink">{cit.source.title}</div>
+                          <div className="text-ink-muted">
                             {cit.source.authors_or_org} · {cit.source.publisher} ({cit.source.publication_date})
                           </div>
-                          <div className="mt-1 text-slate-300">{cit.relevance_note}</div>
+                          <div className="mt-1 text-ink-secondary">{cit.relevance_note}</div>
                         </div>
                         {cit.source.url && (
                           <a
                             href={cit.source.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-teal-400 hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-brand-fg hover:underline"
                           >
                             {cit.source.doi ? `DOI` : `Link`} <ExternalLink className="h-3 w-3" />
                           </a>
@@ -304,7 +304,7 @@ export function AssistantClient() {
               {/* Relevant Materials */}
               {response.relevant_materials.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="font-display text-sm font-semibold text-slate-200">
+                  <h3 className="font-display text-sm font-semibold text-ink">
                     Relevant Material Profiles
                   </h3>
                   <div className="grid gap-4 md:grid-cols-2">
@@ -323,10 +323,10 @@ export function AssistantClient() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-sm">
-                <ShieldAlert className="h-4 w-4 text-rose-400" /> Reliability &amp; Safety Guardrails
+                <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" /> Reliability &amp; Safety Guardrails
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2.5 text-xs leading-relaxed text-slate-400">
+            <CardContent className="space-y-2.5 text-xs leading-relaxed text-ink-muted">
               <p>
                 MATTERX never invents DOIs, experimental yields, or chemical properties. If retrieved records do not cover your question, missing data is reported explicitly.
               </p>
@@ -339,14 +339,14 @@ export function AssistantClient() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-sm">
-                <Database className="h-4 w-4 text-teal-400" /> Scientific Source Adapters
+                <Database className="h-4 w-4 text-brand-fg" /> Scientific Source Adapters
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5 text-xs">
               {adapters.map((a) => (
-                <div key={a.adapter_name} className="rounded-lg border border-slate-800 bg-graphite-950/70 p-2.5">
+                <div key={a.adapter_name} className="rounded-md border border-line bg-subtle/40 p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-200">{a.display_name}</span>
+                    <span className="font-semibold text-ink">{a.display_name}</span>
                     <Badge
                       variant={
                         a.status === "available"
@@ -359,10 +359,10 @@ export function AssistantClient() {
                       {a.status.replace(/_/g, " ")}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400">{a.license_summary}</p>
+                  <p className="mt-1 text-[11px] text-ink-muted">{a.license_summary}</p>
                 </div>
               ))}
-              <Link href="/explorer" className="block pt-1 text-center text-teal-400 hover:underline">
+              <Link href="/explorer" className="block pt-1 text-center font-medium text-brand-fg hover:underline">
                 Browse curated database manually
               </Link>
             </CardContent>
