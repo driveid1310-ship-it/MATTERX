@@ -20,6 +20,7 @@ import { getLocalRecentMaterials, type LocalRecentMaterial } from "@/lib/recent"
 import type { MaterialCategory, MaterialSummary, ProcessCategory } from "@/lib/types";
 import { CategoryIcon } from "@/components/materials/CategoryIcon";
 import { MaterialCard } from "@/components/materials/MaterialCard";
+import { MatterxEntryExperience } from "@/components/home/MatterxEntryExperience";
 import { Badge, Button, ErrorState, Input, Skeleton } from "@/components/ui";
 
 const PROCESS_TAXONOMY_ROWS: Array<{
@@ -100,8 +101,14 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
-      {/* Desktop Editorial Hero & Platform Spec Console */}
-      <section className="rounded-lg border border-line bg-surface p-6 shadow-panel lg:p-8">
+      {/* Creative ASCII & Particle Material-Science Entry Experience */}
+      <MatterxEntryExperience />
+
+      {/* Catalog Search & Platform Spec Console */}
+      <section
+        id="catalog-workbench"
+        className="rounded-lg border border-line bg-surface p-6 shadow-panel lg:p-8"
+      >
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
@@ -111,10 +118,10 @@ export default function HomePage() {
               <Badge variant="cyan">Source-Attributed &amp; Safety-Gated</Badge>
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl lg:leading-[1.15]">
+            <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl lg:text-3xl lg:leading-[1.15]">
               Understand every material.{" "}
               <span className="text-brand-fg">Discover what it can become.</span>
-            </h1>
+            </h2>
 
             <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
               MATTERX maps chemical composition, physicochemical properties, hazards, and verified
