@@ -17,7 +17,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     expect(headers["x-powered-by"]).toBeUndefined();
     expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
 
-    await expect(page.getByRole("heading", { name: /Materials are more than what they appear to be/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Every material has a story\. Discover what it can become\./i })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Explore Materials$/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Discover Transformation Pathways/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Understand every material/i })).toBeVisible();
@@ -223,7 +223,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     // Verify reduced-motion mode renders entry experience cleanly without pause toggle
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Materials are more than what they appear to be/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Every material has a story\. Discover what it can become\./i })).toBeVisible();
     await expect(page.getByRole("button", { name: /Pause animation/i })).toHaveCount(0);
   });
 });
