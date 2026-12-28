@@ -75,9 +75,9 @@ function MatterxMark() {
 
 const LANDING_NAV = [
   { href: "/", label: "Home" },
-  { href: "/explorer", label: "Material Explorer" },
-  { href: "/transformations", label: "Transformation Pathways" },
-  { href: "/assistant", label: "Research Assistant" },
+  { href: "/explorer", label: "Materials" },
+  { href: "/transformations", label: "Transformation" },
+  { href: "/assistant", label: "Research" },
   { href: "/compare", label: "Compare" },
   { href: "/#about", label: "About" },
 ];
@@ -212,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={openAuthModal}
                 className="hidden h-8 items-center whitespace-nowrap rounded-md border border-brand/40 bg-brand-soft px-3 text-xs font-medium text-brand-fg hover:bg-brand hover:text-white dark:hover:text-slate-950 sm:inline-flex"
               >
-                Researcher Sign In
+                {isLanding ? "Sign in" : "Researcher Sign In"}
               </button>
             )}
 
@@ -352,16 +352,95 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
 
-          <footer className="border-t border-line bg-surface py-5">
-            <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
-              <div>
-                <span className="font-display font-semibold text-ink">MATTERX</span> — Material Science &amp; Transformation Intelligence Platform
+          {isLanding ? (
+            <footer className="border-t border-line bg-surface py-12">
+              <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+                <div className="grid gap-10 md:grid-cols-12">
+                  <div className="space-y-3 md:col-span-4">
+                    <Link href="/" className="inline-flex items-center gap-2.5">
+                      <MatterxMark />
+                      <span className="font-display text-sm font-bold tracking-[0.1em] text-ink">
+                        MATTERX
+                      </span>
+                    </Link>
+                    <p className="max-w-xs text-xs leading-relaxed text-ink-muted">
+                      Scientific material intelligence platform mapping composition, properties,
+                      hazards, and transformation pathways across everyday materials.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
+                    <div className="space-y-2.5">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-ink">
+                        Platform
+                      </div>
+                      <ul className="space-y-2 text-xs text-ink-muted">
+                        <li><Link href="/explorer" className="hover:text-brand-fg">Material Explorer</Link></li>
+                        <li><Link href="/transformations" className="hover:text-brand-fg">Transformations</Link></li>
+                        <li><Link href="/compare" className="hover:text-brand-fg">Compare Routes</Link></li>
+                        <li><Link href="/scanner" className="hover:text-brand-fg">Material Scanner</Link></li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-ink">
+                        Materials
+                      </div>
+                      <ul className="space-y-2 text-xs text-ink-muted">
+                        <li><Link href="/materials/pet" className="hover:text-brand-fg">PET Polymer</Link></li>
+                        <li><Link href="/explorer?category=plastics-polymers" className="hover:text-brand-fg">Plastics &amp; Polymers</Link></li>
+                        <li><Link href="/explorer?category=metals-alloys" className="hover:text-brand-fg">Metals &amp; Alloys</Link></li>
+                        <li><Link href="/explorer?category=glass-ceramics" className="hover:text-brand-fg">Glass &amp; Ceramics</Link></li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-ink">
+                        Research
+                      </div>
+                      <ul className="space-y-2 text-xs text-ink-muted">
+                        <li><Link href="/assistant" className="hover:text-brand-fg">Research Assistant</Link></li>
+                        <li><Link href="/dashboard" className="hover:text-brand-fg">Researcher Dashboard</Link></li>
+                        <li><Link href="/#about" className="hover:text-brand-fg">Evidence &amp; LCI</Link></li>
+                        <li><Link href="/#faq" className="hover:text-brand-fg">FAQ</Link></li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-ink">
+                        Safety &amp; Scope
+                      </div>
+                      <ul className="space-y-2 text-xs text-ink-muted">
+                        <li><Link href="/#safety" className="hover:text-brand-fg">Safety Architecture</Link></li>
+                        <li><Link href="/#about" className="hover:text-brand-fg">Epistemic Limits</Link></li>
+                        <li><span className="text-ink-muted">Non-Operational Only</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-line pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
+                  <div>
+                    <span className="font-display font-semibold text-ink">MATTERX</span> — Material Science &amp; Transformation Intelligence
+                  </div>
+                  <div>
+                    Source-attributed scientific intelligence · Educational &amp; analytical use only.
+                  </div>
+                </div>
               </div>
-              <div>
-                Source-attributed scientific profiles · Never an operational chemical recipe guide.
+            </footer>
+          ) : (
+            <footer className="border-t border-line bg-surface py-5">
+              <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
+                <div>
+                  <span className="font-display font-semibold text-ink">MATTERX</span> — Material Science &amp; Transformation Intelligence Platform
+                </div>
+                <div>
+                  Source-attributed scientific profiles · Never an operational chemical recipe guide.
+                </div>
               </div>
-            </div>
-          </footer>
+            </footer>
+          )}
         </div>
       </div>
     </div>
