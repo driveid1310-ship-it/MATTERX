@@ -1,14 +1,18 @@
 import * as React from "react";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "default" | "teal" | "cyan" | "emerald" | "amber" | "rose" | "sky";
+  variant?: "default" | "teal" | "sage" | "copper" | "cyan" | "emerald" | "amber" | "rose" | "sky";
 }
 
 const BADGE_CLASSES: Record<NonNullable<BadgeProps["variant"]>, string> = {
   default:
     "border-line bg-subtle text-ink-secondary",
   teal:
-    "border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-teal-300",
+    "border-brand/25 bg-brand-soft text-brand-fg",
+  sage:
+    "border-brand/25 bg-brand-soft text-brand-fg",
+  copper:
+    "border-copper/30 bg-copper-soft text-copper",
   cyan:
     "border-sky-300 bg-sky-50 text-sky-800 dark:border-cyan-500/35 dark:bg-cyan-500/10 dark:text-cyan-300",
   emerald:

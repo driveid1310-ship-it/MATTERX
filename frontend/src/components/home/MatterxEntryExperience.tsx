@@ -281,16 +281,16 @@ export function MatterxEntryExperience() {
         ctx.lineTo(b.sx, b.sy);
         if (bond.tone === "teal") {
           ctx.strokeStyle = isDark
-            ? `rgba(45, 212, 191, ${alpha})`
-            : `rgba(15, 118, 110, ${alpha})`;
+            ? `rgba(94, 148, 125, ${alpha})`
+            : `rgba(61, 107, 88, ${alpha})`;
         } else if (bond.tone === "amber") {
           ctx.strokeStyle = isDark
-            ? `rgba(251, 191, 36, ${alpha})`
-            : `rgba(217, 119, 6, ${alpha})`;
+            ? `rgba(212, 139, 99, ${alpha})`
+            : `rgba(179, 106, 66, ${alpha})`;
         } else {
           ctx.strokeStyle = isDark
-            ? `rgba(148, 163, 184, ${alpha * 0.7})`
-            : `rgba(100, 116, 139, ${alpha * 0.6})`;
+            ? `rgba(145, 141, 134, ${alpha * 0.65})`
+            : `rgba(104, 111, 118, ${alpha * 0.55})`;
         }
         ctx.lineWidth = 1.5;
         ctx.stroke();
@@ -308,17 +308,17 @@ export function MatterxEntryExperience() {
           p.r
         );
         if (p.tone === "teal") {
-          grad.addColorStop(0, isDark ? "#99f6e4" : "#5eead4");
-          grad.addColorStop(0.55, isDark ? "#14b8a6" : "#0f766e");
-          grad.addColorStop(1, isDark ? "#064e3b" : "#115e59");
+          grad.addColorStop(0, isDark ? "#a9cfbe" : "#78a993");
+          grad.addColorStop(0.55, isDark ? "#5e947d" : "#3d6b58");
+          grad.addColorStop(1, isDark ? "#233c31" : "#244336");
         } else if (p.tone === "sky") {
-          grad.addColorStop(0, isDark ? "#bae6fd" : "#7dd3fc");
-          grad.addColorStop(0.6, isDark ? "#0ea5e9" : "#0284c7");
-          grad.addColorStop(1, isDark ? "#0c4a6e" : "#075985");
+          grad.addColorStop(0, isDark ? "#c8cdd2" : "#9ba3ab");
+          grad.addColorStop(0.6, isDark ? "#6f7780" : "#4e565e");
+          grad.addColorStop(1, isDark ? "#2b3036" : "#2a2e33");
         } else {
-          grad.addColorStop(0, isDark ? "#fde68a" : "#fcd34d");
-          grad.addColorStop(0.6, isDark ? "#f59e0b" : "#d97706");
-          grad.addColorStop(1, isDark ? "#78350f" : "#92400e");
+          grad.addColorStop(0, isDark ? "#ecc0a5" : "#e3ae8e");
+          grad.addColorStop(0.6, isDark ? "#d48b63" : "#b36a42");
+          grad.addColorStop(1, isDark ? "#5c3420" : "#6e3e24");
         }
         ctx.save();
         ctx.globalAlpha = depthAlpha;
@@ -361,14 +361,14 @@ export function MatterxEntryExperience() {
             <span>Scientific Material Intelligence</span>
           </div>
 
-          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[3rem] lg:leading-[1.06]">
-            Every material has a story.{" "}
-            <span className="text-brand-fg">Discover what it can become.</span>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[3.1rem] lg:leading-[1.06]">
+            Understand materials.{" "}
+            <span className="text-brand-fg">Discover what they can become.</span>
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-ink-secondary">
-            Understand the composition, properties, risks and transformation pathways of everyday
-            materials through one scientific intelligence platform.
+            Explore the science, properties, risks, and transformation pathways behind the materials
+            that shape our world.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">

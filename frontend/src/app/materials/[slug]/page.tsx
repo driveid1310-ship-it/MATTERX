@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/layout/AuthProvider";
 import { MaterialCompositionChart } from "@/components/materials/MaterialCompositionChart";
+import { MaterialSpecimenVisual } from "@/components/materials/MaterialSpecimenVisual";
 import {
   Badge,
   Button,
@@ -230,8 +231,13 @@ export default function MaterialDetailPage() {
       )}
 
       {/* Hero Summary Dossier */}
-      <section className="rounded-lg border border-line bg-surface p-6 shadow-panel">
-        <div className="flex flex-wrap items-start justify-between gap-6">
+      <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-panel">
+        <MaterialSpecimenVisual
+          categorySlug={material.category}
+          formula={material.chemical_formula}
+          className="h-28"
+        />
+        <div className="flex flex-wrap items-start justify-between gap-6 p-6">
           <div className="max-w-3xl flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="teal">{material.category_name}</Badge>

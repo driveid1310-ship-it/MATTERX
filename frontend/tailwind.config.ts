@@ -28,13 +28,17 @@ const config: Config = {
           soft: "var(--accent-primary-soft)",
           fg: "var(--accent-primary-fg)",
         },
+        copper: {
+          DEFAULT: "var(--accent-copper)",
+          soft: "var(--accent-copper-soft)",
+        },
         graphite: {
-          950: "#0b1014",
-          900: "#11181e",
-          850: "#162028",
-          800: "#1c2832",
-          700: "#24313c",
-          600: "#334352",
+          950: "#101214",
+          900: "#171a1d",
+          850: "#1f2428",
+          800: "#262c31",
+          700: "#2a3036",
+          600: "#3b434b",
         },
       },
       fontFamily: {
