@@ -108,6 +108,46 @@ jobs:
           with eng.begin() as conn:
               conn.execute(text(\"DELETE FROM users WHERE email IN ('legacy0002@matterx.science', 'gonly@matterx.science')\"))
           "
+          python -c "
+          import os, subprocess, uuid
+          from datetime import datetime, timezone
+          from sqlalchemy import create_engine, text
+          from app.core.security import verify_password
+          eng = create_engine(os.environ['DATABASE_URL'])
+          now = datetime.now(timezone.utc)
+          with eng.begin() as conn:
+              conn.execute(text('''
+                  INSERT INTO users (id, email, full_name, password_hash, role, is_active, email_verified, token_version, created_at, updated_at)
+                  VALUES (:id, 'rb_legacy@matterx.science', 'Rollback Legacy', 'pbkdf2:sha256:keep-me', 'researcher', true, false, 1, :now, :now)
+              '''), {'id': str(uuid.uuid4()), 'now': now})
+              conn.execute(text('''
+                  INSERT INTO users (id, email, full_name, password_hash, google_sub, role, is_active, email_verified, token_version, created_at, updated_at)
+                  VALUES (:id, 'rb_gonly@matterx.science', 'Rollback Google', NULL, 'ci-rb-sub-1', 'researcher', true, true, 1, :now, :now)
+              '''), {'id': str(uuid.uuid4()), 'now': now})
+          # 1. Confirm raw downgrade fails when a Google-only row (password_hash=NULL) exists
+          raw_dg = subprocess.run(['alembic', 'downgrade', '0002_pgvector_and_auth_sessions'], capture_output=True, text=True)
+          assert raw_dg.returncode != 0, 'Expected raw downgrade to fail with NULL password_hash!'
+          print('Raw downgrade failed safely as expected with Google-only NULL password_hash.')
+          # 2. Lock Google-only rows with non-matching sentinel (cannot pass verify_password)
+          sentinel = '!google-only-locked!'
+          assert verify_password('anything', sentinel) is False
+          assert verify_password('', sentinel) is False
+          with eng.begin() as conn:
+              conn.execute(text('UPDATE users SET password_hash = :s WHERE password_hash IS NULL'), {'s': sentinel})
+          # 3. Downgrade while 0003 migration file is still present
+          ok_dg = subprocess.run(['alembic', 'downgrade', '0002_pgvector_and_auth_sessions'], check=True, capture_output=True, text=True)
+          with eng.begin() as conn:
+              ver = conn.execute(text('SELECT version_num FROM alembic_version')).scalar()
+              assert ver == '0002_pgvector_and_auth_sessions', ver
+              cnt = conn.execute(text(\"SELECT count(*) FROM users WHERE email IN ('rb_legacy@matterx.science', 'rb_gonly@matterx.science')\")).scalar()
+              assert cnt == 2, cnt
+              cols = {r[0] for r in conn.execute(text(\"SELECT column_name FROM information_schema.columns WHERE table_name='users'\")).all()}
+              assert 'google_sub' not in cols, cols
+              print('PostgreSQL rollback 0003->0002 succeeded with Google-only user locked and preserved!')
+              conn.execute(text(\"DELETE FROM users WHERE email IN ('rb_legacy@matterx.science', 'rb_gonly@matterx.science')\"))
+          "
+          # 4. Re-upgrade to head so subsequent seeding matches ORM
+          alembic upgrade head
           python -m app.db.seed_loader
           python -c "from sqlalchemy import create_engine, text; import os; eng = create_engine(os.environ['DATABASE_URL']); c = eng.connect(); print('pgvector rows:', c.execute(text('SELECT count(*) FROM knowledge_chunks WHERE embedding IS NOT NULL')).scalar()); c.close()"
 
