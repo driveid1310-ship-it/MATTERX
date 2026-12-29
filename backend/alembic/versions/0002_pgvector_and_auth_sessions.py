@@ -8,8 +8,9 @@ Create Date: 2026-12-19 16:35:00
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import context, op
 from pgvector.sqlalchemy import Vector
+
+from alembic import context, op
 
 revision: str = "0002_pgvector_and_auth_sessions"
 down_revision: str | None = "0001_initial_schema"

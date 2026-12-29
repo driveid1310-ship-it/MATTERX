@@ -329,3 +329,29 @@ def test_redis_sliding_window_limiter_quota_and_fallback(monkeypatch):
     parsed = _json.loads(formatter.format(rec))
     assert parsed["level"] == "INFO"
     assert parsed["message"] == "hello world"
+
+
+def test_trusted_proxy_cidr_resolution_and_spoof_rejection(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.core.rate_limit import resolve_client_ip
+
+    monkeypatch.setenv("MATTERX_TRUST_PROXY_HEADERS", "true")
+    monkeypatch.setenv("MATTERX_TRUSTED_PROXIES", "127.0.0.1,::1,10.0.0.0/8,100.64.0.0/10")
+    get_settings.cache_clear()
+    try:
+        # Trusted private CIDR proxy forwards real client IP, ignoring spoofed left-most entry
+        req_trusted = SimpleNamespace(
+            client=SimpleNamespace(host="10.22.3.4"),
+            headers={"x-forwarded-for": "198.51.100.77, 203.0.113.5, 100.64.1.2"},
+        )
+        assert resolve_client_ip(req_trusted) == "203.0.113.5"
+
+        # Untrusted public direct peer cannot spoof X-Forwarded-For
+        req_untrusted = SimpleNamespace(
+            client=SimpleNamespace(host="198.51.100.9"),
+            headers={"x-forwarded-for": "1.2.3.4"},
+        )
+        assert resolve_client_ip(req_untrusted) == "198.51.100.9"
+    finally:
+        get_settings.cache_clear()
