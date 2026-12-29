@@ -5,13 +5,17 @@ import type { MaterialSummary } from "@/lib/types";
 import { MaterialSpecimenVisual } from "@/components/materials/MaterialSpecimenVisual";
 import { Badge } from "@/components/ui";
 
+function formatLabel(raw: string): string {
+  return raw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export function MaterialCard({ material }: { material: MaterialSummary }) {
   const safety = SAFETY_CLASS_META[material.safety_classification] || SAFETY_CLASS_META.general_educational;
 
   return (
     <Link
       href={`/materials/${material.slug}`}
-      className="premium-card group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface"
+      className="premium-card group flex h-full flex-col justify-between overflow-hidden rounded-[8px] border border-line bg-surface"
     >
       <div>
         <MaterialSpecimenVisual
@@ -55,7 +59,7 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
             )}
             {safety.label}
           </span>
-          <Badge>Evidence: {material.evidence_quality}</Badge>
+          <Badge>Evidence: {formatLabel(material.evidence_quality)}</Badge>
         </div>
 
         <div className="flex items-center justify-between text-xs text-ink-muted">

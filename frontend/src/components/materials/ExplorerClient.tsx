@@ -26,6 +26,12 @@ import {
   Skeleton,
 } from "@/components/ui";
 
+function formatEvidenceLabel(raw: string): string {
+  return raw
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export function ExplorerClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -169,88 +175,136 @@ export function ExplorerClient() {
       {/* Filter Toolbar */}
       <form
         onSubmit={handleSubmit}
-        className="grid gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-elevated md:grid-cols-12 sm:p-5"
+        className="space-y-4 rounded-[8px] border border-line bg-surface p-4 shadow-panel sm:p-5"
       >
-        <div className="relative md:col-span-5">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <Input
-            aria-label="Search query"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOffset(0);
-            }}
-            placeholder="Name, formula (C2H6O2), CAS, or alias..."
-            className="pl-9"
-          />
-        </div>
+        <div className="grid gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-4">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <Input
+              aria-label="Search query"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOffset(0);
+              }}
+              placeholder="Name, formula, CAS, or alias..."
+              className="pl-9"
+            />
+          </div>
 
-        <div className="md:col-span-3">
-          <Select
-            aria-label="Filter by material category"
-            value={category}
-            onChange={(e) => {
-              const val = e.target.value;
-              setCategory(val);
-              setOffset(0);
-              syncUrl(query, val, safety, routesFilter, sortBy);
-            }}
-          >
-            <option value="">
-              All Categories ({categories.reduce((acc, c) => acc + c.material_count, 0) || 35})
-            </option>
-            {categories.map((cat) => (
-              <option key={cat.slug} value={cat.slug}>
-                {cat.name} ({cat.material_count})
+          <div className="md:col-span-3">
+            <Select
+              aria-label="Filter by material category"
+              value={category}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCategory(val);
+                setOffset(0);
+                syncUrl(query, val, safety, routesFilter, sortBy);
+              }}
+            >
+              <option value="">
+                All Categories ({categories.reduce((acc, c) => acc + c.material_count, 0) || 35})
               </option>
-            ))}
-          </Select>
+              {categories.map((cat) => (
+                <option key={cat.slug} value={cat.slug}>
+                  {cat.name} ({cat.material_count})
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="md:col-span-2">
+            <Select
+              aria-label="Filter by safety classification"
+              value={safety}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSafety(val);
+                setOffset(0);
+                syncUrl(query, category, val, routesFilter, sortBy);
+              }}
+            >
+              <option value="">All Safety Tiers</option>
+              <option value="general_educational">General Educational</option>
+              <option value="industrial_process">Industrial Process</option>
+              <option value="laboratory_process">Laboratory Process</option>
+              <option value="hazardous_restricted">Hazardous / Restricted</option>
+            </Select>
+          </div>
+
+          <div className="md:col-span-3 flex gap-2">
+            <Select
+              aria-label="Sort results"
+              value={sortBy}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSortBy(val);
+                setOffset(0);
+                syncUrl(query, category, safety, routesFilter, val);
+              }}
+            >
+              <option value="featured_name">Featured First</option>
+              <option value="name_asc">Name (A-Z)</option>
+              <option value="name_desc">Name (Z-A)</option>
+              <option value="category">Category</option>
+              <option value="evidence">Evidence Quality</option>
+            </Select>
+          </div>
         </div>
 
-        <div className="md:col-span-2">
-          <Select
-            aria-label="Filter by safety classification"
-            value={safety}
-            onChange={(e) => {
-              const val = e.target.value;
-              setSafety(val);
-              setOffset(0);
-              syncUrl(query, category, val, routesFilter, sortBy);
-            }}
-          >
-            <option value="">All Safety Tiers</option>
-            <option value="general_educational">General Educational</option>
-            <option value="industrial_process">Industrial Process</option>
-            <option value="laboratory_process">Laboratory Process</option>
-            <option value="hazardous_restricted">Hazardous / Restricted</option>
-          </Select>
-        </div>
+        {/* Quick category chips */}
+        {categories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Quick category filters">
+            <button
+              type="button"
+              onClick={() => {
+                setCategory("");
+                setOffset(0);
+                syncUrl(query, "", safety, routesFilter, sortBy);
+              }}
+              className={`rounded-[6px] border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 ${
+                !category
+                  ? "border-brand/40 bg-brand-soft text-brand-fg"
+                  : "border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink"
+              }`}
+            >
+              All
+            </button>
+            {categories.slice(0, 6).map((cat) => {
+              const active = category === cat.slug;
+              return (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => {
+                    const next = active ? "" : cat.slug;
+                    setCategory(next);
+                    setOffset(0);
+                    syncUrl(query, next, safety, routesFilter, sortBy);
+                  }}
+                  className={`rounded-[6px] border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 ${
+                    active
+                      ? "border-brand/40 bg-brand-soft text-brand-fg"
+                      : "border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink"
+                  }`}
+                >
+                  {cat.name}
+                  <span className="ml-1.5 font-mono text-[10px] opacity-75">
+                    {cat.material_count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        <div className="md:col-span-2">
-          <Select
-            aria-label="Sort results"
-            value={sortBy}
-            onChange={(e) => {
-              const val = e.target.value;
-              setSortBy(val);
-              setOffset(0);
-              syncUrl(query, category, safety, routesFilter, val);
-            }}
-          >
-            <option value="featured_name">Featured First</option>
-            <option value="name_asc">Name (A-Z)</option>
-            <option value="name_desc">Name (Z-A)</option>
-            <option value="category">Category</option>
-            <option value="evidence">Evidence Quality</option>
-          </Select>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 md:col-span-12">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted sm:flex-nowrap">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
               <Filter className="h-3.5 w-3.5 text-brand-fg" />
-              Showing <strong className="text-ink">{materials.length}</strong> of{" "}
-              <strong className="text-ink">{total}</strong> matching materials
+              Showing <strong className="font-mono text-ink">{materials.length}</strong> of{" "}
+              <strong className="font-mono text-ink">{total}</strong> matching materials
             </span>
             <Select
               aria-label="Filter by transformation route availability"
@@ -261,7 +315,7 @@ export function ExplorerClient() {
                 setOffset(0);
                 syncUrl(query, category, safety, val, sortBy);
               }}
-              className="h-7 w-auto text-xs"
+              className="h-8 w-auto min-w-[170px] shrink-0 text-xs"
             >
               <option value="">All Pathway Coverage</option>
               <option value="with_routes">With Pathway Graphs</option>
@@ -355,11 +409,31 @@ export function ExplorerClient() {
       ) : materials.length === 0 ? (
         <EmptyState
           title="No matching materials found"
-          description="Try broadening your search terms, clearing category/safety filters, or querying by chemical symbol."
+          description="Try broadening your search terms, clearing filters, or jumping to a common query below."
           action={
-            <Button variant="secondary" size="sm" onClick={handleReset}>
-              Clear All Filters
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {["PET", "Aluminium", "C2H6O2"].map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => {
+                    setQuery(suggestion);
+                    setDebouncedQuery(suggestion);
+                    setCategory("");
+                    setSafety("");
+                    setRoutesFilter("");
+                    setOffset(0);
+                    syncUrl(suggestion, "", "", "", sortBy);
+                  }}
+                  className="rounded-[6px] border border-line bg-canvas px-2.5 py-1.5 font-mono text-xs text-ink-secondary transition-colors hover:border-brand/50 hover:text-brand-fg"
+                >
+                  {suggestion}
+                </button>
+              ))}
+              <Button variant="secondary" size="sm" onClick={handleReset}>
+                Clear All Filters
+              </Button>
+            </div>
           }
         />
       ) : (
@@ -418,7 +492,7 @@ export function ExplorerClient() {
                           </span>
                         </td>
                         <td className="px-4 py-3 align-top">
-                          <Badge>{m.evidence_quality}</Badge>
+                          <Badge>{formatEvidenceLabel(m.evidence_quality)}</Badge>
                         </td>
                         <td className="px-4 py-3 align-top text-right font-mono text-ink-secondary">
                           {m.routes_count}
