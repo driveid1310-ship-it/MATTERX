@@ -1,3 +1,4 @@
+import ipaddress
 import math
 import threading
 import time
@@ -116,21 +117,44 @@ def check_redis_health() -> str:
     return "not_configured"
 
 
+def _is_trusted_proxy(ip_str: str, trusted_entries: set[str]) -> bool:
+    """Return True if ip_str matches an exact trusted proxy IP or CIDR subnet."""
+    if not ip_str or not trusted_entries:
+        return False
+    if ip_str in trusted_entries:
+        return True
+    try:
+        candidate = ipaddress.ip_address(ip_str)
+    except ValueError:
+        return False
+    for entry in trusted_entries:
+        if "/" not in entry:
+            continue
+        try:
+            if candidate in ipaddress.ip_network(entry, strict=False):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def resolve_client_ip(request: Request) -> str:
     """Resolve client IP without trusting spoofable X-Forwarded-For headers by default.
 
     Only honors X-Forwarded-For when MATTERX_TRUST_PROXY_HEADERS=true AND the direct
-    peer IP is in MATTERX_TRUSTED_PROXIES, extracting the rightmost untrusted hop.
+    peer IP matches an exact entry or CIDR subnet in MATTERX_TRUSTED_PROXIES,
+    extracting the rightmost untrusted hop.
     """
     settings = get_settings()
     direct_ip = request.client.host if request.client and request.client.host else "unknown"
+    trusted = settings.trusted_proxies
 
-    if settings.trust_proxy_headers and direct_ip in settings.trusted_proxies:
+    if settings.trust_proxy_headers and _is_trusted_proxy(direct_ip, trusted):
         forwarded_for = request.headers.get("x-forwarded-for", "")
         if forwarded_for:
             hops = [hop.strip() for hop in forwarded_for.split(",") if hop.strip()]
             for hop in reversed(hops):
-                if hop not in settings.trusted_proxies:
+                if not _is_trusted_proxy(hop, trusted):
                     return hop
             if hops:
                 return hops[0]
