@@ -18,15 +18,22 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
 
     await expect(page.getByRole("heading", { name: /Understand materials\. Discover what they can become\./i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Explore Materials$/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Discover Transformation Pathways/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Understand every material/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Explore Materials$/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Transformations$/i }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open pathway graphs/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Jump straight into a material profile/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Plastics and Polymers/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Batteries and Electronic Waste/i }).first()).toBeVisible();
 
+    await page.getByRole("button", { name: /Where do the scientific properties and LCI numbers come from/i }).click();
+    await expect(
+      page.getByText(/14\.8 MJ\/kg PCR PET energy benchmark is from Franklin Associates \/ APR \(2018\)/i),
+    ).toBeVisible();
+    await expect(page.getByText(/U\.S\. cradle-to-gate life-cycle inventory with cut-off allocation/i)).toBeVisible();
+
     const searchInput = page.getByLabel("Search materials by name, formula, or CAS");
     await searchInput.fill("C2H6O2");
-    await page.getByRole("button", { name: /Search Catalog/i }).click();
+    await page.getByRole("button", { name: /^Explore Materials$/i }).click();
 
     await expect(page).toHaveURL(/\/explorer\?q=C2H6O2/);
     await expect(page.getByText("Ethylene Glycol (Monoethylene Glycol)").first()).toBeVisible();
@@ -193,16 +200,17 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    // Light theme is default
-    await expect(page.locator("html")).not.toHaveClass(/dark/);
-    await page.getByRole("button", { name: /Switch to dark theme/i }).click();
-    await expect(page.locator("html")).toHaveClass(/dark/);
-
-    // Persists on navigation and toggles back
-    await page.goto("/explorer");
+    // Dark theme is default
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page.getByRole("button", { name: /Switch to light theme/i }).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await expect(page.locator("html")).toHaveClass(/light/);
+
+    // Persists on navigation and toggles back to dark
+    await page.goto("/explorer");
+    await expect(page.locator("html")).toHaveClass(/light/);
+    await page.getByRole("button", { name: /Switch to dark theme/i }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
 
     // Desktop table view is active and can switch to card grid view
     await expect(page.getByRole("table")).toBeVisible();

@@ -1,6 +1,8 @@
 from app.schemas.auth import (
     AuthMessageResponse,
     EmailOnlyRequest,
+    GoogleAuthRequest,
+    GoogleLinkRequest,
     LogoutRequest,
     RefreshTokenRequest,
     ResetPasswordRequest,
@@ -56,6 +58,8 @@ __all__ = [
     "PaginatedMeta",
     "UserCreate",
     "UserLogin",
+    "GoogleAuthRequest",
+    "GoogleLinkRequest",
     "UserOut",
     "TokenResponse",
     "RefreshTokenRequest",

@@ -8,6 +8,8 @@ import {
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
+  Check,
+  Copy,
   ExternalLink,
   FlaskConical,
   GitBranch,
@@ -18,6 +20,8 @@ import {
 import { useAuth } from "@/components/layout/AuthProvider";
 import { MaterialCompositionChart } from "@/components/materials/MaterialCompositionChart";
 import { MaterialSpecimenVisual } from "@/components/materials/MaterialSpecimenVisual";
+import { ScientificMetricCard } from "@/components/materials/ScientificMetricCard";
+import { formatPropertyValue } from "@/lib/units";
 import {
   Badge,
   Button,
@@ -49,7 +53,33 @@ export default function MaterialDetailPage() {
   const [saving, setSaving] = React.useState(false);
   const [saveError, setSaveError] = React.useState<string | null>(null);
   const [saveNotice, setSaveNotice] = React.useState<string | null>(null);
+  const [copiedField, setCopiedField] = React.useState<"formula" | "cas" | null>(null);
+  const [showStickySummary, setShowStickySummary] = React.useState(false);
+  const heroSentinelRef = React.useRef<HTMLDivElement | null>(null);
   const [pubchemLoading, setPubchemLoading] = React.useState(false);
+
+  const handleCopy = async (field: "formula" | "cas", value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      window.setTimeout(() => setCopiedField(null), 1600);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
+  };
+
+  React.useEffect(() => {
+    const el = heroSentinelRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickySummary(!entry.isIntersecting && entry.boundingClientRect.top < 64);
+      },
+      { rootMargin: "-64px 0px 0px 0px", threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [material]);
   const [pubchemData, setPubchemData] = React.useState<{
     ok: boolean;
     attribution?: string;
@@ -166,7 +196,7 @@ export default function MaterialDetailPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Breadcrumb & Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
@@ -176,16 +206,18 @@ export default function MaterialDetailPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Explorer
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/assistant?material=${encodeURIComponent(material.slug)}`}>
-            <Button variant="secondary" size="sm">
-              <MessageSquareText className="h-3.5 w-3.5" /> Ask Assistant
-            </Button>
+          <Link
+            href={`/assistant?material=${encodeURIComponent(material.slug)}`}
+            className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-brand/40 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+          >
+            <MessageSquareText className="h-3.5 w-3.5" /> Ask Assistant
           </Link>
           {material.routes.length > 0 ? (
-            <Link href={`/transformations?material=${encodeURIComponent(material.slug)}`}>
-              <Button variant="secondary" size="sm">
-                <GitBranch className="h-3.5 w-3.5" /> Explore Graph
-              </Button>
+            <Link
+              href={`/transformations?material=${encodeURIComponent(material.slug)}`}
+              className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-brand/40 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+            >
+              <GitBranch className="h-3.5 w-3.5" /> Explore Graph
             </Link>
           ) : (
             <Button
@@ -230,15 +262,57 @@ export default function MaterialDetailPage() {
         </div>
       )}
 
+      {/* Sticky Compact Summary Bar (visible when hero scrolls out of view) */}
+      {showStickySummary && (
+        <div
+          aria-label="Material summary bar"
+          className="sticky top-16 z-30 -mx-4 flex items-center justify-between gap-3 border-y border-line bg-surface/95 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="truncate font-display text-sm font-semibold text-ink">
+              {material.name}
+            </span>
+            {material.chemical_formula && (
+              <span className="hidden shrink-0 rounded-[4px] border border-line bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-brand-fg sm:inline-block">
+                {material.chemical_formula}
+              </span>
+            )}
+            <span
+              className={`hidden shrink-0 items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium md:inline-flex ${safetyMeta.colorClass}`}
+            >
+              {safetyMeta.label}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              variant={saved ? "secondary" : "primary"}
+              size="sm"
+              disabled={saving}
+              onClick={toggleSave}
+            >
+              {saved ? (
+                <>
+                  <BookmarkCheck className="h-3.5 w-3.5 text-brand-fg" /> Saved
+                </>
+              ) : (
+                <>
+                  <Bookmark className="h-3.5 w-3.5" /> Save
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Hero Summary Dossier */}
-      <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-panel">
+      <section className="overflow-hidden rounded-[8px] border border-line bg-surface shadow-panel">
         <MaterialSpecimenVisual
           categorySlug={material.category}
           formula={material.chemical_formula}
-          className="h-28"
+          className="h-36 sm:h-44"
         />
-        <div className="flex flex-wrap items-start justify-between gap-6 p-6">
-          <div className="max-w-3xl flex-1 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-6 p-5 sm:p-8">
+          <div className="max-w-3xl flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="teal">{material.category_name}</Badge>
               {material.resin_identification_code && (
@@ -252,11 +326,19 @@ export default function MaterialDetailPage() {
                 )}
                 {safetyMeta.label}
               </span>
-              <Badge>Evidence: {material.evidence_quality}</Badge>
-              <Badge>Composition: {material.composition_completeness.replace(/_/g, " ")}</Badge>
+              <Badge>
+                Evidence:{" "}
+                {material.evidence_quality.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+              </Badge>
+              <Badge>
+                Composition:{" "}
+                {material.composition_completeness
+                  .replace(/_/g, " ")
+                  .replace(/\b\w/g, (c) => c.toUpperCase())}
+              </Badge>
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.045em] text-ink sm:text-4xl">
               {material.name}
             </h1>
 
@@ -277,25 +359,61 @@ export default function MaterialDetailPage() {
             <p className="text-sm leading-relaxed text-ink-secondary">{material.summary}</p>
           </div>
 
-          <div className="w-full rounded-md border border-line bg-subtle/40 p-4 lg:w-72">
+          <div className="w-full rounded-[8px] border border-line bg-canvas p-4 lg:w-80">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Chemical Identity
             </div>
-            <dl className="mt-2.5 space-y-2 text-xs">
-              <div className="flex justify-between gap-2">
-                <dt className="text-ink-muted">Chemical Name</dt>
-                <dd className="text-right text-ink">{material.chemical_name || "Mixture / Variable"}</dd>
+            <dl className="mt-3 space-y-2.5 text-xs">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-ink-muted">Chemical Name</dt>
+                <dd className="min-w-0 break-words text-ink sm:text-right">
+                  {material.chemical_name || "Mixture / Variable"}
+                </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-ink-muted">Formula</dt>
-                <dd className="font-mono text-brand-fg">{material.chemical_formula || "N/A (Composite/Blend)"}</dd>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="shrink-0 text-ink-muted">Formula</dt>
+                <dd className="flex min-w-0 items-center gap-1.5 font-mono text-brand-fg">
+                  <span className="truncate">{material.chemical_formula || "N/A (Composite/Blend)"}</span>
+                  {material.chemical_formula && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy("formula", material.chemical_formula!)}
+                      aria-label="Copy chemical formula"
+                      title={copiedField === "formula" ? "Copied!" : "Copy formula"}
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-line bg-surface text-ink-muted transition-colors hover:border-brand/50 hover:text-brand-fg"
+                    >
+                      {copiedField === "formula" ? (
+                        <Check className="h-3 w-3 text-brand-fg" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
+                  )}
+                </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-ink-muted">CAS Registry</dt>
-                <dd className="font-mono text-ink">{material.cas_number || "Not single CAS"}</dd>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="shrink-0 text-ink-muted">CAS Registry</dt>
+                <dd className="flex min-w-0 items-center gap-1.5 font-mono text-ink">
+                  <span className="truncate">{material.cas_number || "Not single CAS"}</span>
+                  {material.cas_number && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy("cas", material.cas_number!)}
+                      aria-label="Copy CAS registry number"
+                      title={copiedField === "cas" ? "Copied!" : "Copy CAS number"}
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-line bg-surface text-ink-muted transition-colors hover:border-brand/50 hover:text-brand-fg"
+                    >
+                      {copiedField === "cas" ? (
+                        <Check className="h-3 w-3 text-brand-fg" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
+                  )}
+                </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-ink-muted">PubChem CID</dt>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="shrink-0 text-ink-muted">PubChem CID</dt>
                 <dd className="font-mono text-ink">
                   {material.pubchem_cid ? (
                     <a
@@ -341,6 +459,7 @@ export default function MaterialDetailPage() {
           </div>
         </div>
       </section>
+      <div ref={heroSentinelRef} aria-hidden="true" className="h-px w-full" />
 
       {material.safety_classification === "hazardous_restricted" && (
         <SafetyBanner
@@ -471,12 +590,7 @@ export default function MaterialDetailPage() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {material.properties.map((prop) => {
-                      const valDisplay =
-                        prop.value_numeric !== null
-                          ? `${prop.value_numeric} ${prop.unit || ""}`
-                          : prop.value_min !== null || prop.value_max !== null
-                            ? `${prop.value_min ?? "?"} – ${prop.value_max ?? "?"} ${prop.unit || ""}`
-                            : prop.value_text || "—";
+                      const valDisplay = formatPropertyValue(prop);
                       return (
                         <tr key={prop.id}>
                           <td className="py-3 pr-3 capitalize text-brand-fg">{prop.property_group}</td>
@@ -685,25 +799,7 @@ export default function MaterialDetailPage() {
                 </div>
               ) : (
                 material.environmental_metrics.map((em) => (
-                  <div key={em.id} className="rounded-md border border-line bg-subtle/40 p-3.5 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{em.metric_name}</span>
-                      <Badge variant={em.is_verified_quantitative ? "emerald" : "teal"}>
-                        {em.is_verified_quantitative ? "Verified Quantitative LCI" : "Qualitative / Bounds Unknown"}
-                      </Badge>
-                    </div>
-                    {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
-                      <div className="mt-2 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 font-mono text-sm font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/25 dark:text-emerald-300">
-                        {em.value_numeric} {em.unit ?? ""}
-                      </div>
-                    )}
-                    <div className="mt-1.5 text-[11px] text-ink-muted">
-                      Boundary / Scope: <span className="text-ink-secondary">{em.scope}</span>
-                      {em.geographic_scope ? ` · Geography: ${em.geographic_scope}` : ""}
-                    </div>
-                    <p className="mt-1.5 leading-relaxed text-ink-secondary">{em.qualitative_assessment}</p>
-                    <p className="mt-1.5 text-[11px] text-amber-800 dark:text-amber-300/90">Uncertainty: {em.uncertainty_note}</p>
-                  </div>
+                  <ScientificMetricCard key={em.id} metric={em} />
                 ))
               )}
             </CardContent>

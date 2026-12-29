@@ -28,4 +28,5 @@ class HealthResponse(BaseModel):
     vision_provider: str
     pubchem_enabled: bool = Field(default=True)
     demo_login_enabled: bool = Field(default=False)
+    google_auth_enabled: bool = Field(default=False)
     redis_status: str = Field(default="not_configured")

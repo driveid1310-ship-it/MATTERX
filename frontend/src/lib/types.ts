@@ -330,6 +330,9 @@ export interface UserProfile {
   organization: string | null;
   is_active: boolean;
   email_verified?: boolean;
+  has_password?: boolean;
+  has_google?: boolean;
+  auth_provider?: "local" | "google" | "both";
   created_at: string;
 }
 
@@ -397,4 +400,5 @@ export interface HealthStatus {
   vision_provider: string;
   pubchem_enabled: boolean;
   demo_login_enabled?: boolean;
+  google_auth_enabled?: boolean;
 }

@@ -32,14 +32,30 @@ const config: Config = {
           DEFAULT: "var(--accent-copper)",
           soft: "var(--accent-copper-soft)",
         },
-        graphite: {
-          950: "#101214",
-          900: "#171a1d",
-          850: "#1f2428",
-          800: "#262c31",
-          700: "#2a3036",
-          600: "#3b434b",
+        warning: {
+          DEFAULT: "var(--accent-warning)",
+          soft: "var(--accent-warning-soft)",
+          fg: "var(--accent-warning-fg)",
         },
+        hazard: {
+          DEFAULT: "var(--accent-hazard)",
+          soft: "var(--accent-hazard-soft)",
+          fg: "var(--accent-hazard-fg)",
+        },
+        graphite: {
+          950: "#0E1116",
+          900: "#171C23",
+          850: "#1F2630",
+          800: "#242C37",
+          700: "#2A323D",
+          600: "#3A4554",
+        },
+      },
+      borderRadius: {
+        sm: "4px",
+        md: "8px",
+        lg: "8px",
+        xl: "8px",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
@@ -47,8 +63,8 @@ const config: Config = {
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
       boxShadow: {
-        panel: "0 1px 2px 0 rgba(15, 23, 42, 0.05)",
-        elevated: "0 4px 16px -4px rgba(15, 23, 42, 0.08)",
+        panel: "var(--shadow-panel)",
+        elevated: "var(--shadow-elevated)",
       },
     },
   },

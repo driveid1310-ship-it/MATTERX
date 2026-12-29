@@ -117,13 +117,22 @@ def test_alembic_0001_to_0002_preserves_and_backfills_vectors(tmp_path, monkeypa
         meta_0002.reflect(bind=engine)
         assert {"user_sessions", "revoked_tokens", "auth_action_tokens"}.issubset(meta_0002.tables.keys())
 
+        # Migrate 0002 -> 0003 (head) so ORM User matches migrated schema
+        command.upgrade(alembic_cfg, "head")
+        with engine.connect() as conn:
+            ver_head = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
+        assert ver_head == "0003_google_oauth"
+
         SessionLocal = sessionmaker(bind=engine, class_=Session)
         with SessionLocal() as session:
-            # Verify legacy 0001 user survived migration with safe 0002 column defaults
+            # Verify legacy 0001 user survived migration with safe 0002/0003 column defaults
             legacy_user = session.scalar(select(User).where(User.email == "legacy0001@matterx.science"))
             assert legacy_user is not None
             assert legacy_user.email_verified is False
             assert legacy_user.token_version == 1
+            assert legacy_user.google_sub is None
+            assert legacy_user.password_hash is not None
+            assert legacy_user.auth_provider == "local"
 
             # Verify backfill preserved existing JSON embeddings cleanly into embedding column
             chunks = list(session.scalars(select(KnowledgeChunk)).all())

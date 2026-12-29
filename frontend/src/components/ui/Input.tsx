@@ -6,7 +6,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className = "", ...props }, ref) => (
     <input
       ref={ref}
-      className={`h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:opacity-50 ${className}`}
+      className={`h-10 w-full rounded-[8px] border border-line-strong bg-canvas px-3 text-sm text-ink placeholder:text-ink-muted transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       {...props}
     />
   )
@@ -19,7 +19,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ className = "", children, ...props }, ref) => (
     <select
       ref={ref}
-      className={`h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:opacity-50 ${className}`}
+      className={`h-10 w-full rounded-[8px] border border-line-strong bg-canvas px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       {...props}
     >
       {children}
@@ -34,7 +34,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className = "", ...props }, ref) => (
     <textarea
       ref={ref}
-      className={`w-full rounded-md border border-line-strong bg-surface p-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:opacity-50 ${className}`}
+      className={`w-full rounded-[8px] border border-line-strong bg-canvas p-3 text-sm text-ink placeholder:text-ink-muted transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       {...props}
     />
   )

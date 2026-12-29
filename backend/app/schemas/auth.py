@@ -15,6 +15,15 @@ class UserLogin(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class GoogleAuthRequest(BaseModel):
+    credential: str = Field(min_length=20, max_length=8192)
+
+
+class GoogleLinkRequest(BaseModel):
+    credential: str = Field(min_length=20, max_length=8192)
+    current_password: str = Field(min_length=1, max_length=128)
+
+
 class RefreshTokenRequest(BaseModel):
     refresh_token: str | None = None
 
@@ -49,6 +58,9 @@ class UserOut(BaseModel):
     organization: str | None = None
     is_active: bool
     email_verified: bool = False
+    has_password: bool = True
+    has_google: bool = False
+    auth_provider: str = "local"
     created_at: datetime
 
     model_config = {"from_attributes": True}

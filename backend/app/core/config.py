@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     demo_account_email: str = Field(default="researcher@matterx.science", alias="MATTERX_DEMO_EMAIL")
     demo_account_password: str = Field(default=DEFAULT_DEMO_PASSWORD, alias="MATTERX_DEMO_PASSWORD")
 
+    # Optional Google Sign-In (Google Identity Services ID-token flow; openid email profile)
+    google_oauth_enabled: bool = Field(default=False, alias="GOOGLE_OAUTH_ENABLED")
+    google_client_id: str = Field(default="", alias="GOOGLE_CLIENT_ID")
+
     # Local fallback uses SQLite if Postgres is not configured
     database_url: str = Field(
         default=f"sqlite+pysqlite:///{(Path(__file__).resolve().parents[2] / 'matterx.db').as_posix()}",
@@ -117,6 +121,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env.strip().lower() in ("production", "prod")
+
+    @property
+    def is_google_auth_enabled(self) -> bool:
+        return bool(self.google_oauth_enabled and self.google_client_id.strip())
 
     @property
     def is_demo_account_enabled(self) -> bool:

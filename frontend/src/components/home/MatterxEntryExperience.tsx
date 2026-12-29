@@ -2,14 +2,23 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
   GitBranch,
   Layers,
   Microscope,
+  Search,
   ShieldCheck,
 } from "lucide-react";
+
+const QUICK_JUMP_MATERIALS = [
+  { label: "PET", slug: "pet", formula: "(C₁₀H₈O₄)ₙ" },
+  { label: "Aluminium", slug: "aluminium", formula: "Al" },
+  { label: "PVC", slug: "pvc", formula: "(C₂H₃Cl)ₙ" },
+  { label: "HDPE", slug: "hdpe", formula: "(C₂H₄)ₙ" },
+];
 
 type VisualMode = "polymer" | "lattice" | "metals-glass" | "transformation";
 
@@ -346,67 +355,103 @@ export function MatterxEntryExperience() {
     };
   }, [mode, reducedMotion]);
 
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = React.useState("");
   const activeMode = MODES.find((m) => m.id === mode) ?? MODES[0];
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchTerm.trim();
+    router.push(q ? `/explorer?q=${encodeURIComponent(q)}` : "/explorer");
+  };
 
   return (
     <section
       aria-label="MATTERX Welcome Hero"
-      className="overflow-hidden rounded-xl border border-line bg-surface shadow-panel"
+      className="hero-panel overflow-hidden rounded-[8px] border border-line"
     >
-      <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
-        {/* Left: Editorial Welcome Copy & CTAs */}
-        <div className="min-w-0 space-y-6 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-md border border-brand/25 bg-brand-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand-fg">
+      <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-12">
+        {/* Left: 5-second Value Prop, Large Hero Search Bar, Single Primary CTA */}
+        <div className="min-w-0 space-y-5 lg:col-span-6">
+          <div className="inline-flex items-center gap-2 rounded-[6px] border border-brand/30 bg-brand-soft px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-brand-fg">
             <Microscope className="h-3.5 w-3.5" />
             <span>Scientific Material Intelligence</span>
           </div>
 
-          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[3.1rem] lg:leading-[1.06]">
+          <h1 className="max-w-[15ch] font-display text-3xl font-bold tracking-[-0.04em] text-ink sm:text-4xl lg:text-[3.25rem] lg:leading-[1.04]">
             Understand materials.{" "}
             <span className="text-brand-fg">Discover what they can become.</span>
           </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-ink-secondary">
-            Explore the science, properties, risks, and transformation pathways behind the materials
-            that shape our world.
+          <p className="max-w-lg text-sm leading-relaxed text-ink-secondary sm:text-base">
+            Inspect composition, properties, hazards, and verified transformation pathways across 35
+            curated material dossiers.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="/explorer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              Explore Materials <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/transformations"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              Discover Transformation Pathways <GitBranch className="h-4 w-4 text-brand-fg" />
-            </Link>
-          </div>
+          {/* Large Hero Search Bar */}
+          <form onSubmit={handleHeroSearch} className="space-y-3 pt-1" role="search">
+            <div className="relative flex flex-col gap-2 sm:flex-row">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  aria-label="Search materials by name, formula, or CAS"
+                  placeholder="Search name, formula, or CAS..."
+                  className="h-12 w-full rounded-[8px] border border-line-strong bg-canvas pl-10 pr-4 font-mono text-sm text-ink placeholder:font-sans placeholder:text-ink-muted transition-[border-color,background-color,box-shadow] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/30"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-brand px-6 text-sm font-semibold text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                Explore Materials <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <span>Jump to dossier:</span>
+              {QUICK_JUMP_MATERIALS.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/materials/${item.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors duration-150 hover:border-brand/50 hover:text-brand-fg"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-[10px] text-ink-muted">{item.formula}</span>
+                </Link>
+              ))}
+            </div>
+          </form>
         </div>
 
-        {/* Right: Clean Material-Science Composition */}
+        {/* Right: Interactive Molecular / Lattice Instrument Panel */}
         <div className="min-w-0 lg:col-span-6">
-          <div className="overflow-hidden rounded-lg border border-line bg-subtle/40">
-            <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
+          <div className="overflow-hidden rounded-[8px] border border-line bg-surface shadow-panel">
+            <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
                 <span className="font-display text-xs font-semibold text-ink">
                   {activeMode.title}
                 </span>
               </div>
-              <span className="rounded border border-line bg-subtle px-2 py-0.5 font-mono text-[11px] text-ink-secondary">
+              <span className="rounded-[4px] border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-secondary">
                 {activeMode.formula}
               </span>
             </div>
 
-            <div className="relative h-[260px] w-full bg-[radial-gradient(circle_at_center,rgba(15,118,110,0.07),transparent_72%)] sm:h-[310px]">
+            <div className="hero-art relative h-[240px] w-full sm:h-[300px]">
               <canvas ref={canvasRef} aria-hidden="true" className="block h-full w-full" />
+              <div className="pointer-events-none absolute left-3 top-3 hidden rounded-[4px] border border-line bg-surface/85 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink-muted sm:block">
+                Structure View
+              </div>
+              <div className="pointer-events-none absolute bottom-3 right-3 hidden rounded-[4px] border border-line bg-surface/85 px-2 py-1 font-mono text-[10px] text-ink-muted sm:block">
+                MATTERX · LAB 01
+              </div>
             </div>
 
-            <div className="flex flex-col gap-2.5 border-t border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-ink-muted">{activeMode.caption}</p>
               <div
                 className="flex shrink-0 flex-wrap items-center gap-1"
@@ -421,10 +466,10 @@ export function MatterxEntryExperience() {
                       type="button"
                       onClick={() => setMode(m.id)}
                       aria-pressed={active}
-                      className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      className={`min-h-8 rounded-[6px] px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                         active
-                          ? "bg-brand text-white"
-                          : "border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink"
+                          ? "bg-brand font-semibold text-[var(--accent-primary-contrast)]"
+                          : "border border-line bg-canvas text-ink-secondary hover:bg-subtle hover:text-ink"
                       }`}
                     >
                       {m.tabLabel}
@@ -437,27 +482,27 @@ export function MatterxEntryExperience() {
         </div>
       </div>
 
-      {/* MailStrike-style Trust & Scope Strip */}
-      <div className="grid grid-cols-2 divide-y divide-line border-t border-line bg-subtle/40 text-xs text-ink-secondary sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
-        <div className="flex items-center gap-2 px-5 py-3.5">
+      {/* Compact Instrument Scope Strip */}
+      <div className="grid grid-cols-2 divide-y divide-line border-t border-line bg-canvas/70 text-xs text-ink-secondary sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+        <div className="flex items-center gap-2 px-4 py-3">
           <Layers className="h-3.5 w-3.5 shrink-0 text-brand-fg" />
-          <span className="font-medium">35 Material Profiles</span>
+          <span className="font-mono text-[11px]">35 Profiles</span>
         </div>
-        <div className="flex items-center gap-2 px-5 py-3.5">
+        <div className="flex items-center gap-2 px-4 py-3">
           <Microscope className="h-3.5 w-3.5 shrink-0 text-brand-fg" />
-          <span className="font-medium">11 Scientific Classes</span>
+          <span className="font-mono text-[11px]">11 Classes</span>
         </div>
-        <div className="flex items-center gap-2 px-5 py-3.5">
+        <div className="flex items-center gap-2 px-4 py-3">
           <GitBranch className="h-3.5 w-3.5 shrink-0 text-brand-fg" />
-          <span className="font-medium">6 Process Mechanisms</span>
+          <span className="font-mono text-[11px]">6 Mechanisms</span>
         </div>
-        <div className="flex items-center gap-2 px-5 py-3.5">
+        <div className="flex items-center gap-2 px-4 py-3">
           <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-fg" />
-          <span className="font-medium">Source-Attributed LCI</span>
+          <span className="font-mono text-[11px]">Source-Attributed</span>
         </div>
-        <div className="col-span-2 flex items-center gap-2 px-5 py-3.5 sm:col-span-1">
+        <div className="col-span-2 flex items-center gap-2 px-4 py-3 sm:col-span-1">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-brand-fg" />
-          <span className="font-medium">Safety-Gated Platform</span>
+          <span className="font-mono text-[11px]">Safety-Gated</span>
         </div>
       </div>
     </section>

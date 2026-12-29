@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 function getConnectSources(): string {
   const rawApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-  const sources = new Set<string>(["'self'"]);
+  const sources = new Set<string>(["'self'", "https://accounts.google.com"]);
 
   if (rawApiUrl) {
     try {
@@ -27,15 +27,16 @@ function getConnectSources(): string {
 
 const isDev = process.env.NODE_ENV !== "production";
 const scriptSrc = isDev
-  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-  : "script-src 'self' 'unsafe-inline'";
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com"
+  : "script-src 'self' 'unsafe-inline' https://accounts.google.com";
 
 const cspPolicy = [
   "default-src 'self'",
   scriptSrc,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com",
+  "img-src 'self' data: blob: https://lh3.googleusercontent.com",
   "font-src 'self' data:",
+  "frame-src 'self' https://accounts.google.com",
   `connect-src ${getConnectSources()}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -68,7 +69,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "Content-Security-Policy", value: cspPolicy },
         ],
       },

@@ -29,9 +29,9 @@ function PathwayNode({ data, selected }: NodeProps<Node<PathwayNodePayload>>) {
     input:
       "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-500/50 dark:bg-sky-950/60 dark:text-sky-100",
     process:
-      "border-teal-400 bg-teal-50 text-teal-950 dark:border-teal-500/60 dark:bg-teal-950/60 dark:text-teal-100",
+      "border-brand/70 bg-brand-soft text-ink dark:border-brand/60 dark:bg-brand/15 dark:text-ink",
     intermediate:
-      "border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-500/50 dark:bg-indigo-950/60 dark:text-indigo-100",
+      "border-copper/60 bg-copper-soft text-ink dark:border-copper/50 dark:bg-copper/15 dark:text-ink",
     output:
       "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/55 dark:bg-emerald-950/60 dark:text-emerald-100",
   };
@@ -102,7 +102,7 @@ export function TransformationGraph({
           label: e.label,
           animated: !isIllustrative,
           style: {
-            stroke: isIllustrative ? "#d97706" : "#0f766e",
+            stroke: isIllustrative ? "var(--accent-copper)" : "var(--accent-primary)",
             strokeWidth: 2,
             strokeDasharray: isIllustrative ? "6 4" : undefined,
           },
@@ -112,7 +112,7 @@ export function TransformationGraph({
           labelBgBorderRadius: 4,
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: isIllustrative ? "#d97706" : "#0f766e",
+            color: isIllustrative ? "var(--accent-copper)" : "var(--accent-primary)",
           },
           data: {
             processCategory: e.process_category,
@@ -159,8 +159,8 @@ export function TransformationGraph({
         <Controls />
         <MiniMap
           className="!hidden sm:!block"
-          nodeColor="#0f766e"
-          nodeStrokeColor="#0d5e58"
+          nodeColor="var(--accent-primary)"
+          nodeStrokeColor="var(--accent-primary-hover)"
           maskColor="rgba(15, 23, 42, 0.12)"
         />
       </ReactFlow>

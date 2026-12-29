@@ -7,19 +7,19 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-brand text-white font-medium hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:opacity-50 dark:text-slate-950",
+    "bg-brand text-[var(--accent-primary-contrast)] font-semibold shadow-sm hover:bg-brand-hover hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:bg-subtle disabled:text-ink-muted disabled:border disabled:border-line disabled:shadow-none",
   secondary:
-    "border border-line-strong bg-surface text-ink font-medium hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50",
+    "border border-line-strong bg-surface text-ink font-medium hover:bg-subtle hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:opacity-50",
   ghost:
-    "text-ink-secondary hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50",
+    "text-ink-secondary font-medium hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:opacity-50",
   danger:
-    "border border-rose-300 bg-rose-50 text-rose-800 font-medium hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25",
+    "border border-hazard/40 bg-hazard-soft text-hazard-fg font-medium hover:border-hazard/70 hover:bg-hazard/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hazard/50 disabled:opacity-50",
 };
 
 const SIZE_CLASSES: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-8 px-3 text-xs rounded-md gap-1.5",
-  md: "h-9 px-4 text-sm rounded-md gap-2",
-  lg: "h-10 px-5 text-sm rounded-md gap-2",
+  sm: "h-8 px-3 text-xs rounded-[8px] gap-1.5",
+  md: "h-10 px-4 text-sm rounded-[8px] gap-2",
+  lg: "h-11 px-5 text-sm rounded-[8px] gap-2",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -28,7 +28,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
-        className={`inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+        className={`inline-flex items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-200 active:translate-y-0 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
         {...props}
       />
     );

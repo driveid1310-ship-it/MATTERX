@@ -11,6 +11,7 @@ import {
   Trash2,
   User as UserIcon,
 } from "lucide-react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/components/layout/AuthProvider";
 import {
   Badge,
@@ -28,7 +29,17 @@ import { getLocalRecentMaterials, type LocalRecentMaterial } from "@/lib/recent"
 import type { DashboardSummary } from "@/lib/types";
 
 export default function DashboardPage() {
-  const { user, loading: authLoading, demoEnabled, openAuthModal, logoutAll, refreshUser } = useAuth();
+  const {
+    user,
+    loading: authLoading,
+    demoEnabled,
+    googleAuthEnabled,
+    openAuthModal,
+    logoutAll,
+    refreshUser,
+  } = useAuth();
+  const [linkPassword, setLinkPassword] = React.useState("");
+  const [linkingGoogle, setLinkingGoogle] = React.useState(false);
   const [data, setData] = React.useState<DashboardSummary | null>(null);
   const [localRecents, setLocalRecents] = React.useState<LocalRecentMaterial[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -246,6 +257,26 @@ export default function DashboardPage() {
     );
   }
 
+  const handleLinkGoogle = async (credential: string) => {
+    setActionError(null);
+    setActionNotice(null);
+    if (!linkPassword.trim()) {
+      setActionError("Enter your current password before linking Google.");
+      return;
+    }
+    setLinkingGoogle(true);
+    try {
+      await matterxApi.linkGoogleAccount(credential, linkPassword);
+      setLinkPassword("");
+      setActionNotice("Google account linked successfully. You can now sign in with Google.");
+      await refreshUser();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to link Google account.");
+    } finally {
+      setLinkingGoogle(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -260,7 +291,7 @@ export default function DashboardPage() {
       </div>
 
       {/* User Profile Card */}
-      <Card>
+      <Card className="premium-card">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-brand/30 bg-brand-soft text-brand-fg">
@@ -278,6 +309,7 @@ export default function DashboardPage() {
             <Badge variant={user.email_verified ? "emerald" : "amber"}>
               {user.email_verified ? "Email Verified" : "Email Unverified"}
             </Badge>
+            {user.has_google && <Badge variant="teal">Google Linked</Badge>}
             {!user.email_verified && (
               <Button
                 variant="secondary"
@@ -299,6 +331,39 @@ export default function DashboardPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Link Google Account (for existing password accounts) */}
+      {googleAuthEnabled && user.has_password && !user.has_google && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Link Google Account</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs leading-relaxed text-ink-muted">
+              Confirm your current password, then sign in with the Google account matching{" "}
+              <span className="font-mono text-ink-secondary">{user.email}</span> to enable Google
+              Sign-In on this profile.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                type="password"
+                value={linkPassword}
+                onChange={(e) => setLinkPassword(e.target.value)}
+                placeholder="Current password"
+                aria-label="Current password to link Google account"
+                className="h-10 min-w-[220px] rounded-[8px] border border-line-strong bg-canvas px-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25"
+              />
+              <div className={linkingGoogle ? "pointer-events-none opacity-50" : ""}>
+                <GoogleSignInButton
+                  text="continue_with"
+                  onCredential={handleLinkGoogle}
+                  onError={(msg) => setActionError(msg)}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {resetToken && (
         <Card>
@@ -335,9 +400,62 @@ export default function DashboardPage() {
       {loading || !data ? (
         <LoadingPanel label="Loading saved researcher workspace..." />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <>
+          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workspace summary">
+            {[
+              {
+                label: "Saved materials",
+                value: data.saved_materials.length,
+                detail: "Curated material dossiers",
+                icon: Bookmark,
+                tone: "text-brand-fg",
+              },
+              {
+                label: "Saved pathways",
+                value: data.saved_routes.length,
+                detail: "Transformation routes",
+                icon: GitBranch,
+                tone: "text-copper",
+              },
+              {
+                label: "Recent views",
+                value: data.recent_views.length,
+                detail: "Latest material research",
+                icon: Clock,
+                tone: "text-sky-700 dark:text-sky-300",
+              },
+              {
+                label: "Searches",
+                value: data.search_history.length,
+                detail: "Catalog investigations",
+                icon: History,
+                tone: "text-violet-700 dark:text-violet-300",
+              },
+            ].map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <Card key={stat.label} className="premium-card">
+                  <CardContent className="flex items-start justify-between gap-3 p-4">
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                        {stat.label}
+                      </div>
+                      <div className="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
+                        {stat.value}
+                      </div>
+                      <div className="mt-1 text-[11px] text-ink-muted">{stat.detail}</div>
+                    </div>
+                    <span className={`rounded-xl border border-line bg-subtle/60 p-2.5 ${stat.tone}`}>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </section>
+          <div className="grid gap-6 lg:grid-cols-2">
           {/* Saved Materials */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Bookmark className="h-4 w-4 text-brand-fg" /> Saved Materials ({data.saved_materials.length})
@@ -386,7 +504,7 @@ export default function DashboardPage() {
           </Card>
 
           {/* Saved Routes */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <GitBranch className="h-4 w-4 text-brand-fg" /> Saved Transformation Routes ({data.saved_routes.length})
@@ -439,7 +557,7 @@ export default function DashboardPage() {
           </Card>
 
           {/* Recently Viewed */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-brand-fg" /> Recently Viewed Materials ({data.recent_views.length})
@@ -464,7 +582,7 @@ export default function DashboardPage() {
           </Card>
 
           {/* Search History */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <History className="h-4 w-4 text-brand-fg" /> Search History ({data.search_history.length})
@@ -492,7 +610,8 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
