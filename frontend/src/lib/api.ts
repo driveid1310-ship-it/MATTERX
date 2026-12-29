@@ -256,6 +256,19 @@ export const matterxApi = {
       method: "POST",
     }),
 
+  googleLogin: (credential: string) =>
+    apiFetch<{ access_token: string; token_type: string; user: UserProfile }>("/api/v1/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+    }),
+
+  linkGoogleAccount: (credential: string, currentPassword: string) =>
+    apiFetch<UserProfile>("/api/v1/auth/google/link", {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify({ credential, current_password: currentPassword }),
+    }),
+
   register: (payload: { email: string; full_name: string; password: string; organization?: string }) =>
     apiFetch<{ access_token: string; token_type: string; email_verification_sent?: boolean; user: UserProfile }>(
       "/api/v1/auth/register",

@@ -1,5 +1,6 @@
 import uuid
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
@@ -36,6 +37,8 @@ from app.models import AuthActionToken, RevokedToken, User, UserSession
 from app.schemas import (
     AuthMessageResponse,
     EmailOnlyRequest,
+    GoogleAuthRequest,
+    GoogleLinkRequest,
     LogoutRequest,
     RefreshTokenRequest,
     ResetPasswordRequest,
@@ -46,8 +49,43 @@ from app.schemas import (
     VerifyEmailRequest,
 )
 from app.services.email_service import send_auth_email
+from app.services.google_auth_service import (
+    GoogleTokenVerificationError,
+    verify_google_id_token,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+def _normalize_origin(raw_url: str | None) -> str | None:
+    if not raw_url:
+        return None
+    parsed = urlparse(raw_url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    return f"{parsed.scheme}://{parsed.netloc}".lower()
+
+
+def _enforce_allowed_origin(request: Request) -> None:
+    """Validate request Origin (or Referer origin) on /auth/google to mitigate login CSRF."""
+    settings = get_settings()
+    allowed: set[str] = set()
+    for origin in settings.cors_origins:
+        norm = _normalize_origin(origin)
+        if norm:
+            allowed.add(norm)
+    base_norm = _normalize_origin(settings.app_base_url)
+    if base_norm:
+        allowed.add(base_norm)
+
+    req_origin = _normalize_origin(request.headers.get("origin")) or _normalize_origin(
+        request.headers.get("referer")
+    )
+    if not req_origin or req_origin not in allowed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Request origin is not permitted for Google Sign-In.",
+        )
 
 
 def _as_utc(dt: datetime) -> datetime:
@@ -254,7 +292,7 @@ def login(
     db: Session = Depends(get_db),
 ) -> TokenResponse:
     user = db.scalar(select(User).where(User.email == payload.email.lower().strip()))
-    if not user:
+    if not user or not user.password_hash:
         dummy_password_verify(payload.password)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -267,6 +305,134 @@ def login(
         )
     token_resp, _ = _issue_session_and_tokens(db, user, response)
     return token_resp
+
+
+@router.post("/google", response_model=TokenResponse, dependencies=[Depends(limit_login)])
+def google_sign_in(
+    payload: GoogleAuthRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Verify Google ID token and issue session cookies without auto-linking existing accounts."""
+    settings = get_settings()
+    if not settings.is_google_auth_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google Sign-In is not configured on this server.",
+        )
+
+    _enforce_allowed_origin(request)
+
+    try:
+        identity = verify_google_id_token(
+            payload.credential,
+            expected_client_id=settings.google_client_id.strip(),
+        )
+    except GoogleTokenVerificationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
+
+    # Case A: Existing user already linked to this Google subject ID
+    user_by_sub = db.scalar(select(User).where(User.google_sub == identity.sub))
+    if user_by_sub:
+        if not user_by_sub.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account is inactive.",
+            )
+        token_resp, _ = _issue_session_and_tokens(db, user_by_sub, response)
+        return token_resp
+
+    # Case B: Email already has a password account -> DO NOT auto-link
+    existing_email_user = db.scalar(select(User).where(User.email == identity.email))
+    if existing_email_user:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "An account with this email already exists. "
+                "Please sign in with your password first, then link Google from your Dashboard."
+            ),
+        )
+
+    # Case C: Brand-new Google-only account (password_hash=None, email_verified=True)
+    new_user = User(
+        email=identity.email,
+        full_name=identity.name,
+        password_hash=None,
+        google_sub=identity.sub,
+        email_verified=True,
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    token_resp, _ = _issue_session_and_tokens(db, new_user, response)
+    return token_resp
+
+
+@router.post("/google/link", response_model=UserOut, dependencies=[Depends(limit_login)])
+def link_google_account(
+    payload: GoogleLinkRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    """Explicitly link a Google account to an authenticated password user (requires CSRF + password)."""
+    settings = get_settings()
+    if not settings.is_google_auth_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google Sign-In is not configured on this server.",
+        )
+
+    if current_user.google_sub:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A Google account is already linked to this profile.",
+        )
+
+    if not current_user.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This account does not have a local password configured.",
+        )
+
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Current password is incorrect.",
+        )
+
+    try:
+        identity = verify_google_id_token(
+            payload.credential,
+            expected_client_id=settings.google_client_id.strip(),
+        )
+    except GoogleTokenVerificationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
+
+    if identity.email != current_user.email.lower().strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Google account email must match your signed-in account email.",
+        )
+
+    sub_owner = db.scalar(select(User).where(User.google_sub == identity.sub))
+    if sub_owner and sub_owner.id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This Google account is already linked to a different user.",
+        )
+
+    current_user.google_sub = identity.sub
+    current_user.email_verified = True
+    db.commit()
+    db.refresh(current_user)
+    return UserOut.model_validate(current_user)
 
 
 @router.post("/demo", response_model=TokenResponse, dependencies=[Depends(limit_login)])

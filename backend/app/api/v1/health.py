@@ -50,6 +50,7 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse | JSONResponse
         vision_provider=settings.vision_provider,
         pubchem_enabled=settings.pubchem_enabled,
         demo_login_enabled=settings.is_demo_account_enabled,
+        google_auth_enabled=settings.is_google_auth_enabled,
         redis_status=redis_status,
     )
     if not db_ok:

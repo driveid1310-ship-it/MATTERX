@@ -11,6 +11,7 @@ import {
   Trash2,
   User as UserIcon,
 } from "lucide-react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/components/layout/AuthProvider";
 import {
   Badge,
@@ -28,7 +29,17 @@ import { getLocalRecentMaterials, type LocalRecentMaterial } from "@/lib/recent"
 import type { DashboardSummary } from "@/lib/types";
 
 export default function DashboardPage() {
-  const { user, loading: authLoading, demoEnabled, openAuthModal, logoutAll, refreshUser } = useAuth();
+  const {
+    user,
+    loading: authLoading,
+    demoEnabled,
+    googleAuthEnabled,
+    openAuthModal,
+    logoutAll,
+    refreshUser,
+  } = useAuth();
+  const [linkPassword, setLinkPassword] = React.useState("");
+  const [linkingGoogle, setLinkingGoogle] = React.useState(false);
   const [data, setData] = React.useState<DashboardSummary | null>(null);
   const [localRecents, setLocalRecents] = React.useState<LocalRecentMaterial[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -246,6 +257,26 @@ export default function DashboardPage() {
     );
   }
 
+  const handleLinkGoogle = async (credential: string) => {
+    setActionError(null);
+    setActionNotice(null);
+    if (!linkPassword.trim()) {
+      setActionError("Enter your current password before linking Google.");
+      return;
+    }
+    setLinkingGoogle(true);
+    try {
+      await matterxApi.linkGoogleAccount(credential, linkPassword);
+      setLinkPassword("");
+      setActionNotice("Google account linked successfully. You can now sign in with Google.");
+      await refreshUser();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to link Google account.");
+    } finally {
+      setLinkingGoogle(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -278,6 +309,7 @@ export default function DashboardPage() {
             <Badge variant={user.email_verified ? "emerald" : "amber"}>
               {user.email_verified ? "Email Verified" : "Email Unverified"}
             </Badge>
+            {user.has_google && <Badge variant="teal">Google Linked</Badge>}
             {!user.email_verified && (
               <Button
                 variant="secondary"
@@ -299,6 +331,39 @@ export default function DashboardPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Link Google Account (for existing password accounts) */}
+      {googleAuthEnabled && user.has_password && !user.has_google && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Link Google Account</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs leading-relaxed text-ink-muted">
+              Confirm your current password, then sign in with the Google account matching{" "}
+              <span className="font-mono text-ink-secondary">{user.email}</span> to enable Google
+              Sign-In on this profile.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                type="password"
+                value={linkPassword}
+                onChange={(e) => setLinkPassword(e.target.value)}
+                placeholder="Current password"
+                aria-label="Current password to link Google account"
+                className="h-10 min-w-[220px] rounded-[8px] border border-line-strong bg-canvas px-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25"
+              />
+              <div className={linkingGoogle ? "pointer-events-none opacity-50" : ""}>
+                <GoogleSignInButton
+                  text="continue_with"
+                  onCredential={handleLinkGoogle}
+                  onError={(msg) => setActionError(msg)}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {resetToken && (
         <Card>

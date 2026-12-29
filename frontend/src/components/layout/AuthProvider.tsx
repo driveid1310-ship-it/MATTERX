@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { clearLegacyStoredToken, matterxApi } from "@/lib/api";
 import type { UserProfile } from "@/lib/types";
 
@@ -8,6 +9,7 @@ interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   demoEnabled: boolean;
+  googleAuthEnabled: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: { email: string; full_name: string; password: string; organization?: string }) => Promise<void>;
   logout: () => Promise<void>;
@@ -26,6 +28,7 @@ export function AuthProvider({
   const [user, setUser] = React.useState<UserProfile | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [demoEnabled, setDemoEnabled] = React.useState(false);
+  const [googleAuthEnabled, setGoogleAuthEnabled] = React.useState(false);
   const [authModalOpen, setAuthModalOpen] = React.useState(false);
   const [mode, setMode] = React.useState<"login" | "register" | "forgot">("login");
   const [email, setEmail] = React.useState("");
@@ -48,16 +51,19 @@ export function AuthProvider({
   React.useEffect(() => {
     clearLegacyStoredToken();
     const envDemoFlag = process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN;
-    if (envDemoFlag !== "false") {
-      matterxApi
-        .health()
-        .then((h) => {
+    const hasGoogleClientId = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim());
+    matterxApi
+      .health()
+      .then((h) => {
+        if (envDemoFlag !== "false") {
           setDemoEnabled(Boolean(h.demo_login_enabled));
-        })
-        .catch(() => {
-          setDemoEnabled(false);
-        });
-    }
+        }
+        setGoogleAuthEnabled(Boolean(h.google_auth_enabled) && hasGoogleClientId);
+      })
+      .catch(() => {
+        setDemoEnabled(false);
+        setGoogleAuthEnabled(false);
+      });
 
     matterxApi
       .me()
@@ -154,12 +160,28 @@ export function AuthProvider({
     }
   };
 
+  const handleGoogleCredential = async (credential: string) => {
+    setError(null);
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      const res = await matterxApi.googleLogin(credential);
+      setUser(res.user);
+      setAuthModalOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google Sign-In failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
         demoEnabled,
+        googleAuthEnabled,
         login,
         register,
         logout,
@@ -299,7 +321,19 @@ export function AuthProvider({
               </button>
             </form>
 
-            <div className="mt-4 space-y-2 border-t border-line pt-3">
+            <div className="mt-4 space-y-3 border-t border-line pt-3">
+              {googleAuthEnabled && mode !== "forgot" && (
+                <div className="space-y-2">
+                  <GoogleSignInButton
+                    text={mode === "register" ? "signup_with" : "continue_with"}
+                    onCredential={handleGoogleCredential}
+                    onError={(msg) => setError(msg)}
+                  />
+                  <div className="text-center font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    or use email &amp; password
+                  </div>
+                </div>
+              )}
               {demoEnabled && mode !== "forgot" && (
                 <button
                   type="button"
