@@ -52,13 +52,62 @@ jobs:
           MATTERX_SECRET_KEY: ci-only-non-production-test-secret-key-32bytes-min
         run: pytest -v
 
-      - name: Verify Alembic pgvector migration & seeding against PostgreSQL 16
+      - name: Verify Alembic 0002->0003 upgrade with existing users on PostgreSQL 16
         env:
           MATTERX_ENV: test
           MATTERX_SECRET_KEY: ci-only-non-production-test-secret-key-32bytes-min
           DATABASE_URL: postgresql+psycopg://matterx_ci:matterx_ci_password@127.0.0.1:5432/matterx_ci
         run: |
+          alembic upgrade 0002_pgvector_and_auth_sessions
+          python -c "
+          import os, uuid
+          from datetime import datetime, timezone
+          from sqlalchemy import create_engine, text
+          from sqlalchemy.exc import IntegrityError
+          eng = create_engine(os.environ['DATABASE_URL'])
+          now = datetime.now(timezone.utc)
+          uid = str(uuid.uuid4())
+          with eng.begin() as conn:
+              conn.execute(text('''
+                  INSERT INTO users (id, email, full_name, password_hash, role, is_active, email_verified, token_version, created_at, updated_at)
+                  VALUES (:id, 'legacy0002@matterx.science', 'Legacy PG User', 'pbkdf2:sha256:existing-hash', 'researcher', true, false, 3, :now, :now)
+              '''), {'id': uid, 'now': now})
+          "
           alembic upgrade head
+          python -c "
+          import os, uuid
+          from datetime import datetime, timezone
+          from sqlalchemy import create_engine, text
+          from sqlalchemy.exc import IntegrityError
+          eng = create_engine(os.environ['DATABASE_URL'])
+          now = datetime.now(timezone.utc)
+          with eng.begin() as conn:
+              row = conn.execute(text('SELECT email, password_hash, google_sub, email_verified, token_version FROM users WHERE email = :e'), {'e': 'legacy0002@matterx.science'}).mappings().one()
+              assert row['password_hash'] == 'pbkdf2:sha256:existing-hash', row
+              assert row['google_sub'] is None, row
+              assert row['email_verified'] is False, row
+              assert row['token_version'] == 3, row
+              print('Existing 0002 user survived 0003 upgrade intact!')
+              g1 = str(uuid.uuid4())
+              conn.execute(text('''
+                  INSERT INTO users (id, email, full_name, password_hash, google_sub, role, is_active, email_verified, token_version, created_at, updated_at)
+                  VALUES (:id, 'gonly@matterx.science', 'Google Only', NULL, 'ci-pg-google-sub-1', 'researcher', true, true, 1, :now, :now)
+              '''), {'id': g1, 'now': now})
+              print('Google-only user (password_hash=NULL) inserted cleanly!')
+          with eng.connect() as conn:
+              try:
+                  conn.execute(text('''
+                      INSERT INTO users (id, email, full_name, password_hash, google_sub, role, is_active, email_verified, token_version, created_at, updated_at)
+                      VALUES (:id, 'gdup@matterx.science', 'Google Dup', NULL, 'ci-pg-google-sub-1', 'researcher', true, true, 1, :now, :now)
+                  '''), {'id': str(uuid.uuid4()), 'now': now})
+                  conn.commit()
+                  raise AssertionError('Duplicate google_sub should have failed unique constraint!')
+              except IntegrityError:
+                  conn.rollback()
+                  print('Unique constraint on users.google_sub verified on PostgreSQL!')
+          with eng.begin() as conn:
+              conn.execute(text(\"DELETE FROM users WHERE email IN ('legacy0002@matterx.science', 'gonly@matterx.science')\"))
+          "
           python -m app.db.seed_loader
           python -c "from sqlalchemy import create_engine, text; import os; eng = create_engine(os.environ['DATABASE_URL']); c = eng.connect(); print('pgvector rows:', c.execute(text('SELECT count(*) FROM knowledge_chunks WHERE embedding IS NOT NULL')).scalar()); c.close()"
 
