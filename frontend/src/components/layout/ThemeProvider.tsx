@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-type Theme = "light" | "dark";
+type Theme = "dark" | "light";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -11,33 +11,46 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 const STORAGE_KEY = "matterx_theme";
 
+function applyThemeClass(next: Theme) {
+  const root = document.documentElement;
+  if (next === "light") {
+    root.classList.remove("dark");
+    root.classList.add("light");
+  } else {
+    root.classList.remove("light");
+    root.classList.add("dark");
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = React.useState<Theme>("light");
+  const [theme, setThemeState] = React.useState<Theme>("dark");
 
   React.useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "dark" || saved === "light") {
+      if (saved === "light" || saved === "dark") {
         setThemeState(saved);
-        document.documentElement.classList.toggle("dark", saved === "dark");
+        applyThemeClass(saved);
       } else {
-        document.documentElement.classList.remove("dark");
+        setThemeState("dark");
+        applyThemeClass("dark");
       }
     } catch {
-      document.documentElement.classList.remove("dark");
+      setThemeState("dark");
+      applyThemeClass("dark");
     }
   }, []);
 
   const setTheme = React.useCallback((next: Theme) => {
     setThemeState(next);
-    document.documentElement.classList.toggle("dark", next === "dark");
+    applyThemeClass(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -46,7 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = React.useCallback(() => {
-    setTheme(theme === "light" ? "dark" : "light");
+    setTheme(theme === "dark" ? "light" : "dark");
   }, [theme, setTheme]);
 
   return (

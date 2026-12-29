@@ -195,7 +195,7 @@ export function CompareClient() {
                   </div>
                   <span
                     className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                      active ? "border-brand bg-brand text-white dark:text-slate-950" : "border-line-strong"
+                      active ? "border-brand bg-brand text-[var(--accent-primary-contrast)]" : "border-line-strong"
                     }`}
                   >
                     {active && <Check className="h-3 w-3" />}

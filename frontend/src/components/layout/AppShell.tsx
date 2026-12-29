@@ -56,17 +56,17 @@ function MatterxMark() {
       className="h-8 w-8 shrink-0"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="6" fill="#356B56" />
+      <rect width="32" height="32" rx="8" fill="#171C23" stroke="#3DD6B5" strokeWidth="1.5" />
       <path
         d="M16 5.5L25 10.75V21.25L16 26.5L7 21.25V10.75L16 5.5Z"
-        stroke="#FFFFFF"
+        stroke="#E8ECF1"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <circle cx="16" cy="16" r="2.8" fill="#FFFFFF" />
+      <circle cx="16" cy="16" r="2.8" fill="#3DD6B5" />
       <path
         d="M16 5.5V13.2M25 10.75L18.5 14.5M7 10.75L13.5 14.5M16 18.8V26.5"
-        stroke="#99F6E4"
+        stroke="#3DD6B5"
         strokeWidth="1.4"
       />
     </svg>
@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-brand"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-[8px] focus:bg-brand focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--accent-primary-contrast)] focus:outline-none focus:ring-2 focus:ring-brand"
       >
         Skip to main content
       </a>
@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onChange={(e) => setHeaderQuery(e.target.value)}
                   placeholder="Quick lookup: PET, C2H6O2, CAS 9002-86-2..."
                   aria-label="Quick material lookup"
-                  className="h-8 w-full rounded-md border border-line bg-subtle/60 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="h-9 w-full rounded-[8px] border border-line-strong bg-canvas pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted transition-[border-color,background-color,box-shadow] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25"
                 />
               </div>
             </form>
@@ -176,18 +176,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-              title={theme === "light" ? "Dark lab mode" : "Light paper mode"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-line bg-surface text-ink-secondary transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
             {isLanding && (
               <Link
                 href="/explorer"
                 aria-label="Open Material Explorer"
-                className="hidden h-8 items-center whitespace-nowrap rounded-md bg-brand px-3.5 text-xs font-medium text-white transition-colors hover:bg-brand-hover sm:inline-flex"
+                className="hidden h-9 items-center whitespace-nowrap rounded-[8px] bg-brand px-4 text-xs font-semibold text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover sm:inline-flex"
               >
                 Explore Materials
               </Link>
@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="hidden h-8 items-center whitespace-nowrap rounded-md border border-brand/40 bg-brand-soft px-3 text-xs font-medium text-brand-fg hover:bg-brand hover:text-white dark:hover:text-slate-950 sm:inline-flex"
+                className="hidden h-9 items-center whitespace-nowrap rounded-[8px] border border-brand/40 bg-brand-soft px-3 text-xs font-medium text-brand-fg transition-colors duration-150 hover:bg-brand hover:text-[var(--accent-primary-contrast)] sm:inline-flex"
               >
                 {isLanding ? "Sign in" : "Researcher Sign In"}
               </button>

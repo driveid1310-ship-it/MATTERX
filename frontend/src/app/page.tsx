@@ -394,7 +394,7 @@ export default function HomePage() {
             <div className="pt-1">
               <Link
                 href="/materials/pet"
-                className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
+                className="inline-flex items-center gap-2 rounded-[8px] bg-brand px-4 py-2 text-xs font-semibold text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover"
               >
                 Inspect PET Reference Dossier <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -801,7 +801,7 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/explorer"
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover"
+            className="inline-flex h-10 items-center gap-2 rounded-[8px] bg-brand px-4 text-xs font-semibold text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover"
           >
             Open Material Explorer <ArrowRight className="h-3.5 w-3.5" />
           </Link>

@@ -27,7 +27,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1116]/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dialog-title"
@@ -36,7 +36,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-lg border border-line bg-surface shadow-elevated">
+      <div className="w-full max-w-md rounded-[8px] border border-line bg-surface shadow-elevated">
         <div className="flex items-start justify-between border-b border-line px-5 py-4">
           <div>
             <h2 id="dialog-title" className="font-display text-base font-semibold text-ink">

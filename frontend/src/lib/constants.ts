@@ -53,28 +53,23 @@ export const SAFETY_CLASS_META: Record<
 > = {
   general_educational: {
     label: "General Educational",
-    colorClass:
-      "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300",
+    colorClass: "border-brand/35 bg-brand-soft text-brand-fg",
   },
   industrial_process: {
     label: "Industrial Facility Process",
-    colorClass:
-      "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/10 dark:text-sky-300",
+    colorClass: "border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300",
   },
   laboratory_process: {
     label: "Controlled Laboratory Process",
-    colorClass:
-      "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300",
+    colorClass: "border-warning/40 bg-warning-soft text-warning-fg",
   },
   hazardous_restricted: {
     label: "Hazardous / Restricted",
-    colorClass:
-      "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/45 dark:bg-rose-500/15 dark:text-rose-300",
+    colorClass: "border-hazard/45 bg-hazard-soft text-hazard-fg",
   },
   unknown_insufficient: {
     label: "Unknown / Insufficient Data",
-    colorClass:
-      "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300",
+    colorClass: "border-line-strong bg-subtle text-ink-secondary",
   },
 };
 
@@ -84,28 +79,23 @@ export const EVIDENCE_BASIS_META: Record<
 > = {
   industrially_practiced: {
     label: "Industrially Practiced",
-    colorClass:
-      "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300",
+    colorClass: "border-brand/35 bg-brand-soft text-brand-fg",
   },
   experimentally_documented: {
     label: "Experimentally Documented",
-    colorClass:
-      "border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-teal-300",
+    colorClass: "border-brand/30 bg-brand-soft/80 text-brand-fg",
   },
   literature_review: {
     label: "Literature Review",
-    colorClass:
-      "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/10 dark:text-sky-300",
+    colorClass: "border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300",
   },
   illustrative_pathway: {
     label: "Illustrative / Conceptual Pathway",
-    colorClass:
-      "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200",
+    colorClass: "border-warning/40 bg-warning-soft text-warning-fg",
   },
   insufficient_evidence: {
     label: "Insufficient Evidence",
-    colorClass:
-      "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300",
+    colorClass: "border-line-strong bg-subtle text-ink-secondary",
   },
 };
 

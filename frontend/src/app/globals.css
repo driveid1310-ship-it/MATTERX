@@ -2,42 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-canvas: #f2f0e9;
-  --bg-surface: #fffefa;
-  --bg-subtle: #eae7de;
-  --text-primary: #1b2420;
-  --text-secondary: #48544e;
-  --text-muted: #707a73;
-  --border-default: #dedbd1;
-  --border-strong: #c7c3b7;
-  --accent-primary: #356b56;
-  --accent-primary-hover: #285641;
-  --accent-primary-soft: #e3eee7;
-  --accent-primary-fg: #285641;
-  --accent-copper: #a85f3e;
-  --accent-copper-soft: #f3e8df;
-  --shadow-panel: 0 1px 2px rgba(34, 43, 37, 0.04), 0 8px 24px -18px rgba(34, 43, 37, 0.18);
-  --shadow-elevated: 0 14px 34px -18px rgba(34, 43, 37, 0.24), 0 3px 8px rgba(34, 43, 37, 0.07);
+/* Default: Dark Scientific Instrument Palette (WCAG AA verified) */
+:root,
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #0e1116;
+  --bg-surface: #171c23;
+  --bg-subtle: #1f2630;
+  --text-primary: #e8ecf1;
+  --text-secondary: #c3ccd6;
+  --text-muted: #9aa5b1;
+  --border-default: #2a323d;
+  --border-strong: #3a4554;
+  --accent-primary: #3dd6b5;
+  --accent-primary-hover: #56e0c2;
+  --accent-primary-soft: rgba(61, 214, 181, 0.14);
+  --accent-primary-fg: #5ae2c5;
+  --accent-primary-contrast: #0e1116;
+  --accent-copper: #f2b84b;
+  --accent-copper-soft: rgba(242, 184, 75, 0.14);
+  --accent-warning: #f2b84b;
+  --accent-warning-soft: rgba(242, 184, 75, 0.14);
+  --accent-warning-fg: #f7ca72;
+  --accent-hazard: #ff6b6b;
+  --accent-hazard-soft: rgba(255, 107, 107, 0.14);
+  --accent-hazard-fg: #ff9494;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px -18px rgba(0, 0, 0, 0.6);
+  --shadow-elevated: 0 12px 32px -18px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.36);
 }
 
-html.dark {
-  --bg-canvas: #111613;
-  --bg-surface: #191f1b;
-  --bg-subtle: #222a25;
-  --text-primary: #f1f0e9;
-  --text-secondary: #c5cbc1;
-  --text-muted: #929b91;
-  --border-default: #303a33;
-  --border-strong: #46534a;
-  --accent-primary: #63977b;
-  --accent-primary-hover: #79aa8e;
-  --accent-primary-soft: rgba(99, 151, 123, 0.16);
-  --accent-primary-fg: #9bc9aa;
-  --accent-copper: #d28a60;
-  --accent-copper-soft: rgba(210, 138, 96, 0.15);
-  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.16), 0 12px 28px -20px rgba(0, 0, 0, 0.48);
-  --shadow-elevated: 0 18px 40px -20px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.24);
+/* Optional Light Lab Mode */
+html.light {
+  color-scheme: light;
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e9edf2;
+  --text-primary: #12171e;
+  --text-secondary: #384350;
+  --text-muted: #556270;
+  --border-default: #d2dae3;
+  --border-strong: #b4bfcc;
+  --accent-primary: #0f766e;
+  --accent-primary-hover: #0d5e58;
+  --accent-primary-soft: #e3f5f1;
+  --accent-primary-fg: #0b5c56;
+  --accent-primary-contrast: #ffffff;
+  --accent-copper: #9a6700;
+  --accent-copper-soft: #fef3d6;
+  --accent-warning: #9a6700;
+  --accent-warning-soft: #fef3d6;
+  --accent-warning-fg: #7a5200;
+  --accent-hazard: #b91c1c;
+  --accent-hazard-soft: #fee8e8;
+  --accent-hazard-fg: #991b1b;
+  --shadow-panel: 0 1px 2px rgba(18, 23, 30, 0.05), 0 8px 20px -16px rgba(18, 23, 30, 0.12);
+  --shadow-elevated: 0 12px 28px -18px rgba(18, 23, 30, 0.18), 0 2px 8px rgba(18, 23, 30, 0.06);
 }
 
 @layer base {
@@ -56,19 +75,31 @@ html.dark {
 
   body {
     background-image:
-      radial-gradient(ellipse at 14% 0%, rgba(92, 137, 105, 0.08), transparent 36rem),
-      radial-gradient(ellipse at 92% 18%, rgba(184, 116, 72, 0.045), transparent 32rem);
+      radial-gradient(ellipse at 12% 0%, rgba(61, 214, 181, 0.05), transparent 36rem),
+      radial-gradient(ellipse at 88% 12%, rgba(242, 184, 75, 0.025), transparent 32rem);
     background-attachment: fixed;
   }
 
+  html.light body {
+    background-image:
+      radial-gradient(ellipse at 12% 0%, rgba(15, 118, 110, 0.05), transparent 36rem),
+      radial-gradient(ellipse at 88% 12%, rgba(154, 103, 0, 0.025), transparent 32rem);
+  }
+
+  /* Ensure native checkboxes/radios respect active theme */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--accent-primary);
+  }
+
   ::selection {
-    background-color: rgba(53, 107, 86, 0.2);
+    background-color: color-mix(in srgb, var(--accent-primary) 28%, transparent);
     color: var(--text-primary);
   }
 
   :focus-visible {
     outline: 2px solid var(--accent-primary);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
   button,
@@ -80,9 +111,9 @@ html.dark {
   }
 
   main h1 {
-    font-size: clamp(1.8rem, 2.7vw, 2.55rem);
-    line-height: 1.08;
-    letter-spacing: -0.045em;
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
   }
 }
 
@@ -114,8 +145,8 @@ html.dark {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 92% 2%, rgba(103, 151, 117, 0.16), transparent 38%),
-    linear-gradient(135deg, var(--bg-surface), color-mix(in srgb, var(--bg-surface) 84%, var(--accent-primary-soft)));
+    radial-gradient(ellipse at 90% 4%, rgba(61, 214, 181, 0.12), transparent 40%),
+    linear-gradient(135deg, var(--bg-surface), color-mix(in srgb, var(--bg-surface) 90%, var(--accent-primary-soft)));
   box-shadow: var(--shadow-elevated);
 }
 
@@ -123,11 +154,12 @@ html.dark {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background-image: linear-gradient(rgba(53, 107, 86, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(53, 107, 86, 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-image:
+    linear-gradient(rgba(61, 214, 181, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(61, 214, 181, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
   content: "";
-  mask-image: linear-gradient(90deg, transparent 22%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 20%, #000 100%);
   pointer-events: none;
 }
 
@@ -135,7 +167,7 @@ html.dark {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 48% 48%, rgba(83, 133, 101, 0.14), transparent 55%),
+    radial-gradient(ellipse at 48% 48%, rgba(61, 214, 181, 0.1), transparent 56%),
     linear-gradient(145deg, color-mix(in srgb, var(--bg-subtle) 65%, transparent), var(--bg-canvas));
 }
 
@@ -144,24 +176,24 @@ html.dark {
   z-index: -1;
   inset: 0;
   background-image: radial-gradient(var(--border-strong) 0.55px, transparent 0.55px);
-  background-size: 13px 13px;
+  background-size: 16px 16px;
   content: "";
-  opacity: 0.28;
+  opacity: 0.3;
   pointer-events: none;
 }
 
 .premium-card {
   box-shadow: var(--shadow-panel);
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
 }
 
 .premium-card:hover {
-  border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border-default));
+  border-color: color-mix(in srgb, var(--accent-primary) 42%, var(--border-default));
   box-shadow: var(--shadow-elevated);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,8 +215,8 @@ html.dark {
 .react-flow__controls {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;
-  border-radius: 6px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-panel) !important;
   overflow: hidden;
 }
 .react-flow__controls-button {
@@ -192,12 +224,32 @@ html.dark {
   border-bottom: 1px solid var(--border-default) !important;
   color: var(--text-secondary) !important;
   fill: var(--text-secondary) !important;
+  transition: background-color 150ms ease, color 150ms ease !important;
 }
 .react-flow__controls-button:hover {
   background: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
+}
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
 }
 .react-flow__minimap {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;
+  border-radius: 8px !important;
+}
+.react-flow__attribution {
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent) !important;
+  color: var(--text-muted) !important;
+  border: 1px solid var(--border-default) !important;
   border-radius: 6px !important;
+  padding: 2px 6px !important;
+  font-size: 10px !important;
+}
+.react-flow__attribution a {
+  color: var(--text-muted) !important;
+}
+.react-flow__attribution a:hover {
+  color: var(--text-primary) !important;
 }

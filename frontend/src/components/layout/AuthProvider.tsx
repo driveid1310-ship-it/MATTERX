@@ -287,7 +287,7 @@ export function AuthProvider({
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-9 w-full rounded-md bg-brand text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50 dark:text-slate-950"
+                className="h-10 w-full rounded-[8px] bg-brand text-sm font-semibold text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover disabled:opacity-50"
               >
                 {submitting
                   ? "Submitting..."
@@ -305,7 +305,7 @@ export function AuthProvider({
                   type="button"
                   disabled={submitting}
                   onClick={handleDemoLogin}
-                  className="h-9 w-full rounded-md border border-brand/40 bg-brand-soft text-xs font-medium text-brand-fg hover:bg-brand hover:text-white dark:hover:text-slate-950 disabled:opacity-50"
+                  className="h-10 w-full rounded-[8px] border border-brand/40 bg-brand-soft px-3 text-xs font-medium text-brand-fg transition-colors duration-150 hover:bg-brand hover:text-[var(--accent-primary-contrast)] disabled:opacity-50"
                 >
                   Use Demo Researcher Account (Development Only)
                 </button>
