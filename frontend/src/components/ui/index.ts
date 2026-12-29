@@ -5,3 +5,4 @@ export { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./Car
 export { Tabs } from "./Tabs";
 export { Dialog } from "./Dialog";
 export { Skeleton, LoadingPanel, EmptyState, ErrorState, SafetyBanner } from "./States";
+export { Logo, LogoMark } from "./Logo";
