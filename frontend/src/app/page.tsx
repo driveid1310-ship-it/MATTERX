@@ -110,7 +110,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Where do the scientific properties and LCI numbers come from?",
-    a: "Material dossiers and routes are backed by curated, source-attributed literature and life-cycle inventory benchmarks (for example, 14.8 MJ/kg PCR PET). Routes explicitly distinguish verified quantitative data from illustrative conceptual pathways.",
+    a: "Material dossiers and routes are backed by curated, source-attributed literature and life-cycle inventory benchmarks. For example, the 14.8 MJ/kg PCR PET energy benchmark is from Franklin Associates / APR (2018), based on a U.S. cradle-to-gate life-cycle inventory with cut-off allocation; it is not a universal value. Routes explicitly distinguish verified quantitative data from illustrative conceptual pathways.",
   },
   {
     q: "What are the limitations of the Material Scanner?",
@@ -434,8 +434,9 @@ export default function HomePage() {
                 <dd className="mt-1 font-mono font-semibold text-ink">~250–260 °C</dd>
               </div>
               <div className="rounded-lg border border-line bg-surface p-3">
-                <dt className="text-[11px] text-ink-muted">Density</dt>
-                <dd className="mt-1 font-mono font-semibold text-ink">1.33–1.40 g/cm³</dd>
+                <dt className="text-[11px] text-ink-muted">Density (Semi-Crystalline)</dt>
+                <dd className="mt-1 font-mono font-semibold text-ink">1.37–1.40 g/cm³</dd>
+                <dd className="mt-0.5 text-[10px] text-ink-muted">23 °C · amorphous ~1.33 g/cm³</dd>
               </div>
               <div className="rounded-lg border border-line bg-surface p-3">
                 <dt className="text-[11px] text-ink-muted">Documented Routes</dt>
@@ -673,8 +674,10 @@ export default function HomePage() {
                 <Leaf className="mb-2.5 h-4 w-4 text-brand-fg" />
                 <h3 className="font-display text-xs font-bold text-ink">Environmental &amp; LCI</h3>
                 <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                  Stores verified LCI benchmarks (such as 14.8 MJ/kg PCR PET) alongside feedstock
-                  purity constraints.
+                  Stores verified LCI benchmarks (such as 14.8 MJ/kg PCR PET vs. 70.3 MJ/kg virgin
+                  PET, Franklin Associates / APR (2018), U.S. cradle-to-gate with cut-off
+                  allocation) alongside
+                  feedstock purity constraints.
                 </p>
               </div>
 

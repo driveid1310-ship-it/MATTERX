@@ -165,7 +165,7 @@ export function TransformationsClient() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -200,7 +200,7 @@ export function TransformationsClient() {
       </div>
 
       {/* Filters & Route Selector */}
-      <div className="grid gap-3 rounded-lg border border-line bg-surface p-4 shadow-panel md:grid-cols-12">
+      <div className="grid gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-elevated md:grid-cols-12 sm:p-5">
         <div className="md:col-span-5">
           <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Select Transformation Pathway
@@ -260,6 +260,55 @@ export function TransformationsClient() {
               </option>
             ))}
           </Select>
+        </div>
+
+        {/* Quick 6-Mechanism Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3 md:col-span-12">
+          <span className="mr-1 text-[11px] font-medium text-ink-muted">Mechanisms:</span>
+          {(
+            [
+              "dissolution",
+              "separation",
+              "recycling",
+              "transformation",
+              "degradation",
+              "decomposition",
+            ] as const
+          ).map((cat) => {
+            const active = procCatFilter === cat;
+            const meta = PROCESS_CATEGORY_META[cat];
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setProcCatFilter(active ? "" : cat);
+                  setSelectedSlug("");
+                }}
+                className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  active
+                    ? "border-brand bg-brand-soft text-brand-fg"
+                    : "border-line bg-subtle/50 text-ink-secondary hover:border-line-strong hover:text-ink"
+                }`}
+              >
+                {meta.label}
+              </button>
+            );
+          })}
+          {(procCatFilter || materialFilter) && (
+            <button
+              type="button"
+              onClick={() => {
+                setProcCatFilter("");
+                setMaterialFilter("");
+                setSelectedSlug("");
+              }}
+              className="ml-auto text-[11px] font-medium text-brand-fg hover:underline"
+            >
+              Reset filters
+            </button>
+          )}
         </div>
       </div>
 
@@ -339,6 +388,32 @@ export function TransformationsClient() {
                 </Link>
               </div>
               <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">{routeDetail.summary}</p>
+              <div className="grid grid-cols-2 gap-2 border-t border-line pt-4 text-[11px] sm:grid-cols-4">
+                <div className="rounded-lg border border-line bg-subtle/50 px-3 py-2.5">
+                  <div className="text-ink-muted">Scale Suitability</div>
+                  <div className="mt-0.5 font-semibold capitalize text-ink">
+                    {routeDetail.scale_suitability.replace(/_/g, " ")}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-line bg-subtle/50 px-3 py-2.5">
+                  <div className="text-ink-muted">Feedstock Inputs</div>
+                  <div className="mt-0.5 font-mono font-semibold text-ink">
+                    {routeDetail.inputs.length}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-line bg-subtle/50 px-3 py-2.5">
+                  <div className="text-ink-muted">Process Stages</div>
+                  <div className="mt-0.5 font-mono font-semibold text-ink">
+                    {routeDetail.graph_metadata.nodes.length}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-line bg-subtle/50 px-3 py-2.5">
+                  <div className="text-ink-muted">Cited Sources</div>
+                  <div className="mt-0.5 font-mono font-semibold text-ink">
+                    {routeDetail.evidence.length}
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
 

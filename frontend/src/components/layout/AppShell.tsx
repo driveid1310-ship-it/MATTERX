@@ -53,10 +53,10 @@ function MatterxMark() {
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 32 32"
       fill="none"
-      className="h-7 w-7 shrink-0"
+      className="h-8 w-8 shrink-0"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="6" fill="#0F766E" />
+      <rect width="32" height="32" rx="6" fill="#356B56" />
       <path
         d="M16 5.5L25 10.75V21.25L16 26.5L7 21.25V10.75L16 5.5Z"
         stroke="#FFFFFF"
@@ -103,8 +103,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-brand"
+      >
+        Skip to main content
+      </a>
       {/* Top Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-surface/90 shadow-sm backdrop-blur-xl">
         <div
           className={`flex h-16 items-center justify-between gap-4 px-4 sm:px-6 ${
             isLanding ? "mx-auto max-w-[1280px] lg:px-8" : ""
@@ -135,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       active
-                        ? "bg-brand-soft text-brand-fg font-semibold"
+                        ? "relative bg-brand-soft text-brand-fg font-semibold shadow-sm ring-1 ring-brand/10 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-brand"
                         : "text-ink-secondary hover:bg-subtle hover:text-ink"
                     }`}
                   >
@@ -172,7 +178,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={toggleTheme}
               aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
               title={theme === "light" ? "Dark lab mode" : "Light paper mode"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
@@ -220,7 +226,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink lg:hidden"
+              aria-expanded={mobileOpen}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -302,7 +309,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex flex-1">
         {!isLanding && (
           <aside
-            className="hidden w-60 shrink-0 flex-col justify-between border-r border-line bg-surface lg:flex"
+            className="hidden w-60 shrink-0 flex-col justify-between border-r border-line bg-surface/70 backdrop-blur-sm lg:flex"
             aria-label="Primary Navigation"
           >
           <div className="sticky top-14 space-y-6 p-4">
@@ -348,7 +355,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <main
+            id="main-content"
+            className={`app-main mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-9 ${
+              isLanding ? "max-w-[1320px]" : ""
+            }`}
+          >
             {children}
           </main>
 

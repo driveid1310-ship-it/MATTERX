@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { Check, GitCompareArrows } from "lucide-react";
 import { matterxApi } from "@/lib/api";
+import { formatUnit } from "@/lib/units";
 import {
   EVIDENCE_BASIS_META,
   MATURITY_LABELS,
@@ -125,7 +126,7 @@ export function CompareClient() {
   if (loading) return <LoadingPanel label="Loading comparison matrix..." />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -179,10 +180,11 @@ export function CompareClient() {
                   key={r.id}
                   type="button"
                   onClick={() => toggleRoute(r.slug)}
-                  className={`flex items-start justify-between gap-2 rounded-md border p-2.5 text-left text-xs transition ${
+                  aria-pressed={active}
+                  className={`flex min-h-20 items-start justify-between gap-2 rounded-lg border p-3 text-left text-xs transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-0.5 ${
                     active
-                      ? "border-brand bg-brand-soft text-ink"
-                      : "border-line bg-subtle/40 text-ink-secondary hover:border-line-strong hover:text-ink"
+                      ? "border-brand bg-brand-soft text-ink shadow-sm ring-1 ring-brand/10"
+                      : "border-line bg-subtle/40 text-ink-secondary hover:border-brand/40 hover:bg-surface hover:text-ink hover:shadow-panel"
                   }`}
                 >
                   <div>
@@ -268,7 +270,7 @@ export function CompareClient() {
                         return [label, seriesName];
                       }}
                     />
-                    <Bar dataKey="maturityIndex" fill="#0f766e" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="maturityIndex" fill="var(--accent-primary)" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -373,16 +375,26 @@ export function CompareClient() {
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 align-top leading-relaxed text-ink-secondary">
                         <p>{r.energy_considerations}</p>
-                        {r.environmental_metrics.map((em) => (
-                          <div key={em.id} className="mt-1.5 text-[11px] text-ink-muted">
-                            {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
-                              <span className="mr-1.5 font-mono font-semibold text-emerald-700 dark:text-emerald-300">
-                                {em.value_numeric} {em.unit ?? ""} ·
-                              </span>
-                            )}
-                            <span>{em.qualitative_assessment}</span>
+                        {r.environmental_metrics.length === 0 ? (
+                          <div className="mt-1.5 text-[11px] text-ink-muted">
+                            No single-number LCI benchmark seeded; do not interpolate across routes.
                           </div>
-                        ))}
+                        ) : (
+                          r.environmental_metrics.map((em) => (
+                            <div key={em.id} className="mt-2 rounded border border-line bg-subtle/40 p-2 text-[11px] text-ink-muted">
+                              {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
+                                <div className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                                  {em.value_numeric} {formatUnit(em.unit)}
+                                </div>
+                              )}
+                              <div className="text-ink-secondary">{em.qualitative_assessment}</div>
+                              <div className="mt-0.5 text-[10px] text-ink-muted">
+                                Boundary: {em.scope}
+                                {em.geographic_scope ? ` · ${em.geographic_scope}` : ""}
+                              </div>
+                            </div>
+                          ))
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -395,7 +407,7 @@ export function CompareClient() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="p-4 font-medium text-ink-muted">Evidence Basis &amp; Quality</td>
+                    <td className="p-4 font-medium text-ink-muted">Evidence Basis &amp; Sources</td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 align-top space-y-1.5">
                         <div>
@@ -407,7 +419,15 @@ export function CompareClient() {
                             {EVIDENCE_BASIS_META[r.evidence_basis]?.label}
                           </span>
                         </div>
-                        <Badge>Quality: {r.evidence_quality}</Badge>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Badge>Quality: {r.evidence_quality}</Badge>
+                          <Badge>{r.evidence.length} {r.evidence.length === 1 ? "source" : "sources"}</Badge>
+                        </div>
+                        {r.evidence[0]?.source?.title && (
+                          <p className="text-[11px] text-ink-secondary">
+                            Primary ref: {r.evidence[0].source.title}
+                          </p>
+                        )}
                         <p className="text-[11px] text-amber-800 dark:text-amber-300/90">{r.uncertainty_notes}</p>
                       </td>
                     ))}

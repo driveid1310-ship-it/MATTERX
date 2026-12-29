@@ -12,25 +12,55 @@ interface TabsProps {
   items: TabItem[];
   activeTab: string;
   onChange: (id: string) => void;
+  ariaLabel?: string;
   className?: string;
 }
 
-export function Tabs({ items, activeTab, onChange, className = "" }: TabsProps) {
+export function Tabs({
+  items,
+  activeTab,
+  onChange,
+  ariaLabel = "Section tabs",
+  className = "",
+}: TabsProps) {
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (items.length === 0) return;
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % items.length;
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + items.length) % items.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = items.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      onChange(items[nextIdx].id);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
+
   return (
     <div
       role="tablist"
-      className={`flex flex-wrap gap-1 border-b border-line ${className}`}
+      aria-label={ariaLabel}
+      className={`flex min-w-0 gap-1 overflow-x-auto border-b border-line ${className}`}
     >
-      {items.map((item) => {
+      {items.map((item, idx) => {
         const active = item.id === activeTab;
         return (
           <button
             key={item.id}
+            ref={(el) => {
+              tabRefs.current[idx] = el;
+            }}
             role="tab"
             type="button"
             aria-selected={active}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(item.id)}
-            className={`inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors ${
+            onKeyDown={(e) => handleKeyDown(e, idx)}
+            className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               active
                 ? "border-brand text-brand-fg"
                 : "border-transparent text-ink-muted hover:border-line-strong hover:text-ink"

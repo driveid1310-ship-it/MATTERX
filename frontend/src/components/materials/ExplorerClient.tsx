@@ -37,6 +37,7 @@ export function ExplorerClient() {
   const initialSort = searchParams.get("sort") || "featured_name";
 
   const [query, setQuery] = React.useState(initialQ);
+  const [debouncedQuery, setDebouncedQuery] = React.useState(initialQ);
   const [category, setCategory] = React.useState(initialCat);
   const [safety, setSafety] = React.useState(initialSafety);
   const [routesFilter, setRoutesFilter] = React.useState(initialRoutes);
@@ -47,12 +48,20 @@ export function ExplorerClient() {
 
   React.useEffect(() => {
     setQuery(initialQ);
+    setDebouncedQuery(initialQ);
     setCategory(initialCat);
     setSafety(initialSafety);
     setRoutesFilter(initialRoutes);
     setSortBy(initialSort);
     setOffset(0);
   }, [initialQ, initialCat, initialSafety, initialRoutes, initialSort]);
+
+  React.useEffect(() => {
+    const t = window.setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [query]);
 
   const [categories, setCategories] = React.useState<MaterialCategory[]>([]);
   const [materials, setMaterials] = React.useState<MaterialSummary[]>([]);
@@ -69,7 +78,7 @@ export function ExplorerClient() {
     setError(null);
     try {
       const res = await matterxApi.listMaterials({
-        q: query.trim() || undefined,
+        q: debouncedQuery.trim() || undefined,
         category: category || undefined,
         safety_classification: safety || undefined,
         has_routes: routesFilter === "with_routes" ? true : routesFilter === "unrouted" ? false : undefined,
@@ -84,7 +93,7 @@ export function ExplorerClient() {
     } finally {
       setLoading(false);
     }
-  }, [query, category, safety, routesFilter, sortBy, offset]);
+  }, [debouncedQuery, category, safety, routesFilter, sortBy, offset]);
 
   React.useEffect(() => {
     fetchMaterials();
@@ -103,12 +112,14 @@ export function ExplorerClient() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setDebouncedQuery(query);
     setOffset(0);
     syncUrl(query, category, safety, routesFilter, sortBy);
   };
 
   const handleReset = () => {
     setQuery("");
+    setDebouncedQuery("");
     setCategory("");
     setSafety("");
     setRoutesFilter("");
@@ -118,7 +129,7 @@ export function ExplorerClient() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -134,6 +145,7 @@ export function ExplorerClient() {
             type="button"
             onClick={() => setViewMode("table")}
             aria-label="Table view"
+            aria-pressed={viewMode === "table"}
             className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
               viewMode === "table" ? "bg-brand-soft text-brand-fg" : "text-ink-muted hover:text-ink"
             }`}
@@ -144,6 +156,7 @@ export function ExplorerClient() {
             type="button"
             onClick={() => setViewMode("grid")}
             aria-label="Card grid view"
+            aria-pressed={viewMode === "grid"}
             className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
               viewMode === "grid" ? "bg-brand-soft text-brand-fg" : "text-ink-muted hover:text-ink"
             }`}
@@ -156,7 +169,7 @@ export function ExplorerClient() {
       {/* Filter Toolbar */}
       <form
         onSubmit={handleSubmit}
-        className="grid gap-3 rounded-lg border border-line bg-surface p-4 shadow-panel md:grid-cols-12"
+        className="grid gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-elevated md:grid-cols-12 sm:p-5"
       >
         <div className="relative md:col-span-5">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -268,6 +281,69 @@ export function ExplorerClient() {
         </div>
       </form>
 
+      {/* Active Filter Chips */}
+      {(debouncedQuery.trim() || category || safety || routesFilter) && (
+        <div className="flex flex-wrap items-center gap-2 text-xs" aria-label="Active filters">
+          <span className="text-ink-muted">Active filters:</span>
+          {debouncedQuery.trim() && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setDebouncedQuery("");
+                setOffset(0);
+                syncUrl("", category, safety, routesFilter, sortBy);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand/30 bg-brand-soft px-2.5 py-1 font-medium text-brand-fg hover:bg-brand/15"
+            >
+              Query: &ldquo;{debouncedQuery.trim()}&rdquo; <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {category && (
+            <button
+              type="button"
+              onClick={() => {
+                setCategory("");
+                setOffset(0);
+                syncUrl(query, "", safety, routesFilter, sortBy);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand/30 bg-brand-soft px-2.5 py-1 font-medium text-brand-fg hover:bg-brand/15"
+            >
+              Category: {categories.find((c) => c.slug === category)?.name || category}{" "}
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {safety && (
+            <button
+              type="button"
+              onClick={() => {
+                setSafety("");
+                setOffset(0);
+                syncUrl(query, category, "", routesFilter, sortBy);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand/30 bg-brand-soft px-2.5 py-1 font-medium text-brand-fg hover:bg-brand/15"
+            >
+              Safety: {SAFETY_CLASS_META[safety as keyof typeof SAFETY_CLASS_META]?.label || safety}{" "}
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {routesFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                setRoutesFilter("");
+                setOffset(0);
+                syncUrl(query, category, safety, "", sortBy);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand/30 bg-brand-soft px-2.5 py-1 font-medium text-brand-fg hover:bg-brand/15"
+            >
+              {routesFilter === "with_routes" ? "With Pathway Graphs" : "Process Overviews Only"}{" "}
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {error && <ErrorState message={error} onRetry={fetchMaterials} />}
 
       {loading ? (
@@ -309,7 +385,7 @@ export function ExplorerClient() {
                       SAFETY_CLASS_META[m.safety_classification] ||
                       SAFETY_CLASS_META.general_educational;
                     return (
-                      <tr key={m.id} className="hover:bg-subtle/40">
+                      <tr key={m.id} className="transition-colors hover:bg-brand-soft/45">
                         <td className="max-w-[280px] px-4 py-3 align-top">
                           <Link
                             href={`/materials/${m.slug}`}
@@ -323,7 +399,7 @@ export function ExplorerClient() {
                           <div>{m.chemical_formula || "—"}</div>
                           {m.cas_number && <div className="text-ink-muted">CAS {m.cas_number}</div>}
                           {m.resin_identification_code && (
-                            <Badge variant="cyan" className="mt-1">
+                            <Badge variant="copper" className="mt-1">
                               {m.resin_identification_code}
                             </Badge>
                           )}

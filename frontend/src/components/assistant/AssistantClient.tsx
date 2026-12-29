@@ -127,7 +127,7 @@ export function AssistantClient() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -143,7 +143,7 @@ export function AssistantClient() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Query Column */}
         <div className="space-y-6 lg:col-span-8">
-          <Card>
+          <Card className="premium-card">
             <CardContent className="space-y-4">
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
@@ -206,7 +206,7 @@ export function AssistantClient() {
                         setQuestion(q);
                         submitQuestion(q);
                       }}
-                      className="rounded-md border border-line bg-subtle/50 px-2.5 py-1.5 text-left text-[11px] text-ink-secondary hover:border-brand hover:text-brand-fg"
+                      className="rounded-lg border border-line bg-subtle/50 px-3 py-2 text-left text-[11px] text-ink-secondary transition-colors hover:border-brand/50 hover:bg-brand-soft/70 hover:text-brand-fg"
                     >
                       {q}
                     </button>

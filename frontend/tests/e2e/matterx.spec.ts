@@ -24,6 +24,12 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByRole("link", { name: /Plastics and Polymers/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Batteries and Electronic Waste/i }).first()).toBeVisible();
 
+    await page.getByRole("button", { name: /Where do the scientific properties and LCI numbers come from/i }).click();
+    await expect(
+      page.getByText(/14\.8 MJ\/kg PCR PET energy benchmark is from Franklin Associates \/ APR \(2018\)/i),
+    ).toBeVisible();
+    await expect(page.getByText(/U\.S\. cradle-to-gate life-cycle inventory with cut-off allocation/i)).toBeVisible();
+
     const searchInput = page.getByLabel("Search materials by name, formula, or CAS");
     await searchInput.fill("C2H6O2");
     await page.getByRole("button", { name: /Search Catalog/i }).click();

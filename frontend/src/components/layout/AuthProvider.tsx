@@ -101,6 +101,20 @@ export function AuthProvider({
     }
   };
 
+  React.useEffect(() => {
+    if (!authModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAuthModalOpen(false);
+        setMode("login");
+        setError(null);
+        setNotice(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [authModalOpen]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -254,12 +268,18 @@ export function AuthProvider({
               )}
 
               {error && (
-                <p className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-300">
+                <p
+                  role="alert"
+                  className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-300"
+                >
                   {error}
                 </p>
               )}
               {notice && (
-                <p className="rounded-md border border-teal-300 bg-teal-50 px-3 py-2 text-xs text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/30 dark:text-teal-200">
+                <p
+                  role="status"
+                  className="rounded-md border border-teal-300 bg-teal-50 px-3 py-2 text-xs text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/30 dark:text-teal-200"
+                >
                   {notice}
                 </p>
               )}

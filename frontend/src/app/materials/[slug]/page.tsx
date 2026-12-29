@@ -18,6 +18,8 @@ import {
 import { useAuth } from "@/components/layout/AuthProvider";
 import { MaterialCompositionChart } from "@/components/materials/MaterialCompositionChart";
 import { MaterialSpecimenVisual } from "@/components/materials/MaterialSpecimenVisual";
+import { ScientificMetricCard } from "@/components/materials/ScientificMetricCard";
+import { formatPropertyValue } from "@/lib/units";
 import {
   Badge,
   Button,
@@ -166,7 +168,7 @@ export default function MaterialDetailPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Breadcrumb & Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
@@ -231,14 +233,14 @@ export default function MaterialDetailPage() {
       )}
 
       {/* Hero Summary Dossier */}
-      <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-panel">
+      <section className="premium-card overflow-hidden rounded-2xl border border-line bg-surface">
         <MaterialSpecimenVisual
           categorySlug={material.category}
           formula={material.chemical_formula}
-          className="h-28"
+          className="h-36 sm:h-44"
         />
-        <div className="flex flex-wrap items-start justify-between gap-6 p-6">
-          <div className="max-w-3xl flex-1 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-6 p-5 sm:p-8">
+          <div className="max-w-3xl flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="teal">{material.category_name}</Badge>
               {material.resin_identification_code && (
@@ -256,7 +258,7 @@ export default function MaterialDetailPage() {
               <Badge>Composition: {material.composition_completeness.replace(/_/g, " ")}</Badge>
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.045em] text-ink sm:text-4xl">
               {material.name}
             </h1>
 
@@ -277,7 +279,7 @@ export default function MaterialDetailPage() {
             <p className="text-sm leading-relaxed text-ink-secondary">{material.summary}</p>
           </div>
 
-          <div className="w-full rounded-md border border-line bg-subtle/40 p-4 lg:w-72">
+          <div className="w-full rounded-xl border border-line bg-subtle/45 p-4 shadow-sm lg:w-72">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Chemical Identity
             </div>
@@ -471,12 +473,7 @@ export default function MaterialDetailPage() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {material.properties.map((prop) => {
-                      const valDisplay =
-                        prop.value_numeric !== null
-                          ? `${prop.value_numeric} ${prop.unit || ""}`
-                          : prop.value_min !== null || prop.value_max !== null
-                            ? `${prop.value_min ?? "?"} – ${prop.value_max ?? "?"} ${prop.unit || ""}`
-                            : prop.value_text || "—";
+                      const valDisplay = formatPropertyValue(prop);
                       return (
                         <tr key={prop.id}>
                           <td className="py-3 pr-3 capitalize text-brand-fg">{prop.property_group}</td>
@@ -685,25 +682,7 @@ export default function MaterialDetailPage() {
                 </div>
               ) : (
                 material.environmental_metrics.map((em) => (
-                  <div key={em.id} className="rounded-md border border-line bg-subtle/40 p-3.5 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{em.metric_name}</span>
-                      <Badge variant={em.is_verified_quantitative ? "emerald" : "teal"}>
-                        {em.is_verified_quantitative ? "Verified Quantitative LCI" : "Qualitative / Bounds Unknown"}
-                      </Badge>
-                    </div>
-                    {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
-                      <div className="mt-2 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 font-mono text-sm font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/25 dark:text-emerald-300">
-                        {em.value_numeric} {em.unit ?? ""}
-                      </div>
-                    )}
-                    <div className="mt-1.5 text-[11px] text-ink-muted">
-                      Boundary / Scope: <span className="text-ink-secondary">{em.scope}</span>
-                      {em.geographic_scope ? ` · Geography: ${em.geographic_scope}` : ""}
-                    </div>
-                    <p className="mt-1.5 leading-relaxed text-ink-secondary">{em.qualitative_assessment}</p>
-                    <p className="mt-1.5 text-[11px] text-amber-800 dark:text-amber-300/90">Uncertainty: {em.uncertainty_note}</p>
-                  </div>
+                  <ScientificMetricCard key={em.id} metric={em} />
                 ))
               )}
             </CardContent>

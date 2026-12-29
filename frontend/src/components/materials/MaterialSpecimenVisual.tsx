@@ -79,8 +79,8 @@ export function MaterialSpecimenVisual({
         {/* Subtle scientific calibration grid */}
         <path
           d="M0 28H320M0 56H320M0 84H320M80 0V112M160 0V112M240 0V112"
-          stroke="currentColor"
-          className="text-ink/5"
+          stroke="var(--text-primary)"
+          strokeOpacity="0.08"
           strokeWidth="1"
         />
 
@@ -91,7 +91,7 @@ export function MaterialSpecimenVisual({
                 <line x1={cx} y1={28} x2={cx + 30} y2={56} stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.4" />
                 <line x1={cx + 30} y1={56} x2={cx} y2={84} stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.4" />
                 <circle cx={cx} cy={28} r="5.5" fill="currentColor" fillOpacity="0.8" />
-                <circle cx={cx + 30} cy={56} r={i === 1 ? "7" : "5.5"} fill={i === 1 ? "#b36a42" : "currentColor"} fillOpacity="0.85" />
+                <circle cx={cx + 30} cy={56} r={i === 1 ? "7" : "5.5"} fill={i === 1 ? "var(--accent-copper)" : "currentColor"} fillOpacity="0.85" />
                 <circle cx={cx} cy={84} r="5.5" fill="currentColor" fillOpacity="0.7" />
               </g>
             ))}
@@ -105,8 +105,8 @@ export function MaterialSpecimenVisual({
                 y1={20 + row * 18}
                 x2="296"
                 y2={20 + row * 18}
-                stroke="currentColor"
-                className="text-ink/25"
+                stroke="var(--text-primary)"
+                strokeOpacity="0.18"
                 strokeWidth="5"
                 strokeDasharray="18 6"
               />
@@ -118,8 +118,8 @@ export function MaterialSpecimenVisual({
                 y1="8"
                 x2={56 + col * 42}
                 y2="104"
-                stroke="currentColor"
-                className="text-brand-fg/45"
+                stroke="var(--accent-primary)"
+                strokeOpacity="0.45"
                 strokeWidth="4.5"
               />
             ))}
@@ -127,19 +127,19 @@ export function MaterialSpecimenVisual({
         ) : categorySlug === "glass-ceramics" ? (
           <g className="text-brand-fg">
             <polygon points="88,24 140,18 164,58 118,86 72,62" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" fill="currentColor" fillOpacity="0.08" />
-            <polygon points="164,58 220,26 254,68 202,94" stroke="#b36a42" strokeOpacity="0.5" strokeWidth="1.5" fill="#b36a42" fillOpacity="0.08" />
+            <polygon points="164,58 220,26 254,68 202,94" stroke="var(--accent-copper)" strokeOpacity="0.5" strokeWidth="1.5" fill="var(--accent-copper)" fillOpacity="0.08" />
             <circle cx="140" cy="18" r="4" fill="currentColor" />
-            <circle cx="164" cy="58" r="5" fill="#b36a42" />
+            <circle cx="164" cy="58" r="5" fill="var(--accent-copper)" />
             <circle cx="220" cy="26" r="4" fill="currentColor" />
           </g>
         ) : categorySlug === "batteries-e-waste" ? (
           <g>
             <rect x="64" y="24" width="192" height="14" rx="2" fill="currentColor" className="text-brand-fg/30" />
-            <rect x="64" y="48" width="192" height="10" rx="2" fill="#b36a42" fillOpacity="0.35" />
+            <rect x="64" y="48" width="192" height="10" rx="2" fill="var(--accent-copper)" fillOpacity="0.35" />
             <rect x="64" y="68" width="192" height="14" rx="2" fill="currentColor" className="text-ink/20" />
-            <circle cx="110" cy="53" r="4" fill="#b36a42" />
-            <circle cx="160" cy="53" r="4" fill="#3d6b58" />
-            <circle cx="210" cy="53" r="4" fill="#b36a42" />
+            <circle cx="110" cy="53" r="4" fill="var(--accent-copper)" />
+            <circle cx="160" cy="53" r="4" fill="var(--accent-primary)" />
+            <circle cx="210" cy="53" r="4" fill="var(--accent-copper)" />
           </g>
         ) : (
           /* Polymer / Elastomer / Biogenic molecular chain */
@@ -163,7 +163,7 @@ export function MaterialSpecimenVisual({
                 cx={Number(x)}
                 cy={Number(y)}
                 r={accent ? 6.5 : 4.5}
-                fill={accent ? "#b36a42" : "currentColor"}
+                fill={accent ? "var(--accent-copper)" : "currentColor"}
                 fillOpacity="0.9"
               />
             ))}

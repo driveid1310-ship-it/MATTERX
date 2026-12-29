@@ -82,7 +82,7 @@ export default function ScannerPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -102,13 +102,15 @@ export default function ScannerPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Upload & Preview */}
-        <Card className="lg:col-span-7">
+        <Card className="premium-card lg:col-span-7">
           <CardHeader>
             <CardTitle>Image Upload &amp; Validation</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-line-strong bg-subtle/40 p-8 text-center transition hover:border-brand">
-              <UploadCloud className="h-8 w-8 text-brand-fg" />
+            <label className="group flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-subtle/40 p-8 text-center transition-colors hover:border-brand hover:bg-brand-soft/45">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-brand/20 bg-brand-soft text-brand-fg transition-transform group-hover:-translate-y-1">
+                <UploadCloud className="h-7 w-7" />
+              </span>
               <div className="text-sm font-medium text-ink">
                 Select material image (JPEG, PNG, WEBP, GIF — max {MAX_MB} MB)
               </div>
@@ -151,7 +153,7 @@ export default function ScannerPage() {
 
         {/* Screening Result & Manual Fallback */}
         <div className="space-y-5 lg:col-span-5">
-          <Card>
+          <Card className="premium-card">
             <CardHeader>
               <CardTitle>Analysis Result &amp; Provider State</CardTitle>
             </CardHeader>

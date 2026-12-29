@@ -11,18 +11,18 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
   return (
     <Link
       href={`/materials/${material.slug}`}
-      className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface shadow-panel transition-all hover:border-brand hover:shadow-elevated"
+      className="premium-card group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface"
     >
       <div>
         <MaterialSpecimenVisual
           categorySlug={material.category}
           formula={material.chemical_formula}
-          className="h-24"
+          className="h-32 transition-all duration-300 group-hover:saturate-[1.12] sm:h-36"
         />
 
-        <div className="space-y-2.5 p-4">
+        <div className="space-y-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-fg">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.13em] text-brand-fg">
               {material.category_name}
             </span>
             {material.resin_identification_code && (
@@ -31,7 +31,7 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-ink group-hover:text-brand-fg sm:text-base">
+            <h3 className="font-display text-base font-semibold leading-snug tracking-tight text-ink transition-colors group-hover:text-brand-fg sm:text-lg">
               {material.name}
             </h3>
             {material.cas_number && (
@@ -41,11 +41,11 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
             )}
           </div>
 
-          <p className="line-clamp-3 text-xs leading-relaxed text-ink-secondary">{material.summary}</p>
+          <p className="line-clamp-3 text-xs leading-relaxed text-ink-secondary sm:text-[13px]">{material.summary}</p>
         </div>
       </div>
 
-      <div className="space-y-2.5 border-t border-line px-4 py-3">
+      <div className="space-y-3 border-t border-line bg-subtle/25 px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span
             className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium ${safety.colorClass}`}

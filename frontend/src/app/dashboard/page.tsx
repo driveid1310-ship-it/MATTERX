@@ -260,7 +260,7 @@ export default function DashboardPage() {
       </div>
 
       {/* User Profile Card */}
-      <Card>
+      <Card className="premium-card">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-brand/30 bg-brand-soft text-brand-fg">
@@ -335,9 +335,62 @@ export default function DashboardPage() {
       {loading || !data ? (
         <LoadingPanel label="Loading saved researcher workspace..." />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <>
+          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workspace summary">
+            {[
+              {
+                label: "Saved materials",
+                value: data.saved_materials.length,
+                detail: "Curated material dossiers",
+                icon: Bookmark,
+                tone: "text-brand-fg",
+              },
+              {
+                label: "Saved pathways",
+                value: data.saved_routes.length,
+                detail: "Transformation routes",
+                icon: GitBranch,
+                tone: "text-copper",
+              },
+              {
+                label: "Recent views",
+                value: data.recent_views.length,
+                detail: "Latest material research",
+                icon: Clock,
+                tone: "text-sky-700 dark:text-sky-300",
+              },
+              {
+                label: "Searches",
+                value: data.search_history.length,
+                detail: "Catalog investigations",
+                icon: History,
+                tone: "text-violet-700 dark:text-violet-300",
+              },
+            ].map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <Card key={stat.label} className="premium-card">
+                  <CardContent className="flex items-start justify-between gap-3 p-4">
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                        {stat.label}
+                      </div>
+                      <div className="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
+                        {stat.value}
+                      </div>
+                      <div className="mt-1 text-[11px] text-ink-muted">{stat.detail}</div>
+                    </div>
+                    <span className={`rounded-xl border border-line bg-subtle/60 p-2.5 ${stat.tone}`}>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </section>
+          <div className="grid gap-6 lg:grid-cols-2">
           {/* Saved Materials */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Bookmark className="h-4 w-4 text-brand-fg" /> Saved Materials ({data.saved_materials.length})
@@ -386,7 +439,7 @@ export default function DashboardPage() {
           </Card>
 
           {/* Saved Routes */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <GitBranch className="h-4 w-4 text-brand-fg" /> Saved Transformation Routes ({data.saved_routes.length})
@@ -439,7 +492,7 @@ export default function DashboardPage() {
           </Card>
 
           {/* Recently Viewed */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-brand-fg" /> Recently Viewed Materials ({data.recent_views.length})
@@ -464,7 +517,7 @@ export default function DashboardPage() {
           </Card>
 
           {/* Search History */}
-          <Card>
+            <Card className="premium-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <History className="h-4 w-4 text-brand-fg" /> Search History ({data.search_history.length})
@@ -492,7 +545,8 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
