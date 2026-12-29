@@ -11,8 +11,8 @@ import {
   CheckCircle2,
   Clock,
   FlaskConical,
-  GitBranch,
   GitCompareArrows,
+  Layers,
   Leaf,
   MessageSquareText,
   Search,
@@ -61,6 +61,41 @@ const PROCESS_TAXONOMY_ROWS: Array<{
     key: "decomposition",
     backboneFate: "Thermal/chemical cleavage into smaller molecules, char, or gases",
     typicalSetting: "Anaerobic pyrolysis, biogas, or hazardous thermal breakdown",
+  },
+];
+
+const APPLICATION_STORIES = [
+  {
+    tag: "Packaging Polymers",
+    title: "Bottle-grade PET: Mechanical reprocessing vs. glycolysis",
+    summary:
+      "Compare melt re-extrusion into polyester fibre against chemical depolymerization back to BHET monomer.",
+    href: "/transformations?route=pet-bottle-to-recycled-fibre",
+    cta: "Inspect PET route",
+  },
+  {
+    tag: "Structural Composites",
+    title: "CFRP matrix recovery under mild solvolysis",
+    summary:
+      "Explore illustrative conceptual pathways for separating continuous carbon fibres from cross-linked thermoset resins.",
+    href: "/transformations?route=cfrp-mild-solvolysis-illustrative",
+    cta: "Inspect CFRP route",
+  },
+  {
+    tag: "Elastomers & Tires",
+    title: "Vulcanized rubber: Crumb grinding vs. pyrolysis",
+    summary:
+      "Contrast physical steel/textile separation against high-temperature anaerobic cleavage into char, oil, and gas.",
+    href: "/compare",
+    cta: "Compare tire routes",
+  },
+  {
+    tag: "Metals & E-Waste",
+    title: "Copper & alloy recovery through physical sorting",
+    summary:
+      "Trace eddy-current and magnetic separation steps that preserve metallic purity before remelting.",
+    href: "/explorer?category=batteries-e-waste",
+    cta: "Browse e-waste profiles",
   },
 ];
 
@@ -133,77 +168,55 @@ export default function HomePage() {
 
   return (
     <div className="space-y-20 pb-8">
-      {/* Welcome Hero + Trust Strip */}
+      {/* 2. Hero */}
       <MatterxEntryExperience />
 
-      {/* Section A — Scientific Material Discovery */}
-      <section className="space-y-8">
-        <div className="max-w-3xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
-            Scientific Material Discovery
+      {/* 3. Problem & Solution Explanation */}
+      <section className="grid gap-8 rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8 lg:grid-cols-12 lg:p-10">
+        <div className="space-y-3 lg:col-span-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-copper">
+            The Problem &amp; The Solution
           </p>
-          <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-ink sm:text-3xl lg:text-4xl lg:leading-[1.12]">
-            Understand every material.{" "}
-            <span className="text-ink-muted">Discover what it can become.</span>
+          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl">
+            Understand every material before choosing a pathway.
           </h2>
-          <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
-            MATTERX connects molecular identity, material properties, environmental trade-offs, and
-            process pathways into four integrated scientific workbenches.
+          <p className="text-sm leading-relaxed text-ink-secondary">
+            Everyday materials are often treated as black boxes or flattened under generic
+            &ldquo;recycling&rdquo; labels. MATTERX separates molecular mechanisms, purity limits,
+            and safety boundaries.
           </p>
         </div>
 
-        {/* MailStrike-inspired 4-column connected bento grid with 2px teal top rules */}
-        <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              href: "/explorer",
-              title: "Material Explorer",
-              desc: "Search and filter 35 materials by name, chemical formula, CAS number, or class.",
-              icon: Search,
-            },
-            {
-              href: "/transformations",
-              title: "Transformation Pathways",
-              desc: "Inspect interactive pathway graphs, purity constraints, and mechanistic classifications.",
-              icon: GitBranch,
-            },
-            {
-              href: "/assistant",
-              title: "Research Assistant",
-              desc: "Query source-grounded scientific retrieval with built-in non-operational safety gating.",
-              icon: MessageSquareText,
-            },
-            {
-              href: "/compare",
-              title: "Compare Routes",
-              desc: "Evaluate competing processing pathways side by side on maturity, LCI, and safety.",
-              icon: GitCompareArrows,
-            },
-          ].map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <Link
-                key={pillar.title}
-                href={pillar.href}
-                className="group flex flex-col justify-between border-t-2 border-t-brand bg-surface p-6 transition-colors hover:bg-subtle/60"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Icon className="h-4 w-4 text-brand-fg" />
-                    <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-fg" />
-                  </div>
-                  <h3 className="font-display text-base font-bold text-ink group-hover:text-brand-fg">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-ink-muted">{pillar.desc}</p>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+          <div className="rounded-lg border border-line bg-subtle/40 p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Without Mechanistic Context
+            </div>
+            <h3 className="mt-1.5 font-display text-sm font-bold text-ink">
+              Conflated outcomes &amp; hidden contamination risks
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+              Dissolution, melt reprocessing, chemical depolymerization, and thermal pyrolysis have
+              completely different feedstock tolerances, energy demands, and byproduct hazards.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-brand/30 bg-brand-soft/60 p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-brand-fg">
+              With MATTERX Intelligence
+            </div>
+            <h3 className="mt-1.5 font-display text-sm font-bold text-ink">
+              Structured dossiers, pathway graphs &amp; evidence tiers
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+              Inspect verified composition, physicochemical properties, process requirements, and
+              source-attributed LCI benchmarks across {totalCatalogCount || 35} material profiles.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Section B — Material Explorer (Search, Categories & Featured Profiles) */}
+      {/* 4. Visual Material Discovery Catalogue */}
       <section id="catalog-workbench" className="space-y-10">
         <div className="rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
@@ -310,7 +323,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h3 className="font-display text-lg font-bold text-ink sm:text-xl">
-                Featured Material Profiles
+                Featured Material Specimens
               </h3>
               <p className="text-xs text-ink-muted">
                 High-priority polymer, elastomer, metal, glass, composite, organic, and e-waste benchmarks.
@@ -324,11 +337,11 @@ export default function HomePage() {
           {loading ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-52" />
+                <Skeleton key={idx} className="h-64" />
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {featured.map((mat) => (
                 <MaterialCard key={mat.id} material={mat} />
               ))}
@@ -363,12 +376,12 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Section C — Understand Material Properties */}
+      {/* 5. Featured Material Dossier & Scientific Properties */}
       <section className="rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8 lg:p-12">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
-              Understand Material Properties
+              Material Dossier &amp; Properties
             </p>
             <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl">
               Composition, physical behavior, and evidence status in one dossier
@@ -398,7 +411,7 @@ export default function HomePage() {
                   Polyethylene Terephthalate (PET)
                 </div>
               </div>
-              <Badge variant="emerald">
+              <Badge variant="sage">
                 <CheckCircle2 className="h-3 w-3" /> Evidence: High
               </Badge>
             </div>
@@ -433,19 +446,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section D — Transformation Intelligence */}
-      <section className="space-y-5">
+      {/* 6. Transformation Pathways & Process Demonstrations */}
+      <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
               Transformation Intelligence
             </p>
             <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl">
-              Six distinct mechanisms, never flattened into generic recycling
+              Six distinct mechanisms, from intact dissolution to thermal cleavage
             </h2>
             <p className="text-sm text-ink-secondary">
-              MATTERX separates dissolution, separation, recycling, transformation, degradation,
-              and decomposition by molecular fate and operating setting.
+              Every transformation route documents feedstock inputs, operating conditions,
+              equipment class, downstream outputs, hazards, and evidence status.
             </p>
           </div>
           <Link
@@ -454,6 +467,22 @@ export default function HomePage() {
           >
             Open Interactive Pathway Graphs <ArrowRight className="h-3.5 w-3.5" />
           </Link>
+        </div>
+
+        {/* Ecovative-inspired process stage strip */}
+        <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+          {[
+            { step: "01", title: "Feedstock & Purity", desc: "Moisture, polymer grade, and contamination thresholds" },
+            { step: "02", title: "Process Mechanism", desc: "Solvent, mechanical, catalytic, or thermal pathway" },
+            { step: "03", title: "Conditions & Equipment", desc: "Temperature, reactor class, and industrial setting" },
+            { step: "04", title: "Outputs & Hazards", desc: "Recovered monomers, resin, char, and safety controls" },
+          ].map((stage) => (
+            <div key={stage.step} className="border-t-2 border-t-copper bg-surface p-4">
+              <div className="font-mono text-[11px] font-semibold text-copper">STAGE {stage.step}</div>
+              <div className="mt-1 font-display text-sm font-bold text-ink">{stage.title}</div>
+              <p className="mt-1 text-xs text-ink-muted">{stage.desc}</p>
+            </div>
+          ))}
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-panel">
@@ -498,57 +527,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section E — Scientific Research & Assistant + Section F — Compare Materials & Pathways */}
+      {/* 7. Material Comparison & 8. Research Assistant Product Demonstration */}
       <section className="grid gap-6 lg:grid-cols-2">
-        {/* Section E: Scientific Research & Research Assistant */}
         <div className="flex flex-col justify-between rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8">
           <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
-              Scientific Research &amp; Assistant
-            </p>
-            <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
-              Citation-grounded retrieval with deterministic safety checks
-            </h2>
-            <p className="text-sm leading-relaxed text-ink-secondary">
-              Explore peer-reviewed references, evidence status, and deterministic RAG answers in
-              the Research Assistant — engineered to cite sources and block unsafe operational probes.
-            </p>
-
-            <div className="rounded-lg border border-line bg-subtle/50 p-4 text-xs space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold text-brand-fg">
-                  Mode: Deterministic Retrieval
-                </span>
-                <span className="rounded border border-line bg-surface px-2 py-0.5 text-[10px] text-ink-muted">
-                  Supporting References
-                </span>
-              </div>
-              <p className="text-ink-secondary">
-                &ldquo;How does PET chemical glycolysis differ from mechanical reprocessing?&rdquo;
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
+                Material Comparison
               </p>
-              <p className="text-[11px] text-ink-muted">
-                Returns monomer-recovery vs. melt-reprocessing distinctions with curated citations.
-              </p>
+              <GitCompareArrows className="h-4 w-4 text-ink-muted" />
             </div>
-          </div>
-
-          <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-            <Link
-              href="/assistant"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-fg hover:underline"
-            >
-              Open Research Assistant <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <BookOpen className="h-4 w-4 text-ink-muted" />
-          </div>
-        </div>
-
-        {/* Section F: Compare Materials and Pathways */}
-        <div className="flex flex-col justify-between rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8">
-          <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
-              Compare Materials &amp; Pathways
-            </p>
             <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
               Side-by-side maturity, LCI energy, and purity constraints
             </h2>
@@ -576,33 +564,74 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+          <div className="mt-6 border-t border-line pt-4">
             <Link
               href="/compare"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-fg hover:underline"
             >
               Open Compare Workbench <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <GitCompareArrows className="h-4 w-4 text-ink-muted" />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
+                Research Assistant Demo
+              </p>
+              <MessageSquareText className="h-4 w-4 text-ink-muted" />
+            </div>
+            <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
+              Citation-grounded retrieval with deterministic safety checks
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              Explore peer-reviewed references, evidence status, and deterministic RAG answers —
+              engineered to cite sources and block unsafe operational probes.
+            </p>
+
+            <div className="space-y-2.5 rounded-lg border border-line bg-subtle/50 p-4 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] font-semibold text-brand-fg">
+                  Mode: Deterministic Retrieval
+                </span>
+                <span className="rounded border border-line bg-surface px-2 py-0.5 text-[10px] text-ink-muted">
+                  Supporting References
+                </span>
+              </div>
+              <p className="font-medium text-ink">
+                &ldquo;How does PET chemical glycolysis differ from mechanical reprocessing?&rdquo;
+              </p>
+              <p className="text-[11px] text-ink-muted">
+                Returns monomer-recovery vs. melt-reprocessing distinctions with curated citations.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 border-t border-line pt-4">
+            <Link
+              href="/assistant"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-fg hover:underline"
+            >
+              Open Research Assistant <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Section G — Material Scanner + Section H — Safety & Environmental Impact */}
+      {/* 9. Material Scanner Demonstration & 10. Safety & Environmental Impact */}
       <section className="grid gap-6 lg:grid-cols-12">
-        {/* Section G: Material Scanner */}
         <div className="flex flex-col justify-between rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8 lg:col-span-5">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-md border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-              <Camera className="h-3.5 w-3.5" />
-              <span>Material Scanner</span>
-            </div>
+            <Badge variant="copper">
+              <Camera className="h-3 w-3" /> Material Scanner
+            </Badge>
             <h2 className="font-display text-xl font-bold text-ink">
-              Honest image screening with explicit epistemic limits
+              Image-first screening with explicit epistemic limits
             </h2>
             <p className="text-sm leading-relaxed text-ink-secondary">
               Upload PNG or JPEG material images for validated visual screening. When a vision
-              provider is unavailable or visual cues are ambiguous, MATTERX explicitly reports that
+              provider is unavailable or visual cues are ambiguous, MATTERX explicitly states that
               images alone cannot establish exact chemical composition.
             </p>
           </div>
@@ -616,7 +645,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Section H: Safety and Environmental Impact (#about / #safety) */}
         <div
           id="about"
           className="rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8 lg:col-span-7"
@@ -633,7 +661,7 @@ export default function HomePage() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-lg border border-line bg-subtle/40 p-4">
-                <AlertTriangle className="mb-2.5 h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle className="mb-2.5 h-4 w-4 text-copper" />
                 <h3 className="font-display text-xs font-bold text-ink">Hazards &amp; Risks</h3>
                 <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                   Documents thermal decomposition gases, monomer toxicity, and e-waste handling
@@ -663,7 +691,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section I — FAQ (MailStrike asymmetric 2-column accordion) */}
+      {/* 11. Research Stories & Real-World Applications */}
+      <section className="space-y-6">
+        <div className="max-w-2xl space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-fg">
+            Research &amp; Applications
+          </p>
+          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl">
+            Real-world material systems mapped in MATTERX
+          </h2>
+          <p className="text-sm text-ink-secondary">
+            Explore seeded industry benchmarks and illustrative research pathways directly in the
+            platform.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {APPLICATION_STORIES.map((story) => (
+            <Link
+              key={story.title}
+              href={story.href}
+              className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-5 shadow-panel transition-colors hover:border-brand"
+            >
+              <div className="space-y-2.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-copper">
+                  <Layers className="h-3 w-3" /> {story.tag}
+                </span>
+                <h3 className="font-display text-sm font-bold text-ink group-hover:text-brand-fg">
+                  {story.title}
+                </h3>
+                <p className="text-xs leading-relaxed text-ink-muted">{story.summary}</p>
+              </div>
+              <div className="mt-4 flex items-center gap-1 border-t border-line pt-3 text-xs font-semibold text-brand-fg">
+                {story.cta} <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 12. FAQ */}
       <section id="faq" className="rounded-xl border border-line bg-surface p-6 shadow-panel sm:p-8 lg:p-12">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-3 lg:col-span-4">
@@ -682,7 +749,7 @@ export default function HomePage() {
                 href="/assistant"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-fg hover:underline"
               >
-                Ask the Research Assistant <ArrowRight className="h-3.5 w-3.5" />
+                <BookOpen className="h-3.5 w-3.5" /> Ask the Research Assistant <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
