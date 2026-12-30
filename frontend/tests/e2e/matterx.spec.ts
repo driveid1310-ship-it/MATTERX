@@ -234,4 +234,53 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByRole("heading", { name: /Understand materials\. Discover what they can become\./i })).toBeVisible();
     await expect(page.getByRole("button", { name: /Pause animation/i })).toHaveCount(0);
   });
+
+  test("Phase 4-6: Global Search (Ctrl+K), Glossary tooltip, Dossier Print & Copy actions", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    // Trigger Ctrl+K global search modal
+    await page.keyboard.press("Control+k");
+    const searchInput = page.getByLabel("Search MATTERX globally");
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill("PET");
+    await expect(page.getByRole("option", { name: /Polyethylene Terephthalate \(PET\)/i }).first()).toBeVisible();
+    await page.getByRole("option", { name: /Polyethylene Terephthalate \(PET\)/i }).first().click();
+
+    await expect(page).toHaveURL(/\/materials\/pet/);
+    await expect(page.getByRole("button", { name: /Print or export dossier/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Copy chemical formula/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Copy CAS registry number/i })).toBeVisible();
+
+    // Glossary tooltip on Transformations legend
+    await page.goto("/transformations?route=cfrp-mild-solvolysis-illustrative");
+    await page.getByRole("button", { name: /^Illustrative$/i }).click();
+    await expect(page.getByRole("tooltip")).toContainText(/conceptual route shown for learning/i);
+
+    // Assistant displays new Phase 6 adapters with clean formatted badges
+    await page.goto("/assistant");
+    await expect(page.getByText(/Materials Project \(Computed Properties\)/i)).toBeVisible();
+    await expect(page.getByText(/Semantic Scholar \(Academic Graph\)/i)).toBeVisible();
+  });
+
+  test("Phase 4-6: Transformations List view (mobile) and Compare share link + diff toggle", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/transformations?route=pet-bottle-to-recycled-fibre");
+    await page.getByRole("button", { name: /^List$/i }).click();
+    await expect(page.getByText(/Stage 1/i).first()).toBeVisible();
+
+    const transOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(transOverflow).toBe(false);
+
+    // Shareable Compare URL & difference highlight toggle
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/compare?routes=pet-bottle-to-recycled-fibre,pet-chemical-glycolysis-to-bhet");
+    await expect(page.getByRole("button", { name: /Share Comparison/i })).toBeVisible();
+    await expect(page).toHaveURL(/routes=pet-bottle-to-recycled-fibre/);
+
+    await page.getByLabel(/Highlight differences only/i).check();
+    await expect(page.getByText(/Differs/i).first()).toBeVisible();
+  });
 });
