@@ -6,12 +6,17 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   BookOpen,
+  Check,
+  Copy,
   Cpu,
   Database,
+  Download,
   ExternalLink,
   HelpCircle,
+  History,
   Send,
   ShieldAlert,
+  Trash2,
 } from "lucide-react";
 import { matterxApi } from "@/lib/api";
 import type { AdapterStatus, ResearchResponse } from "@/lib/types";
@@ -82,6 +87,84 @@ function FormattedScientificAnswer({ text }: { text: string }) {
   );
 }
 
+const HISTORY_KEY = "matterx_research_history_v1";
+const MAX_HISTORY = 8;
+
+interface ResearchHistoryEntry {
+  id: string;
+  question: string;
+  materialSlug: string;
+  timestamp: string;
+  response: ResearchResponse;
+}
+
+function loadHistory(): ResearchHistoryEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(entries: ResearchHistoryEntry[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function downloadFile(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function buildMarkdownReport(question: string, res: ResearchResponse): string {
+  const refs = res.supporting_references.map((c, idx) => {
+    const doiOrUrl = c.source.doi ? `DOI: ${c.source.doi}` : c.source.url || "No URL";
+    return `${idx + 1}. **${c.source.title}** — ${c.source.authors_or_org}, ${c.source.publisher} (${c.source.publication_date}) [${doiOrUrl}]\n   - Relevance: ${c.relevance_note}`;
+  });
+  return [
+    `# MATTERX Research Report`,
+    ``,
+    `- **Generated:** ${new Date().toISOString()}`,
+    `- **Query:** ${question}`,
+    `- **Retrieval Mode:** ${res.mode === "rag_llm" ? "RAG + Configured LLM" : "Deterministic Retrieval (No LLM Active)"}`,
+    `- **Provider:** ${res.provider_name}`,
+    `- **Confidence:** ${res.confidence}`,
+    ``,
+    `## Safety & Scope Notice`,
+    res.safety_notice,
+    ``,
+    `## Evidence-Grounded Answer`,
+    res.answer,
+    ``,
+    `## Uncertainty & Scope`,
+    res.uncertainty_summary,
+    ``,
+    `## Missing Information`,
+    ...res.missing_information.map((m) => `- ${m}`),
+    ``,
+    `## Supporting References`,
+    ...(refs.length ? refs : ["No linked references returned for this query."]),
+    ``,
+    `---`,
+    `*Exported from MATTERX (https://matterx.vercel.app). Non-operational scientific reference only.*`,
+  ].join("\n");
+}
+
 function formatAdapterStatus(raw: string): string {
   const map: Record<string, string> = {
     available: "Available",
@@ -107,9 +190,12 @@ export function AssistantClient() {
   const [error, setError] = React.useState<string | null>(null);
   const [response, setResponse] = React.useState<ResearchResponse | null>(null);
   const [adapters, setAdapters] = React.useState<AdapterStatus[]>([]);
+  const [history, setHistory] = React.useState<ResearchHistoryEntry[]>([]);
+  const [copiedCitationIdx, setCopiedCitationIdx] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     matterxApi.listAdapters().then(setAdapters).catch(() => {});
+    setHistory(loadHistory());
   }, []);
 
   const submitQuestion = async (qText: string) => {
@@ -124,10 +210,33 @@ export function AssistantClient() {
         include_external_literature: includeExternal,
       });
       setResponse(res);
+      setHistory((prev) => {
+        const entry: ResearchHistoryEntry = {
+          id: `${Date.now()}`,
+          question: clean,
+          materialSlug: materialSlug.trim(),
+          timestamp: new Date().toISOString(),
+          response: res,
+        };
+        const next = [entry, ...prev.filter((h) => h.question !== clean)].slice(0, MAX_HISTORY);
+        saveHistory(next);
+        return next;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to query Research Assistant.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCopyCitation = async (idx: number, cit: ResearchResponse["supporting_references"][number]) => {
+    const text = `${cit.source.authors_or_org} (${cit.source.publication_date}). ${cit.source.title}. ${cit.source.publisher}.${cit.source.doi ? ` https://doi.org/${cit.source.doi}` : cit.source.url ? ` ${cit.source.url}` : ""}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedCitationIdx(idx);
+      window.setTimeout(() => setCopiedCitationIdx(null), 1600);
+    } catch {
+      // clipboard unavailable
     }
   };
 
@@ -264,7 +373,48 @@ export function AssistantClient() {
               {/* Grounded Answer */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Evidence-Grounded Response</CardTitle>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle>Evidence-Grounded Response</CardTitle>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          downloadFile(
+                            `matterx-research-report-${Date.now()}.md`,
+                            buildMarkdownReport(question.trim() || "Research Query", response),
+                            "text/markdown;charset=utf-8"
+                          )
+                        }
+                      >
+                        <Download className="h-3.5 w-3.5" /> Export MD
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          downloadFile(
+                            `matterx-research-report-${Date.now()}.json`,
+                            JSON.stringify(
+                              {
+                                exported_at: new Date().toISOString(),
+                                question: question.trim(),
+                                material_slug: materialSlug.trim() || null,
+                                ...response,
+                              },
+                              null,
+                              2
+                            ),
+                            "application/json;charset=utf-8"
+                          )
+                        }
+                      >
+                        <Download className="h-3.5 w-3.5" /> JSON
+                      </Button>
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <FormattedScientificAnswer text={response.answer} />
@@ -311,16 +461,34 @@ export function AssistantClient() {
                           </div>
                           <div className="mt-1 text-ink-secondary">{cit.relevance_note}</div>
                         </div>
-                        {cit.source.url && (
-                          <a
-                            href={cit.source.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-brand-fg hover:underline"
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCitation(idx, cit)}
+                            className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-brand/50 hover:text-brand-fg"
+                            aria-label="Copy formatted citation"
                           >
-                            {cit.source.doi ? `DOI` : `Link`} <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
+                            {copiedCitationIdx === idx ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-500" /> Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" /> Cite
+                              </>
+                            )}
+                          </button>
+                          {cit.source.url && (
+                            <a
+                              href={cit.source.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-brand-fg hover:underline"
+                            >
+                              {cit.source.doi ? `DOI` : `Link`} <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </CardContent>
@@ -361,6 +529,53 @@ export function AssistantClient() {
               </p>
             </CardContent>
           </Card>
+
+          {history.length > 0 && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-sm">
+                    <History className="h-4 w-4 text-brand-fg" /> Local Session History
+                  </CardTitle>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHistory([]);
+                      saveHistory([]);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-ink-muted hover:text-rose-500"
+                    aria-label="Clear local research history"
+                  >
+                    <Trash2 className="h-3 w-3" /> Clear
+                  </button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {history.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => {
+                      setQuestion(entry.question);
+                      setMaterialSlug(entry.materialSlug);
+                      setResponse(entry.response);
+                      setError(null);
+                    }}
+                    className="block w-full rounded-md border border-line bg-subtle/40 p-2.5 text-left transition-colors hover:border-brand/50 hover:bg-brand-soft/40"
+                  >
+                    <div className="line-clamp-2 font-medium text-ink">{entry.question}</div>
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-ink-muted">
+                      <span>{entry.response.confidence} confidence</span>
+                      <span>{new Date(entry.timestamp).toLocaleDateString()}</span>
+                    </div>
+                  </button>
+                ))}
+                <p className="pt-1 text-[10px] text-ink-muted">
+                  Stored locally in your browser only — never sent to third-party servers.
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>
