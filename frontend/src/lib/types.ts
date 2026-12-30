@@ -402,3 +402,32 @@ export interface HealthStatus {
   demo_login_enabled?: boolean;
   google_auth_enabled?: boolean;
 }
+
+export interface RelatedMaterialItem {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  chemical_formula: string | null;
+  cas_number: string | null;
+  safety_classification: SafetyClassification;
+  evidence_quality: string;
+  routes_count: number;
+  relationship_reason: string;
+}
+
+export interface RelatedMaterialsResponse {
+  material_slug: string;
+  total: number;
+  items: RelatedMaterialItem[];
+}
+
+export interface ProvenanceSummary {
+  total_sources: number;
+  evidence_tier_counts: Record<string, number>;
+  materials_count: number;
+  routes_count: number;
+  verified_quantitative_lci_count: number;
+  qualitative_observation_count: number;
+  cached: boolean;
+}

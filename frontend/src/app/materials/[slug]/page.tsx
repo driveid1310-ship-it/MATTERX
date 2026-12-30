@@ -39,7 +39,7 @@ import {
 import { matterxApi } from "@/lib/api";
 import { EVIDENCE_BASIS_META, PROCESS_CATEGORY_META, SAFETY_CLASS_META } from "@/lib/constants";
 import { pushLocalRecentMaterial } from "@/lib/recent";
-import type { MaterialDetail } from "@/lib/types";
+import type { MaterialDetail, RelatedMaterialItem } from "@/lib/types";
 
 export default function MaterialDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -56,6 +56,7 @@ export default function MaterialDetailPage() {
   const [saveNotice, setSaveNotice] = React.useState<string | null>(null);
   const [copiedField, setCopiedField] = React.useState<"formula" | "cas" | null>(null);
   const [showStickySummary, setShowStickySummary] = React.useState(false);
+  const [relatedMaterials, setRelatedMaterials] = React.useState<RelatedMaterialItem[]>([]);
   const heroSentinelRef = React.useRef<HTMLDivElement | null>(null);
   const [pubchemLoading, setPubchemLoading] = React.useState(false);
 
@@ -101,6 +102,10 @@ export default function MaterialDetailPage() {
     try {
       const detail = await matterxApi.getMaterial(slug);
       setMaterial(detail);
+      matterxApi
+        .getRelatedMaterials(slug, 6)
+        .then((res) => setRelatedMaterials(res.items || []))
+        .catch(() => setRelatedMaterials([]));
       pushLocalRecentMaterial({
         slug: detail.slug,
         name: detail.name,
@@ -870,6 +875,52 @@ export default function MaterialDetailPage() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {relatedMaterials.length > 0 && (
+        <section className="space-y-3 border-t border-line pt-6 print:hidden" aria-label="Related materials">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-ink sm:text-lg">
+                Related Materials
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Neighbors derived from verified catalog class, safety tier, and transformation coverage.
+              </p>
+            </div>
+            <Link
+              href={`/explorer?category=${encodeURIComponent(material.category)}`}
+              className="text-xs font-medium text-brand-fg hover:underline"
+            >
+              Browse {material.category_name} →
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedMaterials.map((rel) => (
+              <Link
+                key={rel.id}
+                href={`/materials/${rel.slug}`}
+                className="group rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-brand/50"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-display text-sm font-semibold text-ink group-hover:text-brand-fg">
+                    {rel.name}
+                  </span>
+                  <Badge variant={rel.routes_count > 0 ? "cyan" : "default"}>
+                    {rel.routes_count} {rel.routes_count === 1 ? "route" : "routes"}
+                  </Badge>
+                </div>
+                {(rel.chemical_formula || rel.cas_number) && (
+                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted">
+                    {rel.chemical_formula && <span>{rel.chemical_formula}</span>}
+                    {rel.cas_number && <span>CAS {rel.cas_number}</span>}
+                  </div>
+                )}
+                <p className="mt-2 text-[11px] text-ink-muted">{rel.relationship_reason}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

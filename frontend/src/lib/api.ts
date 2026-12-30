@@ -5,6 +5,8 @@ import type {
   MaterialCategory,
   MaterialDetail,
   MaterialSummary,
+  ProvenanceSummary,
+  RelatedMaterialsResponse,
   ResearchResponse,
   RouteCompareResponse,
   ScannerAnalyzeResponse,
@@ -176,6 +178,13 @@ export const matterxApi = {
 
   getMaterialRoutes: (ref: string) =>
     apiFetch<TransformationRouteSummary[]>(`/api/v1/materials/${encodeURIComponent(ref)}/routes`),
+
+  getRelatedMaterials: (ref: string, limit = 6) =>
+    apiFetch<RelatedMaterialsResponse>(
+      `/api/v1/materials/${encodeURIComponent(ref)}/related?limit=${limit}`
+    ),
+
+  getProvenanceSummary: () => apiFetch<ProvenanceSummary>("/api/v1/sources/provenance-summary"),
 
   previewPubchem: (ref: string) =>
     apiFetch<{
