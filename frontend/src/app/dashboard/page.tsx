@@ -12,6 +12,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { ResearchCollectionsPanel } from "@/components/dashboard/ResearchCollectionsPanel";
 import { useAuth } from "@/components/layout/AuthProvider";
 import {
   Badge,
@@ -253,6 +254,8 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         )}
+
+        <ResearchCollectionsPanel suggestedSlugs={localRecents.map((r) => r.slug)} />
       </div>
     );
   }
@@ -611,6 +614,10 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
           </div>
+
+          <ResearchCollectionsPanel
+            suggestedSlugs={data.saved_materials.map((m) => m.slug)}
+          />
         </>
       )}
     </div>
