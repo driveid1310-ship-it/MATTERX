@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { BookOpenCheck, Database, Layers, ShieldCheck } from "lucide-react";
+import { ContributionDraftCard } from "@/components/methodology/ContributionDraftCard";
 import { matterxApi } from "@/lib/api";
 import type { AdapterStatus, ProvenanceSummary } from "@/lib/types";
 import { Badge, Card, CardContent, CardHeader, CardTitle, LoadingPanel, SafetyBanner } from "@/components/ui";
@@ -212,6 +213,8 @@ export default function MethodologyPage() {
           </CardContent>
         </Card>
       </div>
+
+      <ContributionDraftCard />
     </div>
   );
 }
