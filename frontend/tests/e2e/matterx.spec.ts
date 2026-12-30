@@ -283,4 +283,56 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await page.getByLabel(/Highlight differences only/i).check();
     await expect(page.getByText(/Differs/i).first()).toBeVisible();
   });
+
+  test("Phase 10B: Engineering screening, substitution, shareable compare & overflow checks", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/engineering");
+    await expect(page.getByRole("heading", { name: /Engineering & Sustainability Intelligence/i })).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
+
+    // Filter to quantitative LCI only
+    await page.getByLabel(/Quantitative LCI available only/i).check();
+    await page.getByRole("button", { name: /^Apply Filters$/i }).click();
+    await expect(page.getByText(/quant LCI/i).first()).toBeVisible();
+
+    // Substitution tab
+    await page.getByRole("tab", { name: /Material Substitution/i }).click();
+    await expect(page).toHaveURL(/tab=substitute/);
+    await expect(page.getByText(/Δ Density/i).first()).toBeVisible();
+    await expect(page.getByText(/Assumptions:/i)).toBeVisible();
+
+    // Shareable Compare URL loads 3 materials & shows boundary disclosure
+    await page.goto("/engineering?tab=compare&materials=pet,hdpe,pp");
+    await expect(page.getByRole("button", { name: /Share Comparison/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Export MD/i })).toBeVisible();
+    await expect(page.getByText(/System Boundary & LCA Status:/i)).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: /Polyethylene Terephthalate \(PET\)/i })).toBeVisible();
+
+    const engDesktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(engDesktopOverflow).toBe(false);
+
+    // Mobile zero-overflow check
+    await page.setViewportSize({ width: 390, height: 844 });
+    const engMobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(engMobileOverflow).toBe(false);
+  });
+
+  test("Phase 10B: Public /methodology renders live provenance & 6-tier evidence table", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/methodology");
+    await expect(page.getByRole("heading", { name: /Scientific Methodology & Provenance/i })).toBeVisible();
+    await expect(page.getByText(/6-Tier Evidence Classification/i)).toBeVisible();
+    await expect(page.getByText(/Tier 1 — Peer-Reviewed Experimental/i)).toBeVisible();
+    await expect(page.getByText(/External Scientific Data Adapters/i)).toBeVisible();
+    await expect(page.getByText(/Curated Material Profiles/i)).toBeVisible();
+
+    const methOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(methOverflow).toBe(false);
+  });
 });

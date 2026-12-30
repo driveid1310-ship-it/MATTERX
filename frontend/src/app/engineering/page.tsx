@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Download, Filter, RefreshCw, Scale, ShieldAlert } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Check, Download, Filter, Link2, RefreshCw, Scale, ShieldAlert } from "lucide-react";
 import { matterxApi } from "@/lib/api";
 import { SAFETY_CLASS_META } from "@/lib/constants";
 import type {
@@ -80,8 +81,21 @@ function buildCompareMarkdown(cmp: EngineeringCompareResponse): string {
   ].join("\n");
 }
 
-export default function EngineeringPage() {
-  const [activeTab, setActiveTab] = React.useState("screen");
+const VALID_TABS = new Set(["screen", "substitute", "compare"]);
+const VALID_PRIORITIES = new Set(["balanced", "sustainability", "thermal", "lightweight"]);
+
+function EngineeringWorkspace() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") || "screen";
+  const initialMaterialsParam = searchParams.get("materials");
+  const initialTarget = searchParams.get("target") || "pet";
+  const initialPriority = searchParams.get("priority") || "sustainability";
+
+  const [activeTab, setActiveTab] = React.useState(
+    VALID_TABS.has(initialTab) ? initialTab : "screen"
+  );
+  const [copiedLink, setCopiedLink] = React.useState(false);
   const [categories, setCategories] = React.useState<MaterialCategory[]>([]);
   const [allProfiles, setAllProfiles] = React.useState<EngineeringMaterialProfile[]>([]);
   const [screenItems, setScreenItems] = React.useState<EngineeringMaterialProfile[]>([]);
@@ -99,15 +113,57 @@ export default function EngineeringPage() {
   const [meltingMin, setMeltingMin] = React.useState("");
 
   // Substitution state
-  const [targetSlug, setTargetSlug] = React.useState("pet");
-  const [priority, setPriority] = React.useState("sustainability");
+  const [targetSlug, setTargetSlug] = React.useState(initialTarget);
+  const [priority, setPriority] = React.useState(
+    VALID_PRIORITIES.has(initialPriority) ? initialPriority : "sustainability"
+  );
   const [subData, setSubData] = React.useState<EngineeringSubstitutionResponse | null>(null);
   const [subLoading, setSubLoading] = React.useState(false);
 
   // Compare state
-  const [selectedSlugs, setSelectedSlugs] = React.useState<string[]>(["pet", "hdpe", "pp"]);
+  const [selectedSlugs, setSelectedSlugs] = React.useState<string[]>(() => {
+    if (initialMaterialsParam) {
+      const parsed = initialMaterialsParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const unique = Array.from(new Set(parsed)).slice(0, 4);
+      if (unique.length >= 2) return unique;
+    }
+    return ["pet", "hdpe", "pp"];
+  });
   const [compareData, setCompareData] = React.useState<EngineeringCompareResponse | null>(null);
   const [compareLoading, setCompareLoading] = React.useState(false);
+
+  const syncUrl = React.useCallback(
+    (tab: string, slugs: string[], target: string, prio: string) => {
+      const sp = new URLSearchParams();
+      if (tab !== "screen") sp.set("tab", tab);
+      if (tab === "compare" && slugs.length >= 2) {
+        sp.set("materials", slugs.join(","));
+      } else if (tab === "substitute") {
+        if (target) sp.set("target", target);
+        if (prio) sp.set("priority", prio);
+      }
+      const qs = sp.toString();
+      router.replace(qs ? `/engineering?${qs}` : "/engineering", { scroll: false });
+    },
+    [router]
+  );
+
+  React.useEffect(() => {
+    syncUrl(activeTab, selectedSlugs, targetSlug, priority);
+  }, [activeTab, selectedSlugs, targetSlug, priority, syncUrl]);
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   const runScreen = React.useCallback(async () => {
     setLoading(true);
@@ -553,7 +609,23 @@ export default function EngineeringPage() {
               )}
             </div>
             {compareData && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCopyShareLink}
+                >
+                  {copiedLink ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied Link
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="h-3.5 w-3.5" /> Share Comparison
+                    </>
+                  )}
+                </Button>
                 <Button
                   type="button"
                   variant="secondary"
@@ -674,5 +746,13 @@ export default function EngineeringPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function EngineeringPage() {
+  return (
+    <React.Suspense fallback={<LoadingPanel label="Loading engineering intelligence workspace..." />}>
+      <EngineeringWorkspace />
+    </React.Suspense>
   );
 }
