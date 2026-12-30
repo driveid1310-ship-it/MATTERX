@@ -83,6 +83,15 @@ export function GlossaryTooltip({
   const entry = GLOSSARY_ENTRIES[entryKey];
   const [open, setOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   if (!entry) return <span>{label || entryKey}</span>;
 
   return (
@@ -93,9 +102,9 @@ export function GlossaryTooltip({
     >
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => setOpen(true)}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
         aria-expanded={open}
         className="inline-flex items-center gap-1 border-b border-dashed border-brand/60 text-left text-inherit hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
