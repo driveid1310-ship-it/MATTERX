@@ -7,7 +7,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-[8px] border border-line bg-surface shadow-panel transition-[border-color,box-shadow] duration-200 ${className}`}
+      className={`rounded-[4px] border border-line bg-surface transition-colors duration-150 ${className}`}
       {...props}
     >
       {children}

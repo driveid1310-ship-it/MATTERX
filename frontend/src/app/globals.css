@@ -2,61 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Default: Dark Scientific Instrument Palette (WCAG AA verified) */
+/* Default: Obsidian Monograph Dark Palette (WCAG AA verified) */
 :root,
 html.dark {
   color-scheme: dark;
-  --bg-canvas: #0e1116;
-  --bg-surface: #171c23;
-  --bg-subtle: #1f2630;
-  --text-primary: #e8ecf1;
-  --text-secondary: #c3ccd6;
-  --text-muted: #9aa5b1;
-  --border-default: #2a323d;
-  --border-strong: #3a4554;
-  --accent-primary: #3dd6b5;
-  --accent-primary-hover: #56e0c2;
-  --accent-primary-soft: rgba(61, 214, 181, 0.14);
-  --accent-primary-fg: #5ae2c5;
-  --accent-primary-contrast: #0e1116;
-  --accent-copper: #f2b84b;
-  --accent-copper-soft: rgba(242, 184, 75, 0.14);
-  --accent-warning: #f2b84b;
-  --accent-warning-soft: rgba(242, 184, 75, 0.14);
-  --accent-warning-fg: #f7ca72;
-  --accent-hazard: #ff6b6b;
-  --accent-hazard-soft: rgba(255, 107, 107, 0.14);
-  --accent-hazard-fg: #ff9494;
-  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px -18px rgba(0, 0, 0, 0.6);
-  --shadow-elevated: 0 12px 32px -18px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.36);
+  --bg-canvas: #090b0e;
+  --bg-surface: #11151b;
+  --bg-subtle: #181e27;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-default: #222a36;
+  --border-strong: #323e4f;
+  --accent-primary: #2ce5b8;
+  --accent-primary-hover: #53edd0;
+  --accent-primary-soft: rgba(44, 229, 184, 0.12);
+  --accent-primary-fg: #4be8c2;
+  --accent-primary-contrast: #090b0e;
+  --accent-copper: #eab308;
+  --accent-copper-soft: rgba(234, 179, 8, 0.12);
+  --accent-warning: #eab308;
+  --accent-warning-soft: rgba(234, 179, 8, 0.12);
+  --accent-warning-fg: #facc15;
+  --accent-hazard: #f43f5e;
+  --accent-hazard-soft: rgba(244, 63, 94, 0.12);
+  --accent-hazard-fg: #fb7185;
+  --shadow-panel: none;
+  --shadow-elevated: 0 16px 40px -20px rgba(0, 0, 0, 0.85);
 }
 
-/* Optional Light Lab Mode */
+/* Optional Light Mode: Archival Cotton Paper */
 html.light {
   color-scheme: light;
-  --bg-canvas: #f4f6f9;
+  --bg-canvas: #f7f6f2;
   --bg-surface: #ffffff;
-  --bg-subtle: #e9edf2;
-  --text-primary: #12171e;
-  --text-secondary: #384350;
-  --text-muted: #556270;
-  --border-default: #d2dae3;
-  --border-strong: #b4bfcc;
-  --accent-primary: #0f766e;
-  --accent-primary-hover: #0d5e58;
-  --accent-primary-soft: #e3f5f1;
-  --accent-primary-fg: #0b5c56;
+  --bg-subtle: #eeede7;
+  --text-primary: #111418;
+  --text-secondary: #334155;
+  --text-muted: #52606d;
+  --border-default: #d7d4cb;
+  --border-strong: #b9b5a8;
+  --accent-primary: #0b7a68;
+  --accent-primary-hover: #085f51;
+  --accent-primary-soft: #e6f4f1;
+  --accent-primary-fg: #085f51;
   --accent-primary-contrast: #ffffff;
-  --accent-copper: #9a6700;
-  --accent-copper-soft: #fef3d6;
-  --accent-warning: #9a6700;
-  --accent-warning-soft: #fef3d6;
-  --accent-warning-fg: #7a5200;
-  --accent-hazard: #b91c1c;
-  --accent-hazard-soft: #fee8e8;
-  --accent-hazard-fg: #991b1b;
-  --shadow-panel: 0 1px 2px rgba(18, 23, 30, 0.05), 0 8px 20px -16px rgba(18, 23, 30, 0.12);
-  --shadow-elevated: 0 12px 28px -18px rgba(18, 23, 30, 0.18), 0 2px 8px rgba(18, 23, 30, 0.06);
+  --accent-copper: #92600a;
+  --accent-copper-soft: #fdf4e3;
+  --accent-warning: #92600a;
+  --accent-warning-soft: #fdf4e3;
+  --accent-warning-fg: #714a08;
+  --accent-hazard: #be123c;
+  --accent-hazard-soft: #ffe4e8;
+  --accent-hazard-fg: #9f1239;
+  --shadow-panel: none;
+  --shadow-elevated: 0 14px 32px -18px rgba(17, 20, 24, 0.18);
 }
 
 @layer base {
@@ -74,16 +74,11 @@ html.light {
   }
 
   body {
-    background-image:
-      radial-gradient(ellipse at 12% 0%, rgba(61, 214, 181, 0.05), transparent 36rem),
-      radial-gradient(ellipse at 88% 12%, rgba(242, 184, 75, 0.025), transparent 32rem);
-    background-attachment: fixed;
+    background-image: none;
   }
 
   html.light body {
-    background-image:
-      radial-gradient(ellipse at 12% 0%, rgba(15, 118, 110, 0.05), transparent 36rem),
-      radial-gradient(ellipse at 88% 12%, rgba(154, 103, 0, 0.025), transparent 32rem);
+    background-image: none;
   }
 
   /* Ensure native checkboxes/radios respect active theme */
