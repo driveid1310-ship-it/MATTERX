@@ -532,6 +532,48 @@ export function CompareClient() {
               </table>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">System Boundaries, Data Basis &amp; Missing Information</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-xs text-ink-secondary">
+              {(() => {
+                const quantCount = compared.reduce(
+                  (acc, r) => acc + r.environmental_metrics.filter((m) => m.is_verified_quantitative).length,
+                  0
+                );
+                const qualCount = compared.reduce(
+                  (acc, r) => acc + r.environmental_metrics.filter((m) => !m.is_verified_quantitative).length,
+                  0
+                );
+                const missingQuantRoutes = compared.filter(
+                  (r) => !r.environmental_metrics.some((m) => m.is_verified_quantitative)
+                ).length;
+                return (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-md border border-line bg-subtle/40 p-3">
+                      <div className="font-mono text-lg font-semibold text-brand-fg">{quantCount}</div>
+                      <div className="text-[11px] text-ink-muted">Verified quantitative LCI entries</div>
+                    </div>
+                    <div className="rounded-md border border-line bg-subtle/40 p-3">
+                      <div className="font-mono text-lg font-semibold text-ink">{qualCount}</div>
+                      <div className="text-[11px] text-ink-muted">Qualitative assessments (non-numeric)</div>
+                    </div>
+                    <div className="rounded-md border border-line bg-subtle/40 p-3">
+                      <div className="font-mono text-lg font-semibold text-amber-600 dark:text-amber-400">
+                        {missingQuantRoutes} / {compared.length}
+                      </div>
+                      <div className="text-[11px] text-ink-muted">Routes without numeric LCI data</div>
+                    </div>
+                  </div>
+                );
+              })()}
+              <p className="leading-relaxed text-ink-muted">
+                MATTERX separates verified quantitative lifecycle indicators from qualitative assessments and never interpolates missing carbon footprint, energy, or water values across different feedstock purities or regional grid mixes. Always inspect each metric&apos;s stated system boundary (e.g. cradle-to-gate vs gate-to-gate) before engineering substitution decisions.
+              </p>
+            </CardContent>
+          </Card>
         </div>
       ) : null}
     </div>
