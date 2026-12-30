@@ -20,6 +20,36 @@ import {
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_MB = 8;
+const SCAN_HISTORY_KEY = "matterx_scanner_history_v1";
+
+const RESIN_CODES: Array<{ code: string; label: string; href: string; note: string }> = [
+  { code: "1", label: "PET", href: "/materials/pet", note: "Polyethylene terephthalate" },
+  { code: "2", label: "HDPE", href: "/materials/hdpe", note: "High-density polyethylene" },
+  { code: "3", label: "PVC", href: "/materials/pvc", note: "Polyvinyl chloride (HCl hazard)" },
+  { code: "4", label: "LDPE", href: "/materials/ldpe", note: "Low-density polyethylene" },
+  { code: "5", label: "PP", href: "/materials/pp", note: "Polypropylene" },
+  { code: "6", label: "PS", href: "/materials/ps", note: "Polystyrene" },
+  { code: "7", label: "OTHER", href: "/explorer?category=plastics-polymers", note: "Mixed / multilayer / specialty" },
+];
+
+interface ScanHistoryItem {
+  filename: string;
+  dimensions: string | null;
+  status: string;
+  timestamp: string;
+}
+
+function loadScanHistory(): ScanHistoryItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(SCAN_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function ScannerPage() {
   const router = useRouter();
@@ -30,6 +60,11 @@ export default function ScannerPage() {
   const [result, setResult] = React.useState<ScannerAnalyzeResponse | null>(null);
   const [manualQuery, setManualQuery] = React.useState("");
   const [isDragging, setIsDragging] = React.useState(false);
+  const [scanHistory, setScanHistory] = React.useState<ScanHistoryItem[]>([]);
+
+  React.useEffect(() => {
+    setScanHistory(loadScanHistory());
+  }, []);
 
   const validateAndSelectFile = (file: File | undefined) => {
     setValidationError(null);
@@ -86,6 +121,23 @@ export default function ScannerPage() {
     try {
       const res = await matterxApi.analyzeImage(selectedFile);
       setResult(res);
+      setScanHistory((prev) => {
+        const entry: ScanHistoryItem = {
+          filename: res.filename,
+          dimensions: res.image_dimensions
+            ? `${res.image_dimensions.width}×${res.image_dimensions.height} ${res.image_dimensions.format}`
+            : null,
+          status: res.available ? "Screened" : "Validated (No vision provider)",
+          timestamp: new Date().toISOString(),
+        };
+        const next = [entry, ...prev].slice(0, 6);
+        try {
+          window.localStorage.setItem(SCAN_HISTORY_KEY, JSON.stringify(next));
+        } catch {
+          // ignore quota errors
+        }
+        return next;
+      });
     } catch (err) {
       setValidationError(err instanceof Error ? err.message : "Image analysis failed.");
     } finally {
@@ -206,6 +258,10 @@ export default function ScannerPage() {
                         <FileCheck className="h-3 w-3" /> {result.image_dimensions.width}×{result.image_dimensions.height} {result.image_dimensions.format}
                       </Badge>
                     )}
+                    {result.image_dimensions &&
+                      (result.image_dimensions.width < 400 || result.image_dimensions.height < 400) && (
+                        <Badge variant="amber">Low resolution (&lt;400px)</Badge>
+                      )}
                   </div>
 
                   {!result.available ? (
@@ -253,6 +309,26 @@ export default function ScannerPage() {
                   <Search className="h-4 w-4" />
                 </Button>
               </form>
+              <div className="border-t border-line pt-3">
+                <div className="mb-2 text-[11px] font-medium text-ink-muted">
+                  Resin Identification Code Quick Lookup (ASTM D7611):
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {RESIN_CODES.map((rc) => (
+                    <Link
+                      key={rc.code}
+                      href={rc.href}
+                      className="rounded-md border border-line bg-subtle/50 px-2.5 py-2 text-left transition-colors hover:border-brand/50 hover:text-brand-fg"
+                      title={rc.note}
+                    >
+                      <div className="font-mono text-xs font-semibold text-ink">
+                        #{rc.code} {rc.label}
+                      </div>
+                      <div className="truncate text-[10px] text-ink-muted">{rc.note}</div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {[
                   { slug: "plastics-polymers", label: "Plastics & Polymers" },
@@ -271,6 +347,51 @@ export default function ScannerPage() {
               </div>
             </CardContent>
           </Card>
+
+          {scanHistory.length > 0 && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-sm">Local Scan History</CardTitle>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScanHistory([]);
+                      try {
+                        window.localStorage.removeItem(SCAN_HISTORY_KEY);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className="text-[11px] text-ink-muted hover:text-rose-500"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {scanHistory.map((item, idx) => (
+                  <div
+                    key={`${item.filename}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-subtle/40 px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-mono text-[11px] font-medium text-ink">
+                        {item.filename}
+                      </div>
+                      <div className="text-[10px] text-ink-muted">
+                        {item.status}
+                        {item.dimensions ? ` · ${item.dimensions}` : ""}
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-ink-muted">
+                      {new Date(item.timestamp).toLocaleDateString()}
+                    </span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
