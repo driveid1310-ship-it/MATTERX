@@ -51,10 +51,57 @@ function loadScanHistory(): ScanHistoryItem[] {
   }
 }
 
+interface ImageQualityStats {
+  width: number;
+  height: number;
+  megapixels: number;
+  aspectRatio: string;
+  meanLuminance: number | null;
+  warnings: string[];
+}
+
+function inspectImageLocally(img: HTMLImageElement): ImageQualityStats {
+  const w = img.naturalWidth || 0;
+  const h = img.naturalHeight || 0;
+  const mp = w > 0 && h > 0 ? Number(((w * h) / 1_000_000).toFixed(2)) : 0;
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const d = w > 0 && h > 0 ? gcd(w, h) : 1;
+  const aspectRatio = w > 0 && h > 0 ? `${Math.round(w / d)}:${Math.round(h / d)}` : "—";
+
+  let meanLuminance: number | null = null;
+  const warnings: string[] = [];
+  if (w > 0 && h > 0) {
+    if (w < 400 || h < 400) warnings.push("Low resolution (<400px) — fine surface/label cues may be lost.");
+    try {
+      const sample = 64;
+      const canvas = document.createElement("canvas");
+      canvas.width = sample;
+      canvas.height = sample;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, sample, sample);
+        const data = ctx.getImageData(0, 0, sample, sample).data;
+        let sum = 0;
+        const count = data.length / 4;
+        for (let i = 0; i < data.length; i += 4) {
+          sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        }
+        meanLuminance = Math.round(sum / count);
+        if (meanLuminance < 45) warnings.push("Image appears underexposed / very dark.");
+        if (meanLuminance > 220) warnings.push("Image appears overexposed / washed out.");
+      }
+    } catch {
+      // canvas read unavailable
+    }
+  }
+  return { width: w, height: h, megapixels: mp, aspectRatio, meanLuminance, warnings };
+}
+
 export default function ScannerPage() {
   const router = useRouter();
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  const [qualityStats, setQualityStats] = React.useState<ImageQualityStats | null>(null);
   const [validationError, setValidationError] = React.useState<string | null>(null);
   const [analyzing, setAnalyzing] = React.useState(false);
   const [result, setResult] = React.useState<ScannerAnalyzeResponse | null>(null);
@@ -110,6 +157,7 @@ export default function ScannerPage() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(null);
     setPreviewUrl(null);
+    setQualityStats(null);
     setResult(null);
     setValidationError(null);
   };
@@ -210,6 +258,24 @@ export default function ScannerPage() {
               />
             </label>
 
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-line bg-subtle/60 px-3 py-1.5 font-medium text-ink transition-colors hover:border-brand/50 hover:text-brand-fg">
+                <Camera className="h-3.5 w-3.5" />
+                Capture from Camera (Mobile)
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                  aria-label="Capture material image with camera"
+                />
+              </label>
+              <span className="text-[11px] text-ink-muted">
+                Quality diagnostics run locally in your browser.
+              </span>
+            </div>
+
             {validationError && <ErrorState title="File Validation Error" message={validationError} />}
 
             {previewUrl && (
@@ -219,9 +285,27 @@ export default function ScannerPage() {
                   <img
                     src={previewUrl}
                     alt="Uploaded material preview"
+                    onLoad={(e) => setQualityStats(inspectImageLocally(e.currentTarget))}
                     className="max-h-72 w-full object-contain"
                   />
                 </div>
+                {qualityStats && (
+                  <div className="space-y-1.5 rounded-md border border-line bg-subtle/40 p-3 text-[11px]">
+                    <div className="flex flex-wrap gap-2 font-mono text-ink-secondary">
+                      <span>{qualityStats.width}×{qualityStats.height}px</span>
+                      <span>· {qualityStats.megapixels} MP</span>
+                      <span>· Aspect {qualityStats.aspectRatio}</span>
+                      {qualityStats.meanLuminance !== null && (
+                        <span>· Luma {qualityStats.meanLuminance}/255</span>
+                      )}
+                    </div>
+                    {qualityStats.warnings.map((w, i) => (
+                      <div key={i} className="text-amber-600 dark:text-amber-400">
+                        • {w}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Button variant="ghost" size="sm" onClick={handleClearFile} disabled={analyzing}>
                     Remove Image
