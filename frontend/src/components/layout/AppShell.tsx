@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bookmark,
+  BookOpenCheck,
   Camera,
   Compass,
   GitBranch,
@@ -57,6 +58,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { href: "/assistant", label: "Assistant", icon: MessageSquareText },
       { href: "/dashboard", label: "Dashboard", icon: Bookmark },
+      { href: "/methodology", label: "Methodology", icon: BookOpenCheck },
     ],
   },
 ];
