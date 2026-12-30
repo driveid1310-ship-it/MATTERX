@@ -21,7 +21,7 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByRole("button", { name: /^Explore Materials$/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Transformations$/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Open pathway graphs/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Jump straight into a material profile/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Core materials in focus/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Plastics and Polymers/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Batteries and Electronic Waste/i }).first()).toBeVisible();
 

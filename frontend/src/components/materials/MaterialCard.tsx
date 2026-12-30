@@ -15,7 +15,7 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
   return (
     <Link
       href={`/materials/${material.slug}`}
-      className="premium-card group flex h-full flex-col justify-between overflow-hidden rounded-[8px] border border-line bg-surface"
+      className="group flex h-full flex-col justify-between overflow-hidden rounded-[4px] border border-line bg-surface transition-colors duration-150 hover:border-brand/60"
     >
       <div>
         <MaterialSpecimenVisual
@@ -49,7 +49,7 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-line bg-subtle/25 px-4 py-3.5 sm:px-5">
+      <div className="space-y-3 border-t border-line bg-canvas/50 px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span
             className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium ${safety.colorClass}`}
