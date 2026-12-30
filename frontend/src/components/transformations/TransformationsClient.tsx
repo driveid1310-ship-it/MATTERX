@@ -192,13 +192,16 @@ export function TransformationsClient() {
 
   return (
     <div className="space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Transformation Explorer
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            02 / Pathway Graphs
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Transformation <span className="font-serif font-normal italic text-ink-secondary">Explorer</span>
           </h1>
-          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
-            Inspect interactive React Flow pathway graphs distinguishing dissolution, separation, recycling, degradation, decomposition, and chemical transformation.
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Inspect interactive pathway graphs distinguishing dissolution, separation, recycling, degradation, decomposition, and chemical transformation.
           </p>
         </div>
         {routeDetail && (
@@ -226,7 +229,7 @@ export function TransformationsClient() {
       </div>
 
       {/* Filters & Route Selector */}
-      <div className="grid gap-3 rounded-[8px] border border-line bg-surface p-4 shadow-panel md:grid-cols-12 sm:p-5">
+      <div className="grid gap-3 rounded-[4px] border border-line bg-surface p-4 md:grid-cols-12 sm:p-5">
         <div className="md:col-span-4">
           <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Select Transformation Pathway

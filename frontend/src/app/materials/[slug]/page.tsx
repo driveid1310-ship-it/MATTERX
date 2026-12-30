@@ -203,26 +203,32 @@ export default function MaterialDetailPage() {
   ];
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       {/* Breadcrumb & Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/explorer"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-brand-fg"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Explorer
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/explorer"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted transition-colors hover:text-brand-fg"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Materials Index
+          </Link>
+          <span className="text-line-strong">/</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-brand-fg">
+            Dossier · {material.slug.toUpperCase()}
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/assistant?material=${encodeURIComponent(material.slug)}`}
-            className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-brand/40 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+            className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-brand/50 hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
           >
             <MessageSquareText className="h-3.5 w-3.5" /> Ask Assistant
           </Link>
           {material.routes.length > 0 ? (
             <Link
               href={`/transformations?material=${encodeURIComponent(material.slug)}`}
-              className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-brand/40 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+              className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-brand/50 hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
             >
               <GitBranch className="h-3.5 w-3.5" /> Explore Graph
             </Link>

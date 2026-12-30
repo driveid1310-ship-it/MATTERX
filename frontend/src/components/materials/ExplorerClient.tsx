@@ -135,25 +135,28 @@ export function ExplorerClient() {
   };
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Material Explorer
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            01 / Curated Catalog
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Material <span className="font-serif font-normal italic text-ink-secondary">Explorer</span>
           </h1>
-          <p className="text-xs text-ink-muted sm:text-sm">
-            Search curated material profiles by common name, chemical identity, formula, CAS number, or resin code.
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Search 35 source-attributed material profiles by common name, chemical identity, formula, CAS registry number, or resin code.
           </p>
         </div>
 
-        <div className="hidden items-center gap-1 rounded-md border border-line bg-surface p-0.5 md:inline-flex">
+        <div className="hidden items-center gap-0.5 rounded-[4px] border border-line bg-surface p-0.5 md:inline-flex">
           <button
             type="button"
             onClick={() => setViewMode("table")}
             aria-label="Table view"
             aria-pressed={viewMode === "table"}
-            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
-              viewMode === "table" ? "bg-brand-soft text-brand-fg" : "text-ink-muted hover:text-ink"
+            className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+              viewMode === "table" ? "bg-brand-soft font-semibold text-brand-fg" : "text-ink-muted hover:text-ink"
             }`}
           >
             <List className="h-3.5 w-3.5" /> Table
@@ -163,8 +166,8 @@ export function ExplorerClient() {
             onClick={() => setViewMode("grid")}
             aria-label="Card grid view"
             aria-pressed={viewMode === "grid"}
-            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
-              viewMode === "grid" ? "bg-brand-soft text-brand-fg" : "text-ink-muted hover:text-ink"
+            className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+              viewMode === "grid" ? "bg-brand-soft font-semibold text-brand-fg" : "text-ink-muted hover:text-ink"
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" /> Cards
@@ -175,7 +178,7 @@ export function ExplorerClient() {
       {/* Filter Toolbar */}
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-[8px] border border-line bg-surface p-4 shadow-panel sm:p-5"
+        className="space-y-4 rounded-[4px] border border-line bg-surface p-4 sm:p-5"
       >
         <div className="grid gap-3 md:grid-cols-12">
           <div className="relative md:col-span-4">
