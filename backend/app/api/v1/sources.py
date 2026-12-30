@@ -1,13 +1,16 @@
+from collections import Counter
 from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.cache import catalog_cache
 from app.core.database import get_db
-from app.models import Source
+from app.models import EnvironmentalMetric, Material, Source, TransformationRoute
 from app.schemas import AdapterStatusOut, SourceOut
 from app.services.adapters import get_all_adapters, list_adapter_statuses
+from app.services.provenance_service import classify_evidence_tier
 
 router = APIRouter(prefix="/sources", tags=["Scientific Sources & Adapters"])
 
@@ -22,6 +25,46 @@ def list_sources(
         stmt = stmt.where(Source.external_system == external_system.strip())
     stmt = stmt.order_by(Source.publication_date.desc(), Source.title.asc())
     return list(db.scalars(stmt).all())
+
+
+@router.get("/provenance-summary", summary="Aggregated evidence classification & LCI coverage counts")
+def get_provenance_summary(db: Session = Depends(get_db)) -> dict:
+    cached = catalog_cache.get("provenance_summary")
+    if cached is not None:
+        return cached
+
+    sources = list(db.scalars(select(Source)).all())
+    tier_counts = Counter(classify_evidence_tier(s.source_type) for s in sources)
+    materials_count = int(db.scalar(select(func.count(Material.id))) or 0)
+    routes_count = int(db.scalar(select(func.count(TransformationRoute.id))) or 0)
+    quant_lci = int(
+        db.scalar(
+            select(func.count(EnvironmentalMetric.id)).where(
+                EnvironmentalMetric.is_verified_quantitative.is_(True)
+            )
+        )
+        or 0
+    )
+    qual_lci = int(
+        db.scalar(
+            select(func.count(EnvironmentalMetric.id)).where(
+                EnvironmentalMetric.is_verified_quantitative.is_(False)
+            )
+        )
+        or 0
+    )
+
+    payload = {
+        "total_sources": len(sources),
+        "evidence_tier_counts": dict(tier_counts),
+        "materials_count": materials_count,
+        "routes_count": routes_count,
+        "verified_quantitative_lci_count": quant_lci,
+        "qualitative_observation_count": qual_lci,
+        "cached": False,
+    }
+    catalog_cache.set("provenance_summary", {**payload, "cached": True}, ttl_seconds=180.0)
+    return payload
 
 
 @router.get("/adapters", response_model=list[AdapterStatusOut], summary="Inspect external scientific data adapter configurations and license terms")
