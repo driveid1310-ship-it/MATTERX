@@ -431,3 +431,100 @@ export interface ProvenanceSummary {
   qualitative_observation_count: number;
   cached: boolean;
 }
+
+export interface EngineeringPropertySlot {
+  midpoint: number;
+  min: number;
+  max: number;
+  is_range: boolean;
+  raw_name: string;
+  unit: string | null;
+  test_condition: string | null;
+  uncertainty: string | null;
+  confidence_level: string;
+  data_origin: string;
+}
+
+export interface EngineeringMetricEntry {
+  id: string;
+  metric_name: string;
+  value_numeric: number | null;
+  unit: string | null;
+  scope: string;
+  geographic_scope: string | null;
+  qualitative_assessment: string;
+  uncertainty_note: string;
+  is_verified_quantitative: boolean;
+}
+
+export interface EngineeringMaterialProfile {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  category_name: string;
+  chemical_formula: string | null;
+  cas_number: string | null;
+  resin_identification_code: string | null;
+  safety_classification: SafetyClassification;
+  evidence_quality: string;
+  composition_completeness: string;
+  routes_count: number;
+  hazards_count: number;
+  recyclability_indicator: string;
+  recycling_overview: string;
+  uncertainty_notes: string;
+  properties: {
+    density_g_cm3: EngineeringPropertySlot | null;
+    melting_or_softening_c: EngineeringPropertySlot | null;
+    glass_transition_c: EngineeringPropertySlot | null;
+    chemical_properties: Array<{ name: string; value: string | number | null; unit: string | null; confidence_level: string }>;
+    electrical_properties: Array<{ name: string; value: string | number | null; unit: string | null; confidence_level: string }>;
+    missing_properties: string[];
+  };
+  sustainability: {
+    quantitative_lci: EngineeringMetricEntry[];
+    qualitative_assessments: EngineeringMetricEntry[];
+    has_quantitative_lci: boolean;
+    lca_completeness: "partial_cradle_to_gate_lci" | "qualitative_only";
+  };
+}
+
+export interface EngineeringScreenResponse {
+  total: number;
+  items: EngineeringMaterialProfile[];
+  methodology_disclosure: string;
+}
+
+export interface EngineeringSubstitutionAlternative {
+  material: EngineeringMaterialProfile;
+  suitability_rank_points: number;
+  property_deltas: {
+    density_g_cm3_delta: number | null;
+    melting_or_softening_c_delta: number | null;
+    glass_transition_c_delta: number | null;
+  };
+  trade_offs: string[];
+  data_completeness_warning: string | null;
+}
+
+export interface EngineeringSubstitutionResponse {
+  target: EngineeringMaterialProfile;
+  priority: string;
+  total_candidates: number;
+  alternatives: EngineeringSubstitutionAlternative[];
+  methodology_disclosure: string;
+  assumptions: string[];
+}
+
+export interface EngineeringCompareResponse {
+  materials: EngineeringMaterialProfile[];
+  summary: {
+    quantitative_lci_count: number;
+    qualitative_assessment_count: number;
+    materials_without_quantitative_lci: number;
+    all_complete_lca: boolean;
+  };
+  methodology_disclosure: string;
+  assumptions: string[];
+}

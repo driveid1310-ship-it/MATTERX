@@ -1,6 +1,9 @@
 import type {
   AdapterStatus,
   DashboardSummary,
+  EngineeringCompareResponse,
+  EngineeringScreenResponse,
+  EngineeringSubstitutionResponse,
   HealthStatus,
   MaterialCategory,
   MaterialDetail,
@@ -185,6 +188,37 @@ export const matterxApi = {
     ),
 
   getProvenanceSummary: () => apiFetch<ProvenanceSummary>("/api/v1/sources/provenance-summary"),
+
+  screenEngineeringMaterials: (params: {
+    category?: string;
+    safety_classification?: string;
+    min_evidence_quality?: string;
+    has_quantitative_lci?: boolean;
+    has_routes?: boolean;
+    density_min?: number;
+    density_max?: number;
+    melting_min?: number;
+    melting_max?: number;
+    tg_min?: number;
+    tg_max?: number;
+  } = {}) => {
+    const sp = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v) !== "") sp.set(k, String(v));
+    });
+    return apiFetch<EngineeringScreenResponse>(`/api/v1/engineering/screen?${sp.toString()}`);
+  },
+
+  getMaterialSubstitutions: (ref: string, priority = "balanced", limit = 6) =>
+    apiFetch<EngineeringSubstitutionResponse>(
+      `/api/v1/engineering/substitute/${encodeURIComponent(ref)}?priority=${encodeURIComponent(priority)}&limit=${limit}`
+    ),
+
+  compareEngineeringMaterials: (materialSlugs: string[]) =>
+    apiFetch<EngineeringCompareResponse>("/api/v1/engineering/compare", {
+      method: "POST",
+      body: JSON.stringify({ material_slugs: materialSlugs }),
+    }),
 
   previewPubchem: (ref: string) =>
     apiFetch<{

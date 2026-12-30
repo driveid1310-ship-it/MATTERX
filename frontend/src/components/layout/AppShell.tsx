@@ -14,6 +14,7 @@ import {
   Menu,
   MessageSquareText,
   Moon,
+  Scale,
   Search,
   ShieldCheck,
   Sun,
@@ -51,6 +52,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { href: "/transformations", label: "Transformations", icon: GitBranch },
       { href: "/compare", label: "Compare", icon: GitCompareArrows },
+      { href: "/engineering", label: "Engineering", icon: Scale },
     ],
   },
   {

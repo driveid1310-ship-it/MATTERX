@@ -37,6 +37,9 @@ Interactive OpenAPI documentation is automatically served at `/docs` and `/redoc
 | `POST` | `/api/v1/scanner/analyze` | Public (Rate limited: 10/min) | Streaming-capped multipart image validation (`413` oversized, `422` invalid/bomb) & gated vision analysis |
 | `GET` | `/api/v1/sources` | Public | Cited scientific and regulatory sources |
 | `GET` | `/api/v1/sources/provenance-summary` | Public (Cached 180s in-memory `TTLCache`) | Aggregated 6-tier evidence counts, material/route totals, and quantitative vs. qualitative LCI counts |
+| `GET` | `/api/v1/engineering/screen` | Public | Screen materials by real density/thermal ranges, category, evidence tier, route coverage, and quantitative LCI availability |
+| `GET` | `/api/v1/engineering/substitute/{id}` | Public | Rank real catalog material alternatives with transparent deltas, trade-offs, and missing-data warnings |
+| `POST` | `/api/v1/engineering/compare` | Public | Side-by-side engineering & sustainability comparison (`2–4` material slugs) with LCI boundaries and assumptions |
 | `GET` | `/api/v1/sources/adapters` | Public | External adapter policy & configuration status |
 | `GET` | `/api/v1/sources/adapters/{name}/search` | Public | Query compliant external adapter |
 | `GET` | `/api/v1/dashboard` | Bearer | User saved materials, saved routes, recent views, and search history |

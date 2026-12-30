@@ -4,6 +4,7 @@ from app.api.v1 import (
     auth,
     categories,
     dashboard,
+    engineering,
     health,
     materials,
     processes,
@@ -24,3 +25,4 @@ api_router.include_router(research.router)
 api_router.include_router(scanner.router)
 api_router.include_router(sources.router)
 api_router.include_router(dashboard.router)
+api_router.include_router(engineering.router)
