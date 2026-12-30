@@ -117,6 +117,8 @@ class Settings(BaseSettings):
     crossref_mailto: str = Field(default="", alias="CROSSREF_MAILTO")
     openalex_api_key: str = Field(default="", alias="OPENALEX_API_KEY")
     lca_commons_api_key: str = Field(default="", alias="LCA_COMMONS_API_KEY")
+    materials_project_api_key: str = Field(default="", alias="MATERIALS_PROJECT_API_KEY")
+    semantic_scholar_api_key: str = Field(default="", alias="SEMANTIC_SCHOLAR_API_KEY")
 
     @property
     def is_production(self) -> bool:

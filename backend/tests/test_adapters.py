@@ -6,7 +6,15 @@ def test_sources_and_adapter_policy_statuses(client):
     adapters_resp = client.get("/api/v1/sources/adapters")
     assert adapters_resp.status_code == 200
     adapters = {a["adapter_name"]: a for a in adapters_resp.json()}
-    assert set(adapters.keys()) == {"pubchem", "polyinfo", "matweb", "lca_commons", "open_literature"}
+    assert set(adapters.keys()) == {
+        "pubchem",
+        "materials_project",
+        "polyinfo",
+        "matweb",
+        "lca_commons",
+        "open_literature",
+        "semantic_scholar",
+    }
     assert adapters["polyinfo"]["status"] == "restricted_terms_no_scraping"
     assert adapters["matweb"]["status"] == "restricted_terms_no_scraping"
 
