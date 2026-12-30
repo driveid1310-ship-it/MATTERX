@@ -250,17 +250,20 @@ function EngineeringWorkspace() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Engineering &amp; Sustainability Intelligence
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            07 / Decision Support
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Engineering &amp; Sustainability <span className="font-serif font-normal italic text-ink-secondary">Intelligence</span>
           </h1>
-          <Badge variant="cyan">Sourced Properties Only</Badge>
+          <p className="max-w-3xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Screen materials by real physical and thermal ranges, evaluate catalog alternatives with explicit trade-offs, and compare partial cradle-to-gate LCI benchmarks with system-boundary disclosures.
+          </p>
         </div>
-        <p className="max-w-3xl text-xs text-ink-muted sm:text-sm">
-          Screen materials by real physical and thermal ranges, evaluate catalog alternatives with explicit trade-offs, and compare partial cradle-to-gate LCI benchmarks with system-boundary disclosures.
-        </p>
+        <Badge variant="cyan">Sourced Properties Only</Badge>
       </div>
 
       {disclosure && (
