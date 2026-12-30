@@ -14,17 +14,22 @@ class TTLCache:
         self._max_entries = max(1, max_entries)
         self._lock = threading.Lock()
         self._store: OrderedDict[str, tuple[float, Any]] = OrderedDict()
+        self._hits = 0
+        self._misses = 0
 
     def get(self, key: str) -> Any | None:
         now = time.monotonic()
         with self._lock:
             entry = self._store.get(key)
             if entry is None:
+                self._misses += 1
                 return None
             expires_at, value = entry
             if now >= expires_at:
                 del self._store[key]
+                self._misses += 1
                 return None
+            self._hits += 1
             self._store.move_to_end(key)
             return value
 
@@ -38,9 +43,29 @@ class TTLCache:
             while len(self._store) > self._max_entries:
                 self._store.popitem(last=False)
 
+    def delete(self, key: str) -> bool:
+        with self._lock:
+            if key in self._store:
+                del self._store[key]
+                return True
+            return False
+
     def clear(self) -> None:
         with self._lock:
             self._store.clear()
+
+    def stats(self) -> dict[str, int | float]:
+        with self._lock:
+            total = self._hits + self._misses
+            hit_rate = round(self._hits / total, 4) if total > 0 else 0.0
+            return {
+                "entries": len(self._store),
+                "max_entries": self._max_entries,
+                "ttl_seconds": self._ttl_seconds,
+                "hits": self._hits,
+                "misses": self._misses,
+                "hit_rate": hit_rate,
+            }
 
     def __len__(self) -> int:
         with self._lock:

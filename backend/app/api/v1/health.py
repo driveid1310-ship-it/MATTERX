@@ -1,8 +1,11 @@
+import time
+
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.cache import catalog_cache
 from app.core.config import get_settings
 from app.core.database import engine, get_db
 from app.core.rate_limit import check_redis_health
@@ -10,6 +13,7 @@ from app.models import Material, TransformationRoute
 from app.schemas import HealthResponse
 
 router = APIRouter(tags=["Health"])
+_STARTED_AT = time.monotonic()
 
 
 @router.get("/health/live", summary="Lightweight process liveness probe")
@@ -56,3 +60,21 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse | JSONResponse
     if not db_ok:
         return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content=payload.model_dump())
     return payload
+
+
+@router.get("/health/metrics", summary="Non-sensitive runtime & cache diagnostics")
+def health_metrics(db: Session = Depends(get_db)) -> dict:
+    """Expose zero-secret operational metrics for free-tier monitoring."""
+    settings = get_settings()
+    uptime = round(time.monotonic() - _STARTED_AT, 2)
+    return {
+        "service": settings.app_name,
+        "version": settings.app_version,
+        "uptime_seconds": uptime,
+        "database_dialect": engine.dialect.name,
+        "redis_status": check_redis_health(),
+        "catalog_cache": catalog_cache.stats(),
+        "materials_count": db.query(Material).count(),
+        "routes_count": db.query(TransformationRoute).count(),
+        "single_worker_cache_note": "In-memory TTLCache is scoped per worker process.",
+    }
