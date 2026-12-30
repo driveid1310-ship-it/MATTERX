@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_optional_user
 from app.core.database import get_db
 from app.core.rate_limit import limit_pubchem
-from app.models import SearchHistory, User
+from app.models import Material, SearchHistory, User
 from app.schemas import MaterialDetailOut, MaterialListResponse, TransformationRouteSummaryOut
 from app.services.adapters.pubchem import PubChemAdapter
 from app.services.material_service import get_material_detail_dict, list_materials
@@ -107,6 +108,69 @@ def get_material_routes(
         )
     routes, _ = list_routes(db, material_ref=detail["id"], limit=50, offset=0)
     return routes
+
+
+@router.get("/{material_ref}/related", summary="Discover related materials from real catalog relationships")
+def get_related_materials(
+    material_ref: str,
+    limit: int = Query(default=6, ge=1, le=12),
+    db: Session = Depends(get_db),
+) -> dict:
+    detail = get_material_detail_dict(db, material_ref)
+    if not detail:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Material '{material_ref}' was not found.",
+        )
+
+    candidates = list(
+        db.scalars(
+            select(Material).where(Material.id != detail["id"])
+        ).all()
+    )
+    scored: list[tuple[int, Material, str]] = []
+    target_cat = detail["category"]
+    target_safety = detail["safety_classification"]
+    target_evidence = detail["evidence_quality"]
+
+    for mat in candidates:
+        score = 0
+        reasons: list[str] = []
+        if mat.category == target_cat:
+            score += 4
+            reasons.append("Same scientific class")
+        if mat.safety_classification == target_safety:
+            score += 1
+            reasons.append("Comparable safety tier")
+        if mat.evidence_quality == target_evidence:
+            score += 1
+        if mat.transformation_routes:
+            score += 1
+            reasons.append("Has transformation pathways")
+        if score >= 3:
+            scored.append((score, mat, " · ".join(reasons) if reasons else "Catalog neighbor"))
+
+    scored.sort(key=lambda t: (-t[0], t[1].name))
+    items = [
+        {
+            "id": mat.id,
+            "slug": mat.slug,
+            "name": mat.name,
+            "category": mat.category,
+            "chemical_formula": mat.chemical_formula,
+            "cas_number": mat.cas_number,
+            "safety_classification": mat.safety_classification,
+            "evidence_quality": mat.evidence_quality,
+            "routes_count": len(mat.transformation_routes),
+            "relationship_reason": reason,
+        }
+        for _score, mat, reason in scored[:limit]
+    ]
+    return {
+        "material_slug": detail["slug"],
+        "total": len(items),
+        "items": items,
+    }
 
 
 @router.get(
