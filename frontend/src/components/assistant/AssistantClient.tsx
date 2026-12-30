@@ -82,6 +82,16 @@ function FormattedScientificAnswer({ text }: { text: string }) {
   );
 }
 
+function formatAdapterStatus(raw: string): string {
+  const map: Record<string, string> = {
+    available: "Available",
+    requires_api_key: "Requires API Key",
+    restricted_terms_no_scraping: "Restricted (No Scraping)",
+    disabled: "Disabled",
+  };
+  return map[raw] || raw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export function AssistantClient() {
   const searchParams = useSearchParams();
   const initialMaterial = searchParams.get("material") || "";
@@ -194,6 +204,22 @@ export function AssistantClient() {
                   </Button>
                 </div>
               </form>
+
+              {response && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResponse(null);
+                      setError(null);
+                      setQuestion("");
+                    }}
+                    className="text-[11px] font-medium text-ink-muted hover:text-brand-fg"
+                  >
+                    Clear response &amp; start new query
+                  </button>
+                </div>
+              )}
 
               <div className="border-t border-line pt-3">
                 <div className="mb-2 text-[11px] font-medium text-ink-muted">Example scientific prompts:</div>
@@ -356,7 +382,7 @@ export function AssistantClient() {
                             : "rose"
                       }
                     >
-                      {a.status.replace(/_/g, " ")}
+                      {formatAdapterStatus(a.status)}
                     </Badge>
                   </div>
                   <p className="mt-1 text-[11px] text-ink-muted">{a.license_summary}</p>

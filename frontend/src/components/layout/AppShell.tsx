@@ -19,6 +19,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { GlobalSearchModal } from "@/components/search/GlobalSearchModal";
 import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "./AuthProvider";
 import { useTheme } from "./ThemeProvider";
@@ -81,6 +82,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [headerQuery, setHeaderQuery] = React.useState("");
+  const [globalSearchOpen, setGlobalSearchOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setGlobalSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const isLanding = pathname === "/";
 
@@ -165,6 +178,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Right Utility Controls */}
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGlobalSearchOpen(true)}
+              aria-label="Open global search (Ctrl+K)"
+              title="Search materials, pathways, and pages (Ctrl+K)"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-line bg-canvas px-2.5 text-xs text-ink-muted transition-colors duration-150 hover:border-brand/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="hidden rounded-[4px] border border-line bg-surface px-1 py-0.5 font-mono text-[10px] text-ink-muted sm:inline-block">
+                ⌘K
+              </kbd>
+            </button>
             <button
               type="button"
               onClick={toggleTheme}
@@ -392,6 +418,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </footer>
         </div>
       </div>
+
+      <GlobalSearchModal
+        open={globalSearchOpen}
+        onClose={() => setGlobalSearchOpen(false)}
+      />
     </div>
   );
 }

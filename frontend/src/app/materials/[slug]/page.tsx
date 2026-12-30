@@ -14,6 +14,7 @@ import {
   FlaskConical,
   GitBranch,
   MessageSquareText,
+  Printer,
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
@@ -228,6 +229,15 @@ export default function MaterialDetailPage() {
               <GitBranch className="h-3.5 w-3.5" /> Process Overviews
             </Button>
           )}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => window.print()}
+            aria-label="Print or export dossier"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Print</span>
+          </Button>
           <Button
             variant={saved ? "secondary" : "primary"}
             size="sm"

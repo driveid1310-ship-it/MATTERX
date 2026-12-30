@@ -175,6 +175,15 @@ export function AuthProvider({
     }
   };
 
+  React.useEffect(() => {
+    if (!authModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAuthModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [authModalOpen]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -199,12 +208,15 @@ export function AuthProvider({
 
       {authModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1116]/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Researcher Account Authentication"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAuthModalOpen(false);
+          }}
         >
-          <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-elevated">
+          <div className="w-full max-w-md rounded-[8px] border border-line bg-surface p-5 shadow-elevated sm:p-6">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
@@ -352,7 +364,7 @@ export function AuthProvider({
                     setError(null);
                     setNotice(null);
                   }}
-                  className="hover:text-brand-fg"
+                  className="inline-flex min-h-[40px] items-center rounded-[6px] px-1 hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {mode === "login" ? "Need an account? Register here" : "Already registered? Sign in"}
                 </button>
@@ -364,7 +376,7 @@ export function AuthProvider({
                       setError(null);
                       setNotice(null);
                     }}
-                    className="hover:text-brand-fg"
+                    className="inline-flex min-h-[40px] items-center rounded-[6px] px-1 hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     Forgot password?
                   </button>
