@@ -14,8 +14,99 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { Download } from "lucide-react";
 import { EVIDENCE_BASIS_META, PROCESS_CATEGORY_META } from "@/lib/constants";
 import type { EvidenceBasis, ProcessCategory, TransformationRouteDetail } from "@/lib/types";
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function buildStandalonePathwaySvg(route: TransformationRouteDetail): string {
+  const nodes = route.graph_metadata?.nodes || [];
+  const edges = route.graph_metadata?.edges || [];
+  const boxW = 220;
+  const boxH = 82;
+  const padX = 56;
+  const padTop = 76;
+  const padBottom = 56;
+
+  const positioned = nodes.map((n) => ({
+    ...n,
+    px: Math.round(n.x * 1.5),
+    py: n.y,
+  }));
+  const maxX = positioned.length ? Math.max(...positioned.map((n) => n.px)) : 300;
+  const maxY = positioned.length ? Math.max(...positioned.map((n) => n.py)) : 120;
+  const width = Math.max(760, maxX + boxW + padX * 2);
+  const height = Math.max(320, maxY + boxH + padTop + padBottom);
+  const byId = new Map(positioned.map((n) => [n.id, n]));
+
+  const nodeColors: Record<string, { fill: string; stroke: string; badge: string }> = {
+    input: { fill: "#F0F9FF", stroke: "#0284C7", badge: "#0369A1" },
+    process: { fill: "#ECFEFA", stroke: "#0D9488", badge: "#0F766E" },
+    intermediate: { fill: "#FFFBEB", stroke: "#D97706", badge: "#B45309" },
+    output: { fill: "#ECFDF5", stroke: "#059669", badge: "#047857" },
+  };
+
+  const edgeLines = edges
+    .map((e) => {
+      const s = byId.get(e.source);
+      const t = byId.get(e.target);
+      if (!s || !t) return "";
+      const x1 = s.px + padX + boxW;
+      const y1 = s.py + padTop + boxH / 2;
+      const x2 = t.px + padX;
+      const y2 = t.py + padTop + boxH / 2;
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2 - 8;
+      const isIllustrative = e.evidence_basis === "illustrative_pathway";
+      const stroke = isIllustrative ? "#B45309" : "#0D9488";
+      const dash = isIllustrative ? ' stroke-dasharray="6 4"' : "";
+      const marker = isIllustrative ? "url(#arrow-amber)" : "url(#arrow-teal)";
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="2"${dash} marker-end="${marker}" />` +
+        `<rect x="${midX - 58}" y="${midY - 11}" width="116" height="16" rx="3" fill="#FFFFFF" fill-opacity="0.92" />` +
+        `<text x="${midX}" y="${midY + 1}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" fill="#1E293B">${escapeXml((e.label || "").slice(0, 26))}</text>`;
+    })
+    .join("\n");
+
+  const nodeRects = positioned
+    .map((n) => {
+      const c = nodeColors[n.type] || nodeColors.process;
+      const x = n.px + padX;
+      const y = n.py + padTop;
+      return `<g>
+  <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="8" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5" />
+  <text x="${x + 12}" y="${y + 20}" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="${c.badge}">${escapeXml(`${n.type.toUpperCase()} · ${n.category}`)}</text>
+  <text x="${x + 12}" y="${y + 42}" font-family="Space Grotesk,Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0F172A">${escapeXml(n.label.slice(0, 30))}</text>
+  <text x="${x + 12}" y="${y + 62}" font-family="Inter,Arial,sans-serif" font-size="10.5" fill="#475569">${escapeXml((n.subtitle || "").slice(0, 34))}</text>
+</g>`;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0D9488" />
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#B45309" />
+    </marker>
+  </defs>
+  <rect width="${width}" height="${height}" fill="#FFFFFF" />
+  <text x="${padX}" y="30" font-family="Space Grotesk,Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#0F172A">${escapeXml(route.title)}</text>
+  <text x="${padX}" y="49" font-family="Inter,Arial,sans-serif" font-size="11" fill="#475569">${escapeXml(`MATTERX Pathway Export · Evidence: ${route.evidence_basis} · Maturity: ${route.maturity_level}`)}</text>
+  ${edgeLines}
+  ${nodeRects}
+  <text x="${padX}" y="${height - 20}" font-family="Inter,Arial,sans-serif" font-size="10" fill="#64748B">Non-operational scientific diagram exported from MATTERX (https://matterx.vercel.app). Solid = documented; dashed = illustrative.</text>
+</svg>`;
+}
 
 interface PathwayNodePayload extends Record<string, unknown> {
   label: string;
@@ -124,8 +215,31 @@ export function TransformationGraph({
     [route]
   );
 
+  const handleExportSvg = React.useCallback(() => {
+    const svg = buildStandalonePathwaySvg(route);
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${route.slug}-pathway.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, [route]);
+
   return (
-    <div className="h-[340px] w-full overflow-hidden rounded-lg border border-line bg-canvas sm:h-[440px]">
+    <div className="relative h-[340px] w-full overflow-hidden rounded-lg border border-line bg-canvas sm:h-[440px]">
+      <button
+        type="button"
+        onClick={handleExportSvg}
+        className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-md border border-line bg-surface/95 px-2.5 py-1.5 text-[11px] font-medium text-ink shadow-sm transition-colors hover:border-brand/50 hover:text-brand-fg"
+        title="Download standalone SVG diagram"
+        aria-label="Download pathway diagram as SVG"
+      >
+        <Download className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Export SVG</span>
+      </button>
       <ReactFlow
         key={route.id}
         nodes={nodes}
