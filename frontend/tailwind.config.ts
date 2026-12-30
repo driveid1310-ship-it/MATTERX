@@ -52,14 +52,15 @@ const config: Config = {
         },
       },
       borderRadius: {
-        sm: "4px",
-        md: "8px",
-        lg: "8px",
-        xl: "8px",
+        sm: "2px",
+        md: "4px",
+        lg: "6px",
+        xl: "6px",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["var(--font-space-grotesk)", "var(--font-inter)", "system-ui", "sans-serif"],
+        serif: ["var(--font-instrument-serif)", "Georgia", "serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
       boxShadow: {
