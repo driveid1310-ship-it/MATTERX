@@ -368,29 +368,31 @@ export function MatterxEntryExperience() {
   return (
     <section
       aria-label="MATTERX Welcome Hero"
-      className="hero-panel overflow-hidden rounded-[8px] border border-line"
+      className="border-b border-line bg-canvas"
     >
-      <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-12">
-        {/* Left: 5-second Value Prop, Large Hero Search Bar, Single Primary CTA */}
-        <div className="min-w-0 space-y-5 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-[6px] border border-brand/30 bg-brand-soft px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-brand-fg">
+      <div className="mx-auto grid w-full max-w-[1400px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-20">
+        {/* Left: Editorial Monograph Headline, Search Instrument, Primary CTA */}
+        <div className="min-w-0 space-y-6 lg:col-span-7">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-brand-fg">
             <Microscope className="h-3.5 w-3.5" />
-            <span>Scientific Material Intelligence</span>
+            <span>Open Scientific Material Intelligence</span>
           </div>
 
-          <h1 className="max-w-[15ch] font-display text-3xl font-bold tracking-[-0.04em] text-ink sm:text-4xl lg:text-[3.25rem] lg:leading-[1.04]">
+          <h1 className="max-w-[16ch] font-display text-4xl font-bold leading-[1.03] tracking-[-0.04em] text-ink sm:text-5xl lg:text-[4rem]">
             Understand materials.{" "}
-            <span className="text-brand-fg">Discover what they can become.</span>
+            <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.01em] text-brand-fg">
+              Discover what they can become.
+            </span>
           </h1>
 
-          <p className="max-w-lg text-sm leading-relaxed text-ink-secondary sm:text-base">
-            Inspect composition, properties, hazards, and verified transformation pathways across 35
-            curated material dossiers.
+          <p className="max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-[15.5px]">
+            An archival index of composition, measured properties, lifecycle boundaries, and
+            non-operational transformation pathways across 35 curated material dossiers.
           </p>
 
-          {/* Large Hero Search Bar */}
-          <form onSubmit={handleHeroSearch} className="space-y-3 pt-1" role="search">
-            <div className="relative flex flex-col gap-2 sm:flex-row">
+          {/* Large Hero Search Instrument */}
+          <form onSubmit={handleHeroSearch} className="max-w-2xl space-y-3 pt-1" role="search">
+            <div className="relative flex flex-col gap-2.5 sm:flex-row">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
@@ -399,24 +401,24 @@ export function MatterxEntryExperience() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   aria-label="Search materials by name, formula, or CAS"
                   placeholder="Search name, formula, or CAS..."
-                  className="h-12 w-full rounded-[8px] border border-line-strong bg-canvas pl-10 pr-4 font-mono text-sm text-ink placeholder:font-sans placeholder:text-ink-muted transition-[border-color,background-color,box-shadow] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/30"
+                  className="h-12 w-full rounded-[4px] border border-line-strong bg-surface pl-10 pr-4 font-mono text-sm text-ink placeholder:font-sans placeholder:text-ink-muted transition-colors duration-150 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-brand px-6 text-sm font-semibold text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[4px] bg-brand px-6 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-primary-contrast)] transition-colors duration-150 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                Explore Materials <ArrowRight className="h-4 w-4" />
+                Explore Materials <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-              <span>Jump to dossier:</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-ink-muted">
+              <span className="font-mono uppercase tracking-wider">Quick jump:</span>
               {QUICK_JUMP_MATERIALS.map((item) => (
                 <Link
                   key={item.slug}
                   href={`/materials/${item.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors duration-150 hover:border-brand/50 hover:text-brand-fg"
+                  className="inline-flex items-center gap-1.5 border-b border-line-strong pb-0.5 font-medium text-ink-secondary transition-colors duration-150 hover:border-brand hover:text-brand-fg"
                 >
                   <span>{item.label}</span>
                   <span className="font-mono text-[10px] text-ink-muted">{item.formula}</span>
@@ -427,7 +429,7 @@ export function MatterxEntryExperience() {
         </div>
 
         {/* Right: Interactive Molecular / Lattice Instrument Panel */}
-        <div className="min-w-0 lg:col-span-6">
+        <div className="min-w-0 lg:col-span-5">
           <div className="overflow-hidden rounded-[8px] border border-line bg-surface shadow-panel">
             <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
               <div className="flex items-center gap-2">

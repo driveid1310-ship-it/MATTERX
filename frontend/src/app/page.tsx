@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Clock, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Clock, ShieldCheck } from "lucide-react";
 import { matterxApi } from "@/lib/api";
 import { PROCESS_CATEGORY_META } from "@/lib/constants";
 import { getLocalRecentMaterials, type LocalRecentMaterial } from "@/lib/recent";
@@ -10,42 +10,76 @@ import type { MaterialCategory, MaterialSummary, ProcessCategory } from "@/lib/t
 import { CategoryIcon } from "@/components/materials/CategoryIcon";
 import { MaterialCard } from "@/components/materials/MaterialCard";
 import { MatterxEntryExperience } from "@/components/home/MatterxEntryExperience";
-import { Badge, ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState, Skeleton } from "@/components/ui";
 
 const PROCESS_TAXONOMY_ROWS: Array<{
+  num: string;
   key: ProcessCategory;
   backboneFate: string;
   typicalSetting: string;
 }> = [
   {
+    num: "01",
     key: "dissolution",
-    backboneFate: "Polymer chains stay intact in selective solvent",
+    backboneFate: "Polymer chains remain intact in selective solvent",
     typicalSetting: "Controlled solvent recovery",
   },
   {
+    num: "02",
     key: "separation",
-    backboneFate: "Physical sorting without chemical reaction",
+    backboneFate: "Physical sorting without chemical bond cleavage",
     typicalSetting: "Optical, eddy-current, sink-float, magnetic",
   },
   {
+    num: "03",
     key: "recycling",
     backboneFate: "Re-melting, re-alloying, or cullet remelting",
     typicalSetting: "Commercial & municipal recovery",
   },
   {
+    num: "04",
     key: "transformation",
     backboneFate: "Solvolytic or catalytic depolymerization to monomers",
     typicalSetting: "Industrial chemical recycling / pilot",
   },
   {
+    num: "05",
     key: "degradation",
     backboneFate: "Unintended molar-mass loss (UV, moisture, oxidation)",
     typicalSetting: "Environmental weathering / aging",
   },
   {
+    num: "06",
     key: "decomposition",
-    backboneFate: "Thermal/chemical cleavage into smaller molecules or char",
+    backboneFate: "Thermal or chemical cleavage into smaller molecules or char",
     typicalSetting: "Pyrolysis, biogas, or thermal breakdown",
+  },
+];
+
+const CAPABILITIES = [
+  {
+    num: "I",
+    title: "Engineering Matrix",
+    href: "/engineering",
+    desc: "Screen materials by real density and thermal ranges, rank catalog substitutes with explicit deltas, and inspect cradle-to-gate LCI boundaries.",
+  },
+  {
+    num: "II",
+    title: "Pathway Graphs",
+    href: "/transformations",
+    desc: "Explore 28 documented transformation routes with interactive flow diagrams, mobile list views, and standalone SVG/PNG export.",
+  },
+  {
+    num: "III",
+    title: "Research Assistant",
+    href: "/assistant",
+    desc: "Query curated scientific records using deterministic retrieval, linked citations, missing-data reporting, and Markdown/JSON report export.",
+  },
+  {
+    num: "IV",
+    title: "Scientific Methodology",
+    href: "/methodology",
+    desc: "Inspect our 6-tier evidence classification, external data adapters, zero-cost policy, and review-gated correction draft builder.",
   },
 ];
 
@@ -99,57 +133,77 @@ export default function HomePage() {
   }, [loadDiscoverData]);
 
   return (
-    <div className="space-y-12 pb-8 lg:space-y-16">
-      {/* 1. Hero with integrated search bar and single primary CTA */}
+    <div className="bg-canvas text-ink">
+      {/* Full-Bleed Editorial Hero */}
       <MatterxEntryExperience />
 
-      {/* 2. Featured Material Dossiers (1-click access) */}
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-brand-fg">
-              Featured Dossiers
-            </p>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
-              Jump straight into a material profile
-            </h2>
-          </div>
-          <Link
-            href="/explorer"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-fg transition-colors hover:text-brand-hover"
-          >
-            View all 35 materials <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        {error && <ErrorState message={error} onRetry={loadDiscoverData} />}
-
-        {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-44 w-full" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((mat) => (
-              <MaterialCard key={mat.id} material={mat} />
-            ))}
-          </div>
-        )}
-
-        {recentMaterials.length > 0 && (
-          <div className="rounded-[8px] border border-line bg-surface p-4">
-            <div className="mb-2.5 flex items-center gap-2 text-xs font-medium text-ink-secondary">
-              <Clock className="h-3.5 w-3.5 text-brand-fg" />
-              <span>Recently viewed in this browser</span>
+      {/* Hairline Index Telemetry Strip — Zero Card Boxes */}
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-2 divide-x divide-line px-4 sm:grid-cols-4 sm:px-6 lg:px-10">
+          {[
+            { value: "35", label: "Curated Dossiers" },
+            { value: "28", label: "Transformation Routes" },
+            { value: "23", label: "Attributed Sources" },
+            { value: "06", label: "Process Mechanisms" },
+          ].map((stat) => (
+            <div key={stat.label} className="px-4 py-6 first:pl-0 sm:px-6">
+              <div className="font-mono text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                {stat.value}
+              </div>
+              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                {stat.label}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+          ))}
+        </div>
+      </section>
+
+      {/* 01 / Featured Dossiers */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+                01 / Featured Dossiers
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">
+                Core materials <span className="font-serif font-normal italic text-ink-secondary">in focus</span>
+              </h2>
+            </div>
+            <Link
+              href="/explorer"
+              className="inline-flex items-center gap-1.5 border-b border-brand pb-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-brand-fg transition-colors hover:text-brand-hover"
+            >
+              View all 35 materials <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+
+          {error && <ErrorState message={error} onRetry={loadDiscoverData} />}
+
+          {loading ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-44 w-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((mat) => (
+                <MaterialCard key={mat.id} material={mat} />
+              ))}
+            </div>
+          )}
+
+          {recentMaterials.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-muted">
+                <Clock className="h-3.5 w-3.5 text-brand-fg" /> Recently viewed:
+              </span>
               {recentMaterials.slice(0, 5).map((item) => (
                 <Link
                   key={item.slug}
                   href={`/materials/${item.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-line bg-canvas px-2.5 py-1 text-xs text-ink-secondary transition-colors hover:border-brand/50 hover:text-ink"
+                  className="inline-flex items-center gap-1.5 border-b border-line-strong pb-0.5 text-xs text-ink-secondary hover:border-brand hover:text-brand-fg"
                 >
                   <span>{item.name}</span>
                   {item.chemical_formula && (
@@ -160,106 +214,156 @@ export default function HomePage() {
                 </Link>
               ))}
             </div>
-          </div>
-        )}
-      </section>
-
-      {/* 3. Browse by Scientific Class */}
-      <section className="space-y-5">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-brand-fg">
-            Taxonomy
-          </p>
-          <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
-            Browse by scientific class
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {loading
-            ? Array.from({ length: 8 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-16 w-full" />
-              ))
-            : categories.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/explorer?category=${encodeURIComponent(cat.slug)}`}
-                  className="group flex items-center justify-between gap-2 rounded-[8px] border border-line bg-surface px-4 py-3 transition-colors duration-150 hover:border-brand/50 hover:bg-subtle/60"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <CategoryIcon
-                      name={cat.icon_name || "Layers"}
-                      className="h-4 w-4 shrink-0 text-brand-fg"
-                    />
-                    <span className="truncate text-xs font-medium text-ink group-hover:text-brand-fg">
-                      {cat.name}
-                    </span>
-                  </div>
-                  <span className="shrink-0 font-mono text-[11px] text-ink-muted">
-                    {cat.material_count}
-                  </span>
-                </Link>
-              ))}
+          )}
         </div>
       </section>
 
-      {/* 4. Six Transformation Mechanisms (compact, mobile-safe) */}
-      <section id="about" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* 02 / Scientific Taxonomy — Hairline Ledger Grid */}
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-warning-fg">
-              Process Discipline
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+              02 / Scientific Taxonomy
             </p>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
-              Six distinct transformation mechanisms
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">
+              Browse by <span className="font-serif font-normal italic text-ink-secondary">material class</span>
             </h2>
           </div>
-          <Link
-            href="/transformations"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-fg transition-colors hover:text-brand-hover"
-          >
-            Open pathway graphs <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {PROCESS_TAXONOMY_ROWS.map((row) => {
-            const meta = PROCESS_CATEGORY_META[row.key];
-            return (
-              <Link
-                key={row.key}
-                href={`/transformations?process_category=${row.key}`}
-                className="flex flex-col gap-2 rounded-[8px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-brand/45"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Badge className={meta.colorClass}>{meta.label}</Badge>
-                  <ArrowRight className="h-3.5 w-3.5 text-ink-muted" />
-                </div>
-                <p className="text-xs font-medium text-ink">{row.backboneFate}</p>
-                <p className="text-[11px] text-ink-muted">{row.typicalSetting}</p>
-              </Link>
-            );
-          })}
+          <div className="grid grid-cols-1 border-l border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+            {loading
+              ? Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="border-b border-r border-line p-5">
+                    <Skeleton className="h-6 w-full" />
+                  </div>
+                ))
+              : categories.map((cat) => (
+                  <Link
+                    key={cat.slug}
+                    href={`/explorer?category=${encodeURIComponent(cat.slug)}`}
+                    className="group flex items-center justify-between gap-3 border-b border-r border-line bg-surface px-5 py-4 transition-colors duration-150 hover:bg-subtle/60"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <CategoryIcon
+                        name={cat.icon_name || "Layers"}
+                        className="h-4 w-4 shrink-0 text-brand-fg"
+                      />
+                      <span className="truncate text-xs font-medium text-ink group-hover:text-brand-fg">
+                        {cat.name}
+                      </span>
+                    </div>
+                    <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+                      {String(cat.material_count).padStart(2, "0")}
+                    </span>
+                  </Link>
+                ))}
+          </div>
         </div>
       </section>
 
-      {/* 5. Concise FAQ & Non-Operational Safety Scope */}
-      <section id="faq" className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-3 lg:col-span-4">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-brand-fg">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Scope &amp; Evidence</span>
+      {/* 03 / Process Discipline — Editorial Numbered Rows */}
+      <section id="about" className="border-b border-line">
+        <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-warning-fg">
+                03 / Process Discipline
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">
+                Six distinct <span className="font-serif font-normal italic text-ink-secondary">mechanistic classes</span>
+              </h2>
+            </div>
+            <Link
+              href="/transformations"
+              className="inline-flex items-center gap-1.5 border-b border-line-strong pb-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-secondary transition-colors hover:border-brand hover:text-brand-fg"
+            >
+              Open pathway graphs <ArrowRight className="h-3 w-3" />
+            </Link>
           </div>
-          <h2 className="font-display text-xl font-bold tracking-tight text-ink">
-            Questions &amp; limits
+
+          <div className="divide-y divide-line border-y border-line">
+            {PROCESS_TAXONOMY_ROWS.map((row) => {
+              const meta = PROCESS_CATEGORY_META[row.key];
+              return (
+                <Link
+                  key={row.key}
+                  href={`/transformations?process_category=${row.key}`}
+                  className="group grid grid-cols-1 gap-2 py-4 transition-colors duration-150 hover:bg-surface/80 sm:grid-cols-12 sm:items-center sm:gap-4 sm:px-2"
+                >
+                  <span className="font-mono text-xs text-ink-muted sm:col-span-1">{row.num}</span>
+                  <span className="font-display text-sm font-semibold text-ink group-hover:text-brand-fg sm:col-span-3">
+                    {meta.label}
+                  </span>
+                  <span className="text-xs text-ink-secondary sm:col-span-5">{row.backboneFate}</span>
+                  <span className="flex items-center justify-between gap-2 text-[11px] text-ink-muted sm:col-span-3 sm:justify-end">
+                    <span className="truncate">{row.typicalSetting}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-brand-fg" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 04 / Platform Capabilities — Editorial 4-Column Band */}
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
+          <div>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+              04 / Platform Capabilities
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">
+              Research instruments <span className="font-serif font-normal italic text-ink-secondary">built on evidence</span>
+            </h2>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {CAPABILITIES.map((cap) => (
+              <Link
+                key={cap.href}
+                href={cap.href}
+                className="group flex flex-col justify-between border-t border-line-strong pt-5 transition-colors hover:border-brand"
+              >
+                <div className="space-y-2.5">
+                  <div className="font-serif text-lg italic text-brand-fg">{cap.num}.</div>
+                  <h3 className="font-display text-base font-semibold text-ink group-hover:text-brand-fg">
+                    {cap.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-ink-muted">{cap.desc}</p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-brand-fg">
+                  Open <ArrowRight className="h-3 w-3" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 05 / Scope, Evidence & FAQ */}
+      <section id="faq" className="mx-auto grid max-w-[1400px] gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-10">
+        <div className="space-y-3 lg:col-span-4">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>05 / Scope &amp; Evidence</span>
+          </div>
+          <h2 className="font-display text-2xl font-bold tracking-[-0.03em] text-ink">
+            Limits &amp; <span className="font-serif font-normal italic text-ink-secondary">methodology</span>
           </h2>
           <p className="text-xs leading-relaxed text-ink-muted">
             MATTERX separates verified quantitative records from illustrative pathways and blocks
             unsafe procedural requests.
           </p>
+          <Link
+            href="/methodology"
+            className="inline-flex items-center gap-1.5 pt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-brand-fg hover:underline"
+          >
+            Read full methodology <ArrowRight className="h-3 w-3" />
+          </Link>
         </div>
 
-        <div className="divide-y divide-line overflow-hidden rounded-[8px] border border-line bg-surface lg:col-span-8">
+        <div className="divide-y divide-line border-y border-line lg:col-span-8">
           {FAQ_ITEMS.map((item, idx) => {
             const open = openFaq === idx;
             return (
@@ -268,7 +372,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => setOpenFaq(open ? null : idx)}
                   aria-expanded={open}
-                  className="flex min-h-[48px] w-full items-center justify-between gap-4 px-5 py-3.5 text-left text-sm font-medium text-ink transition-colors hover:bg-subtle/50"
+                  className="flex min-h-[54px] w-full items-center justify-between gap-4 py-4 text-left text-sm font-medium text-ink transition-colors hover:text-brand-fg"
                 >
                   <span>{item.q}</span>
                   <ChevronDown
@@ -278,7 +382,7 @@ export default function HomePage() {
                   />
                 </button>
                 {open && (
-                  <div className="px-5 pb-4 text-xs leading-relaxed text-ink-secondary">
+                  <div className="max-w-2xl pb-5 text-xs leading-relaxed text-ink-secondary">
                     {item.a}
                   </div>
                 )}
