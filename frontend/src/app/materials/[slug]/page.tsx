@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/layout/AuthProvider";
 import { MaterialCompositionChart } from "@/components/materials/MaterialCompositionChart";
+import { MaterialRelationshipGraph } from "@/components/materials/MaterialRelationshipGraph";
 import { MaterialSpecimenVisual } from "@/components/materials/MaterialSpecimenVisual";
 import { ScientificMetricCard } from "@/components/materials/ScientificMetricCard";
 import { formatPropertyValue } from "@/lib/units";
@@ -895,6 +896,11 @@ export default function MaterialDetailPage() {
               Browse {material.category_name} →
             </Link>
           </div>
+          <MaterialRelationshipGraph
+            centerName={material.name}
+            centerSlug={material.slug}
+            related={relatedMaterials}
+          />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {relatedMaterials.map((rel) => (
               <Link

@@ -228,18 +228,60 @@ export function TransformationGraph({
     URL.revokeObjectURL(url);
   }, [route]);
 
+  const handleExportPng = React.useCallback(() => {
+    const svg = buildStandalonePathwaySvg(route);
+    const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        const pngUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = pngUrl;
+        link.download = `${route.slug}-pathway.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  }, [route]);
+
   return (
     <div className="relative h-[340px] w-full overflow-hidden rounded-lg border border-line bg-canvas sm:h-[440px]">
-      <button
-        type="button"
-        onClick={handleExportSvg}
-        className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-md border border-line bg-surface/95 px-2.5 py-1.5 text-[11px] font-medium text-ink shadow-sm transition-colors hover:border-brand/50 hover:text-brand-fg"
-        title="Download standalone SVG diagram"
-        aria-label="Download pathway diagram as SVG"
-      >
-        <Download className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Export SVG</span>
-      </button>
+      <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={handleExportSvg}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface/95 px-2.5 py-1.5 text-[11px] font-medium text-ink shadow-sm transition-colors hover:border-brand/50 hover:text-brand-fg"
+          title="Download standalone SVG diagram"
+          aria-label="Download pathway diagram as SVG"
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">SVG</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleExportPng}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface/95 px-2.5 py-1.5 text-[11px] font-medium text-ink shadow-sm transition-colors hover:border-brand/50 hover:text-brand-fg"
+          title="Download high-resolution PNG diagram"
+          aria-label="Download pathway diagram as PNG"
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">PNG</span>
+        </button>
+      </div>
       <ReactFlow
         key={route.id}
         nodes={nodes}
