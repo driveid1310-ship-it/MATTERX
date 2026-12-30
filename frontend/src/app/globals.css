@@ -253,3 +253,59 @@ html.light {
 .react-flow__attribution a:hover {
   color: var(--text-primary) !important;
 }
+
+/* Print-friendly scientific dossier output (independent of active dark/light theme) */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  :root,
+  html.dark,
+  html.light {
+    color-scheme: light !important;
+    --bg-canvas: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-subtle: #f4f6f9 !important;
+    --text-primary: #11161c !important;
+    --text-secondary: #334155 !important;
+    --text-muted: #556270 !important;
+    --border-default: #cbd5e1 !important;
+    --border-strong: #94a3b8 !important;
+    --accent-primary: #0f766e !important;
+    --accent-primary-fg: #0f766e !important;
+    --accent-primary-soft: #e6f4f1 !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #11161c !important;
+    font-size: 11pt !important;
+  }
+
+  header,
+  aside,
+  footer,
+  .print-hidden,
+  [role="tablist"],
+  button {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .shadow-panel,
+  .shadow-elevated {
+    box-shadow: none !important;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+}

@@ -29,17 +29,11 @@ export default function ScannerPage() {
   const [analyzing, setAnalyzing] = React.useState(false);
   const [result, setResult] = React.useState<ScannerAnalyzeResponse | null>(null);
   const [manualQuery, setManualQuery] = React.useState("");
+  const [isDragging, setIsDragging] = React.useState(false);
 
-  React.useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const validateAndSelectFile = (file: File | undefined) => {
     setValidationError(null);
     setResult(null);
-    const file = e.target.files?.[0];
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -59,6 +53,30 @@ export default function ScannerPage() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  React.useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    validateAndSelectFile(e.target.files?.[0]);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    validateAndSelectFile(e.dataTransfer.files?.[0]);
+  };
+
+  const handleClearFile = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setResult(null);
+    setValidationError(null);
   };
 
   const handleAnalyze = async () => {
@@ -107,17 +125,29 @@ export default function ScannerPage() {
             <CardTitle>Image Upload &amp; Validation</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <label className="group flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-subtle/40 p-8 text-center transition-colors hover:border-brand hover:bg-brand-soft/45">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-brand/20 bg-brand-soft text-brand-fg transition-transform group-hover:-translate-y-1">
-                <UploadCloud className="h-7 w-7" />
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`group flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-[8px] border-2 border-dashed p-8 text-center transition-colors duration-150 ${
+                isDragging
+                  ? "border-brand bg-brand-soft/60"
+                  : "border-line-strong bg-canvas hover:border-brand hover:bg-brand-soft/30"
+              }`}
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-[8px] border border-brand/25 bg-brand-soft text-brand-fg transition-transform duration-150 group-hover:-translate-y-0.5">
+                <UploadCloud className="h-6 w-6" />
               </span>
               <div className="text-sm font-medium text-ink">
-                Select material image (JPEG, PNG, WEBP, GIF — max {MAX_MB} MB)
+                Drag &amp; drop or select a material image
               </div>
               <div className="text-xs text-ink-muted">
                 {selectedFile
                   ? `${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
-                  : "Click to choose an image file from your device"}
+                  : `Supported: JPEG, PNG, WEBP, GIF — max ${MAX_MB} MB`}
               </div>
               <input
                 type="file"
@@ -140,7 +170,10 @@ export default function ScannerPage() {
                     className="max-h-72 w-full object-contain"
                   />
                 </div>
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Button variant="ghost" size="sm" onClick={handleClearFile} disabled={analyzing}>
+                    Remove Image
+                  </Button>
                   <Button onClick={handleAnalyze} disabled={analyzing}>
                     <Camera className="h-4 w-4" />
                     {analyzing ? "Validating & Checking Provider..." : "Analyze Uploaded Image"}
@@ -216,7 +249,7 @@ export default function ScannerPage() {
                   onChange={(e) => setManualQuery(e.target.value)}
                   placeholder="e.g. PET, PVC, Copper, Battery..."
                 />
-                <Button type="submit" size="md">
+                <Button type="submit" size="md" aria-label="Search materials manually">
                   <Search className="h-4 w-4" />
                 </Button>
               </form>

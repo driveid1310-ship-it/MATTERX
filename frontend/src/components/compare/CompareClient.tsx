@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Bar,
   BarChart,
@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Check, GitCompareArrows } from "lucide-react";
+import { Check, ChevronDown, GitCompareArrows, Link2 } from "lucide-react";
 import { matterxApi } from "@/lib/api";
 import { formatUnit } from "@/lib/units";
 import {
@@ -42,8 +42,12 @@ const MATURITY_SCORE: Record<MaturityLevel, number> = {
 };
 
 export function CompareClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const presetParam = searchParams.get("routes");
+  const [selectorOpen, setSelectorOpen] = React.useState(false);
+  const [onlyDiffs, setOnlyDiffs] = React.useState(false);
+  const [copiedLink, setCopiedLink] = React.useState(false);
 
   const [allRoutes, setAllRoutes] = React.useState<TransformationRouteSummary[]>([]);
   const [selectedSlugs, setSelectedSlugs] = React.useState<string[]>([
@@ -99,8 +103,32 @@ export function CompareClient() {
   React.useEffect(() => {
     if (selectedSlugs.length >= 2) {
       runComparison(selectedSlugs);
+      const sp = new URLSearchParams();
+      sp.set("routes", selectedSlugs.join(","));
+      router.replace(`/compare?${sp.toString()}`, { scroll: false });
     }
-  }, [selectedSlugs, runComparison]);
+  }, [selectedSlugs, runComparison, router]);
+
+  const handleCopyShareLink = async () => {
+    try {
+      const url = `${window.location.origin}/compare?routes=${encodeURIComponent(selectedSlugs.join(","))}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Ignore clipboard failures in restricted contexts
+    }
+  };
+
+  const differsBy = (getter: (r: TransformationRouteDetail) => string) => {
+    if (compared.length < 2) return false;
+    return new Set(compared.map(getter)).size > 1;
+  };
+  const procDiffers = differsBy((r) => r.process_category);
+  const maturityDiffers = differsBy((r) => r.maturity_level);
+  const scaleDiffers = differsBy((r) => r.scale_suitability);
+  const safetyDiffers = differsBy((r) => r.safety_classification);
+  const evidenceDiffers = differsBy((r) => r.evidence_basis);
 
   const toggleRoute = (slug: string) => {
     setSelectedSlugs((prev) => {
@@ -138,6 +166,17 @@ export function CompareClient() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={handleCopyShareLink}>
+            {copiedLink ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-brand-fg" /> Link Copied
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5" /> Share Comparison
+              </>
+            )}
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -166,12 +205,21 @@ export function CompareClient() {
         </div>
       </div>
 
-      {/* Route Selection Pills */}
+      {/* Route Selection Pills (collapsible on mobile so comparison appears immediately) */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex items-center justify-between gap-2">
           <CardTitle>Select 2 to 4 Pathways ({selectedSlugs.length} selected)</CardTitle>
+          <button
+            type="button"
+            onClick={() => setSelectorOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1 rounded-[6px] border border-line bg-canvas px-2.5 py-1 text-xs font-medium text-ink-secondary md:hidden"
+            aria-expanded={selectorOpen}
+          >
+            {selectorOpen ? "Hide list" : "Change pathways"}
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${selectorOpen ? "rotate-180" : ""}`} />
+          </button>
         </CardHeader>
-        <CardContent>
+        <CardContent className={selectorOpen ? "block" : "hidden md:block"}>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {allRoutes.map((r) => {
               const active = selectedSlugs.includes(r.slug);
@@ -279,11 +327,26 @@ export function CompareClient() {
 
           {/* Side-by-Side Comparison Matrix */}
           <Card>
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle>Side-by-Side Comparison Matrix</CardTitle>
+              <div className="flex items-center gap-3 text-xs">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-ink-secondary">
+                  <input
+                    type="checkbox"
+                    checked={onlyDiffs}
+                    onChange={(e) => setOnlyDiffs(e.target.checked)}
+                    className="h-3.5 w-3.5"
+                  />
+                  Highlight differences only
+                </label>
+                <span className="font-mono text-[10px] text-ink-muted sm:hidden">Swipe table →</span>
+              </div>
+            </CardHeader>
             <CardContent className="overflow-x-auto p-0">
               <table className="w-full min-w-[780px] text-left text-xs">
-                <thead>
-                  <tr className="border-b border-line bg-subtle/80">
-                    <th className="w-44 p-4 font-semibold text-ink-muted">Dimension</th>
+                <thead className="sticky top-0 z-10">
+                  <tr className="border-b border-line bg-surface">
+                    <th className="w-48 p-4 font-semibold text-ink-muted">Dimension</th>
                     {compared.map((r) => (
                       <th key={r.id} className="p-4 align-top">
                         <Link
@@ -300,8 +363,12 @@ export function CompareClient() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  <tr>
-                    <td className="p-4 font-medium text-ink-muted">Process Category</td>
+                  {(!onlyDiffs || procDiffers) && (
+                  <tr className={procDiffers ? "bg-brand-soft/30" : ""}>
+                    <td className="p-4 font-medium text-ink-muted">
+                      <span>Process Category</span>
+                      {procDiffers && <Badge variant="teal" className="ml-2">Differs</Badge>}
+                    </td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4">
                         <span
@@ -314,24 +381,39 @@ export function CompareClient() {
                       </td>
                     ))}
                   </tr>
-                  <tr>
-                    <td className="p-4 font-medium text-ink-muted">Technology Maturity</td>
+                  )}
+                  {(!onlyDiffs || maturityDiffers) && (
+                  <tr className={maturityDiffers ? "bg-brand-soft/30" : ""}>
+                    <td className="p-4 font-medium text-ink-muted">
+                      <span>Technology Maturity</span>
+                      {maturityDiffers && <Badge variant="teal" className="ml-2">Differs</Badge>}
+                    </td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 text-ink">
                         {MATURITY_LABELS[r.maturity_level]}
                       </td>
                     ))}
                   </tr>
-                  <tr>
-                    <td className="p-4 font-medium text-ink-muted">Industrial vs. Lab Suitability</td>
+                  )}
+                  {(!onlyDiffs || scaleDiffers) && (
+                  <tr className={scaleDiffers ? "bg-brand-soft/30" : ""}>
+                    <td className="p-4 font-medium text-ink-muted">
+                      <span>Industrial vs. Lab Suitability</span>
+                      {scaleDiffers && <Badge variant="teal" className="ml-2">Differs</Badge>}
+                    </td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 capitalize text-ink">
                         {r.scale_suitability.replace(/_/g, " ")}
                       </td>
                     ))}
                   </tr>
-                  <tr>
-                    <td className="p-4 font-medium text-ink-muted">Safety Classification</td>
+                  )}
+                  {(!onlyDiffs || safetyDiffers) && (
+                  <tr className={safetyDiffers ? "bg-brand-soft/30" : ""}>
+                    <td className="p-4 font-medium text-ink-muted">
+                      <span>Safety Classification</span>
+                      {safetyDiffers && <Badge variant="warning" className="ml-2">Differs</Badge>}
+                    </td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4">
                         <span
@@ -344,6 +426,8 @@ export function CompareClient() {
                       </td>
                     ))}
                   </tr>
+                  )}
+                  {!onlyDiffs && (
                   <tr>
                     <td className="p-4 font-medium text-ink-muted">Input Requirements</td>
                     {compared.map((r) => (
@@ -357,19 +441,23 @@ export function CompareClient() {
                       </td>
                     ))}
                   </tr>
+                  )}
+                  {!onlyDiffs && (
                   <tr>
                     <td className="p-4 font-medium text-ink-muted">Output Products</td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 align-top text-ink-secondary">
                         {r.outputs.map((o) => (
                           <div key={o.id} className="mb-2 last:mb-0">
-                            <div className="font-medium text-emerald-700 dark:text-emerald-300">{o.output_name}</div>
+                            <div className="font-medium text-brand-fg">{o.output_name}</div>
                             <div className="text-[11px] text-ink-muted">{o.quality_grade}</div>
                           </div>
                         ))}
                       </td>
                     ))}
                   </tr>
+                  )}
+                  {!onlyDiffs && (
                   <tr>
                     <td className="p-4 font-medium text-ink-muted">Energy &amp; Environmental Notes</td>
                     {compared.map((r) => (
@@ -381,9 +469,9 @@ export function CompareClient() {
                           </div>
                         ) : (
                           r.environmental_metrics.map((em) => (
-                            <div key={em.id} className="mt-2 rounded border border-line bg-subtle/40 p-2 text-[11px] text-ink-muted">
+                            <div key={em.id} className="mt-2 rounded-[6px] border border-line bg-canvas p-2 text-[11px] text-ink-muted">
                               {em.is_verified_quantitative && em.value_numeric !== null && em.value_numeric !== undefined && (
-                                <div className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                                <div className="font-mono font-semibold text-brand-fg">
                                   {em.value_numeric} {formatUnit(em.unit)}
                                 </div>
                               )}
@@ -398,6 +486,8 @@ export function CompareClient() {
                       </td>
                     ))}
                   </tr>
+                  )}
+                  {!onlyDiffs && (
                   <tr>
                     <td className="p-4 font-medium text-ink-muted">Limitations</td>
                     {compared.map((r) => (
@@ -406,8 +496,13 @@ export function CompareClient() {
                       </td>
                     ))}
                   </tr>
-                  <tr>
-                    <td className="p-4 font-medium text-ink-muted">Evidence Basis &amp; Sources</td>
+                  )}
+                  {(!onlyDiffs || evidenceDiffers) && (
+                  <tr className={evidenceDiffers ? "bg-brand-soft/30" : ""}>
+                    <td className="p-4 font-medium text-ink-muted">
+                      <span>Evidence Basis &amp; Sources</span>
+                      {evidenceDiffers && <Badge variant="teal" className="ml-2">Differs</Badge>}
+                    </td>
                     {compared.map((r) => (
                       <td key={r.id} className="p-4 align-top space-y-1.5">
                         <div>
@@ -432,6 +527,7 @@ export function CompareClient() {
                       </td>
                     ))}
                   </tr>
+                  )}
                 </tbody>
               </table>
             </CardContent>

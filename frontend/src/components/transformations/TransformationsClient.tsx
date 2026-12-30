@@ -4,11 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  ArrowDown,
   Bookmark,
   BookmarkCheck,
   ExternalLink,
   GitCompareArrows,
   Info,
+  List,
+  Network,
   ShieldAlert,
 } from "lucide-react";
 import { useAuth } from "@/components/layout/AuthProvider";
@@ -25,6 +28,7 @@ import {
   CardTitle,
   EmptyState,
   ErrorState,
+  GlossaryTooltip,
   LoadingPanel,
   SafetyBanner,
   Select,
@@ -37,6 +41,14 @@ import {
   SAFETY_CLASS_META,
 } from "@/lib/constants";
 import type { TransformationRouteDetail, TransformationRouteSummary } from "@/lib/types";
+
+const MATURITY_ORDER: Record<string, number> = {
+  commercial: 5,
+  industrial: 4,
+  emerging: 3,
+  laboratory: 2,
+  conceptual: 1,
+};
 
 export function TransformationsClient() {
   const searchParams = useSearchParams();
@@ -61,6 +73,20 @@ export function TransformationsClient() {
   const [saved, setSaved] = React.useState(false);
   const [savingRoute, setSavingRoute] = React.useState(false);
   const [routeSaveError, setRouteSaveError] = React.useState<string | null>(null);
+  const [sortBy, setSortBy] = React.useState<"title" | "maturity" | "category">("title");
+  const [displayMode, setDisplayMode] = React.useState<"graph" | "list">("graph");
+
+  const sortedRoutes = React.useMemo(() => {
+    const copy = [...routes];
+    if (sortBy === "maturity") {
+      copy.sort((a, b) => (MATURITY_ORDER[b.maturity_level] || 0) - (MATURITY_ORDER[a.maturity_level] || 0));
+    } else if (sortBy === "category") {
+      copy.sort((a, b) => a.process_category.localeCompare(b.process_category) || a.title.localeCompare(b.title));
+    } else {
+      copy.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return copy;
+  }, [routes, sortBy]);
 
   React.useEffect(() => {
     setMaterialFilter(initialMaterial);
@@ -200,8 +226,8 @@ export function TransformationsClient() {
       </div>
 
       {/* Filters & Route Selector */}
-      <div className="grid gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-elevated md:grid-cols-12 sm:p-5">
-        <div className="md:col-span-5">
+      <div className="grid gap-3 rounded-[8px] border border-line bg-surface p-4 shadow-panel md:grid-cols-12 sm:p-5">
+        <div className="md:col-span-4">
           <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Select Transformation Pathway
           </label>
@@ -209,9 +235,9 @@ export function TransformationsClient() {
             aria-label="Select transformation route"
             value={selectedSlug}
             onChange={(e) => setSelectedSlug(e.target.value)}
-            disabled={loadingList || routes.length === 0}
+            disabled={loadingList || sortedRoutes.length === 0}
           >
-            {routes.map((r) => (
+            {sortedRoutes.map((r) => (
               <option key={r.id} value={r.slug}>
                 {r.title} ({r.process_category})
               </option>
@@ -219,7 +245,7 @@ export function TransformationsClient() {
           </Select>
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-3">
           <label className="mb-1 block text-[11px] font-medium text-ink-muted">
             Process Category Filter
           </label>
@@ -259,6 +285,21 @@ export function TransformationsClient() {
                 {mat.name}
               </option>
             ))}
+          </Select>
+        </div>
+
+        <div className="md:col-span-2">
+          <label className="mb-1 block text-[11px] font-medium text-ink-muted">
+            Sort Pathways
+          </label>
+          <Select
+            aria-label="Sort transformation routes"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as "title" | "maturity" | "category")}
+          >
+            <option value="title">Title (A–Z)</option>
+            <option value="maturity">Maturity (High–Low)</option>
+            <option value="category">Mechanism</option>
           </Select>
         </div>
 
@@ -428,17 +469,98 @@ export function TransformationsClient() {
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="space-y-2 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                <span>Click any node or edge on the React Flow canvas to inspect scientific details.</span>
-                <div className="flex items-center gap-3">
+                <div className="inline-flex items-center gap-1 rounded-[8px] border border-line bg-surface p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setDisplayMode("graph")}
+                    aria-pressed={displayMode === "graph"}
+                    className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      displayMode === "graph"
+                        ? "bg-brand-soft text-brand-fg"
+                        : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    <Network className="h-3.5 w-3.5" /> Graph
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDisplayMode("list")}
+                    aria-pressed={displayMode === "list"}
+                    className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      displayMode === "list"
+                        ? "bg-brand-soft text-brand-fg"
+                        : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" /> List
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 text-[11px]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-0.5 w-4 bg-brand" /> Documented / Industrial
+                    <span className="h-2.5 w-2.5 rounded-sm border border-sky-500/60 bg-sky-500/20" /> Input
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-0.5 w-4 border-t-2 border-dashed border-amber-600 dark:border-amber-400" /> Illustrative
+                    <span className="h-2.5 w-2.5 rounded-sm border border-brand/70 bg-brand-soft" /> Process
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm border border-warning/60 bg-warning-soft" /> Intermediate
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm border border-emerald-500/60 bg-emerald-500/20" /> Output
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-0.5 w-4 border-t-2 border-dashed border-warning" />
+                    <GlossaryTooltip entryKey="illustrative-pathway" label="Illustrative" />
                   </span>
                 </div>
               </div>
-              <TransformationGraph route={routeDetail} onSelectItem={setInspected} />
+
+              {/* Graph view (desktop default; optional on mobile) */}
+              <div className={displayMode === "graph" ? "block" : "hidden"}>
+                <TransformationGraph route={routeDetail} onSelectItem={setInspected} />
+              </div>
+
+              {/* Vertical Stage-by-Stage List view (readable on mobile & desktop) */}
+              {displayMode === "list" && (
+                <div className="space-y-2 rounded-[8px] border border-line bg-surface p-4">
+                  {(routeDetail.graph_metadata?.nodes || []).map((n, idx, arr) => (
+                    <React.Fragment key={n.id}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInspected({
+                            kind: "node",
+                            title: n.label,
+                            subtitle: n.subtitle,
+                          })
+                        }
+                        className={`w-full rounded-[8px] border p-3.5 text-left transition-colors hover:border-brand/50 ${
+                          inspected?.kind === "node" && inspected?.title === n.label
+                            ? "border-brand bg-brand-soft"
+                            : "border-line bg-canvas"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                            Stage {idx + 1} · {n.type} · {n.category}
+                          </span>
+                          <Badge>{n.type}</Badge>
+                        </div>
+                        <div className="mt-1 font-display text-sm font-semibold text-ink">
+                          {n.label}
+                        </div>
+                        <div className="mt-0.5 text-xs text-ink-secondary">{n.subtitle}</div>
+                      </button>
+                      {idx < arr.length - 1 && (
+                        <div className="flex justify-center py-0.5 text-ink-muted">
+                          <ArrowDown className="h-4 w-4 text-brand-fg" />
+                        </div>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Card className="lg:col-span-4">
