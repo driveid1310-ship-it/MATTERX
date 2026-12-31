@@ -1,29 +1,23 @@
-# MATTERX — Session Handoff (Phase A Complete & Merged)
+# MATTERX — Session Handoff (Phase B Complete & Live)
 
-**Updated:** 2026-12-31T10:41:00+05:30 (`2026-12-31T05:11:00Z`)  
-**Status:** **PHASE A COMPLETE** — PR #32 (`875ec7b`) and PR #33 (`b49fd75`) squash-merged into `main` with all CI checks passing (`52905307825` & `52906306733`).
+**Updated:** 2026-12-31T10:53:00+05:30 (`2026-12-31T05:23:00Z`)  
+**Status:** **PHASE B COMPLETE & LIVE** — PR #34 (`da26522`) squash-merged into `main`, auto-seeded into Neon PostgreSQL on Render, and deployed on Vercel (`https://matterx.vercel.app`).
 
-## 1. Phase A Commits Merged to `main`
-- **PR #32 → `875ec7b`** (`fix(phase-a): composites slug, ruff I001, and 4 UI polish fixes`):
-  - Fixed P0 `MolecularCanvas.tsx:68` slug `composites-laminates` → `composites`.
-  - Fixed P1 Ruff `I001` import sorting in `backend/alembic/versions/0003_google_oauth.py` (`ruff check backend`: `All checks passed!`).
-  - Fixed P2 IUPAC wrapping on `/materials/[slug]` (`Poly(oxyethyleneoxyterephthaloyl)` single-line cleanly).
-  - Fixed P2 single-line adapter status badges on `/assistant` (`shrink-0 whitespace-nowrap`).
-  - Upgraded shared `<Select>` in `frontend/src/components/ui/Input.tsx` and migrated `/engineering` raw `<select>` controls.
-  - Tightened desktop `Composites` hero motif scale (`0.84x`, offset right) and mobile scrim.
-- **PR #33 → `b49fd75`** (`fix(phase-a): remove double select carets & strengthen mobile hero scrim`):
-  - Added unlayered `select.matterx-select` CSS (`appearance: none !important`), inline `appearance: none`, and `py-0 leading-none`.
-  - Strengthened mobile hero scrim to `bg-canvas/85 backdrop-blur-[2px]` below `lg` while keeping desktop open on the right.
+## 1. Verified Production State (`da26522`)
+- **Materials:** **45** (`+10` new: `pla`, `pmma`, `ptfe`, `peek`, `epoxy-resin`, `silicone-pdms`, `titanium-ti-6al-4v`, `gfrp`, `bamboo`, `graphite-anode`).
+- **Transformation Routes:** **42** (`+14` new; **38/45** materials routed; **9/11** originally unrouted materials now covered; **7** intentionally unrouted including pure chemical reagents `ethylene-glycol` & `sodium-hydroxide`).
+- **Sources:** **30** (`17` peer-reviewed experimental, `8` secondary reference, `3` technical documentation, `2` government/institutional).
+- **Properties:** **86** curated `MaterialProperty` records.
+- **Environmental Metrics:** **14** verified quantitative LCI entries (`+3`: PLA gross GHG, PLA NREU midpoint, mild-steel scrap-EAF CO2 intensity) and **45** qualitative observations.
+- **Products:** **22** (`+3`: `recycled-mma-monomer`, `secondary-mild-steel-billet`, `recycled-titanium-ingot`).
+- **Schema Migrations:** **0 new migrations** (reused existing 25 ORM models cleanly).
+- **Adapters & Caching:** `OpenLiteratureAdapter` now deduplicates via `deduplicate_literature_records()`; `/api/v1/sources/adapters/{adapter}/search` caches successful lookups in `catalog_cache` (TTL 300s).
 
-## 2. Verified Tests & Live Browser QA
-- **Local:** `pytest backend/tests` (**99 passed, 1 warning**), `ruff check backend` (**All checks passed!**), `npm run typecheck` (**PASS**), `npm run lint` (**PASS**), `npm run build` (**12/12 pages built**).
-- **CI:** PR #32, PR #33, post-merge `875ec7b` (`52905307825`), and post-merge `b49fd75` (`52906306733`) all **`success`**.
-- **Live Browser QA (`https://matterx.vercel.app`, 1440×900 & 390×844, dark & light):**
-  - **PASS:** `Composites` tab → `/explorer?category=composites` (**2/2 composite materials**).
-  - **PASS:** `/materials/pet` IUPAC wrapping (no orphan `yl)`).
-  - **PASS:** `/assistant` adapter status badges single-line.
-  - **PASS:** Zero application JS errors, zero horizontal overflow across all visited routes.
-  - **Known remaining UI quirk:** On Chromium WebView (`final_step_86.png`), native `<select>` still displays its UA triangle `▼` alongside the custom chevron `⌄` with slightly high text alignment despite `appearance: none`; consider a lightweight custom listbox dropdown in a future polish pass (not a blocker for Phase B).
+## 2. Verification Evidence
+- **Local:** `ruff check backend` (**All checks passed!**), `pytest backend/tests` (**103 passed, 1 warning**), `npm run typecheck` / `npm run lint` / `npm run build` (**PASS**, 12/12 pages).
+- **PR #34 CI:** All 5 checks **PASS** (`Backend Tests, Ruff & PostgreSQL/pgvector Schema Check`, `Frontend Typecheck, ESLint, Build & Playwright E2E`, `Git Hygiene & Secret Checks`, `Vercel`, `Vercel Preview Comments`).
+- **Production Probes:** `/api/v1/health` (`45` materials, `42` routes), `/api/v1/sources/provenance-summary` (`30` sources, `86` properties, `14` quant LCI, `45` qualitative), and all sampled new material/route endpoints returned **HTTP 200**. Homepage live HTML serves `Index 001–045` and `View all 45 materials`.
+- **Policy flags unchanged:** `llm_configured: false`, `embedding_configured: false`, `vision_configured: false`, `redis_status: "not_configured"`, `demo_login_enabled: false`, `google_auth_enabled: false`.
 
 ## 3. Next Action
-Proceed to **Phase B** — Catalog, Provenance & Adapter Expansion (attributed public-domain/peer-reviewed materials, routes, and quantitative LCI metrics). See [MATTERX_COMPLETE_PROJECT_AUDIT.md](./MATTERX_COMPLETE_PROJECT_AUDIT.md).
+Proceed to **Phase C** (optional free-tier Redis, LLM/embeddings, and client-side scanner OCR readiness) or **Phase D** (PostgreSQL-backed research collections & moderation queue). See [MATTERX_COMPLETE_PROJECT_AUDIT.md](./MATTERX_COMPLETE_PROJECT_AUDIT.md).

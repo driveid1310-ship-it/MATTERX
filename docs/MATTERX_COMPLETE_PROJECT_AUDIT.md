@@ -292,3 +292,47 @@ Start with **Phase A (Quick Bugfix & Polish Pass)** — it is tiny, low-risk, an
 4. **Illustrative 3D motifs:** Homepage molecular canvas structures are conceptual geometric motifs, not experimentally verified atomic coordinates.
 5. **Free-tier operational limits:** Single-worker in-memory cache/rate-limit fallback (no Redis configured), Render free-tier cold starts, and no external LLM/vision keys configured in production.
 6. **Branch protection not enabled:** `main` currently accepts direct pushes without enforced required-check protection rules.
+
+
+---
+
+## 15. Phase B Completion Addendum (2026-12-31 — PR #34 `da26522`)
+
+Phase B expanded MATTERX's scientific intelligence and curated catalog with **zero Alembic schema migrations**, **zero fabricated DOIs/data**, and **zero paid APIs**.
+
+### Verified Production Counts (`https://matterx.vercel.app`)
+| Metric | Pre-Phase B | Post-Phase B (Verified Live) | Delta |
+|---|---:|---:|---:|
+| Curated Materials | 35 | **45** | +10 |
+| Transformation Routes | 28 | **42** | +14 |
+| Routed Materials | 24 | **38** | +14 (9/11 original gaps closed) |
+| Registered Sources | 23 | **30** | +7 |
+| Material Properties | — | **86** | exposed via API |
+| Verified Quantitative LCI Metrics | 11 | **14** | +3 |
+| Qualitative Environmental Observations | 30 | **45** | +15 |
+| Secondary Products | 19 | **22** | +3 |
+
+### Evidence Tier Breakdown (Live `/api/v1/sources/provenance-summary`)
+- `peer_reviewed_experimental`: **17**
+- `secondary_reference`: **8**
+- `technical_documentation`: **3**
+- `government_institutional`: **2**
+
+### Newly Added Materials (10)
+`pla`, `pmma`, `ptfe`, `peek`, `epoxy-resin`, `silicone-pdms`, `titanium-ti-6al-4v`, `gfrp`, `bamboo`, `graphite-anode`
+
+### Newly Added Transformation Routes (14)
+`mild-steel-eaf-remelting`, `natural-rubber-reclaiming-devulcanization`, `sbr-cryogenic-grinding-devulcanization`, `epdm-mechanical-grinding-reclaiming`, `borosilicate-glass-segregated-cullet`, `ceramic-crushed-aggregate-downcycling`, `nylon-textile-depolymerization-caprolactam`, `wood-cascading-chip-remanufacturing`, `hemp-fibre-retting-biocomposite`, `pla-industrial-composting-hydrolysis`, `pmma-thermal-depolymerization-mma`, `gfrp-mechanical-cement-coprocessing`, `titanium-var-remelting-recycling`, `epoxy-thermoset-solvolysis-lab`
+
+### Backend, Adapter & Frontend Upgrades
+- `OpenLiteratureAdapter`: deduplicates OpenAlex results using `deduplicate_literature_records()`.
+- `GET /api/v1/sources/adapters/{adapter_name}/search`: caches successful lookups in `catalog_cache` (TTL 300s).
+- `GET /api/v1/sources/provenance-summary`: adds `routed_materials_count`, `unrouted_materials_count`, and `material_property_count`.
+- Dynamic material/route/property counts surfaced on `/`, `/explorer`, `GlobalSearchModal`, and `/methodology`.
+- Added `backend/tests/test_phase_b_expansion.py`; updated unrouted-material safety UX contract test to pure reagent `ethylene-glycol`.
+
+### Verification Summary
+- Local: `ruff check backend` (**All checks passed!**), `pytest backend/tests` (**103 passed, 1 warning in 8.73s**), `npm run typecheck`, `npm run lint`, `npm run build` (**12/12 pages PASS**).
+- PR #34 CI: **5/5 checks PASS** (PostgreSQL 16 `pgvector`, Ruff, pytest, typecheck, ESLint, build, 12 Playwright E2E, hygiene, Vercel).
+- Production: Render auto-seeded Neon PostgreSQL (`45` materials, `42` routes, `30` sources, `86` properties, `14` quant LCI, `45` qualitative); sampled new endpoints (`pla`, `pmma`, `titanium-ti-6al-4v`, `gfrp`, `graphite-anode`, `mild-steel-eaf-remelting`, `pmma-thermal-depolymerization-mma`) all **HTTP 200**.
+- Phase B does **not** activate Redis, LLM, embedding, vision, Google OAuth, or DB-backed contribution moderation (reserved for Phases C & D).
