@@ -58,3 +58,20 @@ class RecentView(Base):
 
     user = relationship("User", back_populates="recent_views")
     material = relationship("Material")
+
+
+class ResearchCollection(Base):
+    __tablename__ = "research_collections"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    material_slugs_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    route_slugs_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="research_collections")

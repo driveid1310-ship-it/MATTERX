@@ -83,3 +83,27 @@ class DashboardSummaryOut(BaseModel):
     saved_routes: list[dict]
     recent_views: list[dict]
     search_history: list[SearchHistoryOut]
+
+
+class ResearchCollectionCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    notes: str | None = Field(default=None, max_length=4000)
+    material_slugs: list[str] = Field(default_factory=list, max_length=50)
+    route_slugs: list[str] = Field(default_factory=list, max_length=50)
+
+
+class ResearchCollectionUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    notes: str | None = Field(default=None, max_length=4000)
+    material_slugs: list[str] | None = Field(default=None, max_length=50)
+    route_slugs: list[str] | None = Field(default=None, max_length=50)
+
+
+class ResearchCollectionOut(BaseModel):
+    id: str
+    name: str
+    notes: str | None = None
+    material_slugs: list[str] = Field(default_factory=list)
+    route_slugs: list[str] = Field(default_factory=list)
+    created_at: str
+    updated_at: str

@@ -16,7 +16,13 @@ from app.models.transformation import (
     TransformationRoute,
 )
 from app.models.user import AuthActionToken, RevokedToken, User, UserSession
-from app.models.workspace import RecentView, SavedMaterial, SavedRoute, SearchHistory
+from app.models.workspace import (
+    RecentView,
+    ResearchCollection,
+    SavedMaterial,
+    SavedRoute,
+    SearchHistory,
+)
 
 __all__ = [
     "User",
@@ -44,4 +50,5 @@ __all__ = [
     "SavedRoute",
     "SearchHistory",
     "RecentView",
+    "ResearchCollection",
 ]
