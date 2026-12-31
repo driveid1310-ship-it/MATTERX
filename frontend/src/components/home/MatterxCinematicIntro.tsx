@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 const INTRO_SESSION_KEY = "matterx_intro_seen_v1";
 const INTRO_FADE_START_MS = 2650;
@@ -9,6 +10,11 @@ const INTRO_DONE_MS = 3250;
 export function MatterxCinematicIntro() {
   const [visible, setVisible] = React.useState(false);
   const [exiting, setExiting] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const dismiss = React.useCallback(() => {
     setExiting(true);
@@ -70,9 +76,9 @@ export function MatterxCinematicIntro() {
     };
   }, [dismiss]);
 
-  if (!visible) return null;
+  if (!visible || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-label="MATTERX Introduction"
@@ -151,6 +157,7 @@ export function MatterxCinematicIntro() {
       >
         Material Science &amp; Transformation Intelligence
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
