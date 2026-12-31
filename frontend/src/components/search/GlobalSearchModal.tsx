@@ -26,7 +26,7 @@ interface SearchResultItem {
 
 const PLATFORM_PAGES: SearchResultItem[] = [
   { id: "page-home", kind: "page", title: "Home", subtitle: "Search materials & overview", href: "/" },
-  { id: "page-explorer", kind: "page", title: "Materials Explorer", subtitle: "Browse all 35 material dossiers", href: "/explorer" },
+  { id: "page-explorer", kind: "page", title: "Materials Explorer", subtitle: "Browse all curated material dossiers", href: "/explorer" },
   { id: "page-transformations", kind: "page", title: "Transformations", subtitle: "Pathway graphs & mechanisms", href: "/transformations" },
   { id: "page-compare", kind: "page", title: "Compare Pathways", subtitle: "Side-by-side route comparison", href: "/compare" },
   { id: "page-assistant", kind: "page", title: "Research Assistant", subtitle: "Source-grounded RAG Q&A", href: "/assistant" },

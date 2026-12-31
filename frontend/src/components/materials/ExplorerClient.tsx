@@ -145,7 +145,7 @@ export function ExplorerClient() {
             Material <span className="font-serif font-normal italic text-ink-secondary">Explorer</span>
           </h1>
           <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
-            Search 35 source-attributed material profiles by common name, chemical identity, formula, CAS registry number, or resin code.
+            Search {categories.reduce((acc, c) => acc + c.material_count, 0) || 45} source-attributed material profiles by common name, chemical identity, formula, CAS registry number, or resin code.
           </p>
         </div>
 
@@ -207,7 +207,7 @@ export function ExplorerClient() {
               }}
             >
               <option value="">
-                All Categories ({categories.reduce((acc, c) => acc + c.material_count, 0) || 35})
+                All Categories ({categories.reduce((acc, c) => acc + c.material_count, 0) || 45})
               </option>
               {categories.map((cat) => (
                 <option key={cat.slug} value={cat.slug}>

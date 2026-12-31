@@ -69,7 +69,7 @@ export function MatterxEntryExperience() {
       {/* Top Editorial Overlay Metadata */}
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between px-4 pt-6 sm:px-6 lg:px-10 lg:pt-8">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-fg">
-          MATTERX · Index 001–035
+          MATTERX · Index 001–045
         </span>
         <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted sm:inline">
           {activeFamily.motif} · Illustrative Only

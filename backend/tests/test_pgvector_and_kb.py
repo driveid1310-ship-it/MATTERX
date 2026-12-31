@@ -151,9 +151,9 @@ def test_alembic_0001_to_0002_preserves_and_backfills_vectors(tmp_path, monkeypa
 
             # Incremental seed upgrades existing DB cleanly with new routes, sources & LCI metrics
             counts = asyncio.run(seed_database(session))
-            assert counts["materials"] == 35
-            assert counts["routes"] >= 28
-            assert counts["sources"] >= 23
+            assert counts["materials"] == 45
+            assert counts["routes"] >= 42
+            assert counts["sources"] >= 30
     finally:
         engine.dispose()
         get_settings.cache_clear()
@@ -165,15 +165,15 @@ def test_knowledge_base_expanded_routes_and_traceable_quantitative_metrics(db_se
     sources = list(db_session.scalars(select(Source)).all())
 
     routed_mat_ids = {r.primary_material_id for r in routes}
-    assert len(materials) == 35
-    assert len(routes) >= 28
-    assert len(routed_mat_ids) >= 24
-    assert len(sources) >= 23
+    assert len(materials) == 45
+    assert len(routes) >= 42
+    assert len(routed_mat_ids) >= 38
+    assert len(sources) >= 30
 
-    # Mild steel intentionally remains unrouted for unrouted material safety UX contract
-    mild_steel = db_session.scalar(select(Material).where(Material.slug == "mild-steel"))
-    assert mild_steel is not None
-    assert mild_steel.id not in routed_mat_ids
+    # Pure chemical reagent (ethylene-glycol) remains intentionally unrouted for unrouted material safety UX contract
+    ethylene_glycol = db_session.scalar(select(Material).where(Material.slug == "ethylene-glycol"))
+    assert ethylene_glycol is not None
+    assert ethylene_glycol.id not in routed_mat_ids
 
     # Newly added scientific routes exist and retain safety/evidence metadata
     pc_route = db_session.scalar(select(TransformationRoute).where(TransformationRoute.slug == "pc-catalytic-alcoholysis-to-bpa"))

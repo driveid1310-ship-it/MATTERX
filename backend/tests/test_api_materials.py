@@ -40,7 +40,7 @@ def test_filter_sort_and_pagination(client):
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert data["total"] == 4
+    assert data["total"] == 5
     assert len(data["items"]) == 2
     assert data["items"][0]["name"] <= data["items"][1]["name"]
 

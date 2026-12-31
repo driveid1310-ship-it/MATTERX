@@ -3,6 +3,7 @@ import httpx
 from app.core.config import get_settings
 from app.core.logging import logger
 from app.services.adapters.base import AdapterLookupResult, AdapterMetadata, ExternalAdapterBase
+from app.services.provenance_service import deduplicate_literature_records
 
 
 class OpenLiteratureAdapter(ExternalAdapterBase):
@@ -52,7 +53,7 @@ class OpenLiteratureAdapter(ExternalAdapterBase):
                     adapter_name="open_literature",
                     ok=True,
                     data_origin="imported_open_literature",
-                    records=records,
+                    records=deduplicate_literature_records(records),
                     attribution="OpenAlex (CC0 1.0)",
                 )
         except Exception as exc:
