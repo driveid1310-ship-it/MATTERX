@@ -246,23 +246,26 @@ export function AssistantClient() {
   };
 
   return (
-    <div className="space-y-7">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Research Assistant
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            04 / Source-Grounded Retrieval
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Research <span className="font-serif font-normal italic text-ink-secondary">Assistant</span>
           </h1>
-          <Badge variant="cyan">RAG &amp; Source-Grounded Retrieval</Badge>
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Query curated MATTERX records with linked citations and missing-data reporting. When no external LLM provider is configured, deterministic retrieval runs explicitly without simulating generative AI.
+          </p>
         </div>
-        <p className="text-xs text-ink-muted sm:text-sm">
-          Ask scientific material questions grounded in curated MATTERX records and linked citations. When no external LLM provider is configured, MATTERX explicitly runs deterministic retrieval rather than simulating generative AI.
-        </p>
+        <Badge variant="cyan">Deterministic &amp; RAG Ready</Badge>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Query Column */}
         <div className="space-y-6 lg:col-span-8">
-          <Card className="premium-card">
+          <Card>
             <CardContent className="space-y-4">
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>

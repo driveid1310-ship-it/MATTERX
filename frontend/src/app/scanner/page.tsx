@@ -200,17 +200,20 @@ export default function ScannerPage() {
   };
 
   return (
-    <div className="space-y-7">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Material Scanner
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            05 / Visual Screening Instrument
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Material <span className="font-serif font-normal italic text-ink-secondary">Scanner</span>
           </h1>
-          <Badge variant="cyan">Epistemic Safeguards Enforced</Badge>
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Upload or capture an image for local quality diagnostics and tentative screening when a vision provider is configured, or jump straight to ASTM D7611 resin codes.
+          </p>
         </div>
-        <p className="text-xs text-ink-muted sm:text-sm">
-          Upload an image for tentative visual screening when a vision provider is configured, or jump directly to manual material lookup.
-        </p>
+        <Badge variant="cyan">Epistemic Safeguards Enforced</Badge>
       </div>
 
       <SafetyBanner
@@ -220,7 +223,7 @@ export default function ScannerPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Upload & Preview */}
-        <Card className="premium-card lg:col-span-7">
+        <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle>Image Upload &amp; Validation</CardTitle>
           </CardHeader>
