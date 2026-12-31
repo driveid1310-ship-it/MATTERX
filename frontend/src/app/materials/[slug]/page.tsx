@@ -381,14 +381,14 @@ export default function MaterialDetailPage() {
             <p className="text-sm leading-relaxed text-ink-secondary">{material.summary}</p>
           </div>
 
-          <div className="w-full rounded-[8px] border border-line bg-canvas p-4 lg:w-80">
+          <div className="w-full rounded-[8px] border border-line bg-canvas p-4 lg:w-[22rem] xl:w-[23rem]">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Chemical Identity
             </div>
             <dl className="mt-3 space-y-2.5 text-xs">
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+              <div className="flex flex-col gap-0.5">
                 <dt className="shrink-0 text-ink-muted">Chemical Name</dt>
-                <dd className="min-w-0 break-words text-ink sm:text-right">
+                <dd className="min-w-0 break-words leading-snug text-ink">
                   {material.chemical_name || "Mixture / Variable"}
                 </dd>
               </div>

@@ -25,6 +25,7 @@ import {
   Input,
   LoadingPanel,
   SafetyBanner,
+  Select,
   Tabs,
 } from "@/components/ui";
 
@@ -296,11 +297,11 @@ function EngineeringWorkspace() {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <label className="mb-1 block text-[11px] text-ink-muted">Material Class</label>
-                  <select
+                  <Select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     aria-label="Material class"
-                    className="h-9 w-full rounded-[8px] border border-line-strong bg-canvas px-2.5 text-xs text-ink"
+                    className="h-9 text-xs"
                   >
                     <option value="">All Classes</option>
                     {categories.map((c) => (
@@ -308,20 +309,20 @@ function EngineeringWorkspace() {
                         {c.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] text-ink-muted">Min Evidence Quality</label>
-                  <select
+                  <Select
                     value={evidenceMin}
                     onChange={(e) => setEvidenceMin(e.target.value)}
                     aria-label="Minimum evidence quality"
-                    className="h-9 w-full rounded-[8px] border border-line-strong bg-canvas px-2.5 text-xs text-ink"
+                    className="h-9 text-xs"
                   >
                     <option value="">Any</option>
                     <option value="moderate">Moderate+</option>
                     <option value="high">High only</option>
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] text-ink-muted">Density Min / Max (g/cm³)</label>
@@ -482,32 +483,32 @@ function EngineeringWorkspace() {
             <CardContent className="grid gap-3 p-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-[11px] text-ink-muted">Baseline Material</label>
-                <select
+                <Select
                   value={targetSlug}
                   onChange={(e) => setTargetSlug(e.target.value)}
                   aria-label="Baseline material"
-                  className="h-9 w-full rounded-[8px] border border-line-strong bg-canvas px-2.5 text-xs text-ink"
+                  className="h-9 text-xs"
                 >
                   {allProfiles.map((m) => (
                     <option key={m.slug} value={m.slug}>
                       {m.name} ({m.category_name})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="mb-1 block text-[11px] text-ink-muted">Optimization Priority (Transparent Heuristic)</label>
-                <select
+                <Select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
                   aria-label="Optimization priority"
-                  className="h-9 w-full rounded-[8px] border border-line-strong bg-canvas px-2.5 text-xs text-ink"
+                  className="h-9 text-xs"
                 >
                   <option value="balanced">Balanced</option>
                   <option value="sustainability">Quantitative LCI &amp; Recyclability</option>
                   <option value="thermal">Higher Melting / Softening Range</option>
                   <option value="lightweight">Lower Density</option>
-                </select>
+                </Select>
               </div>
             </CardContent>
           </Card>

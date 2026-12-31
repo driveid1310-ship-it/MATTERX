@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ChevronDown } from "lucide-react";
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
@@ -17,13 +18,19 @@ export type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement>;
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ className = "", children, ...props }, ref) => (
-    <select
-      ref={ref}
-      className={`h-10 w-full rounded-[8px] border border-line-strong bg-canvas px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
-      {...props}
-    >
-      {children}
-    </select>
+    <div className="relative w-full">
+      <select
+        ref={ref}
+        className={`h-10 w-full appearance-none rounded-[8px] border border-line-strong bg-canvas pl-3 pr-9 text-sm leading-normal text-ink transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+      />
+    </div>
   )
 );
 Select.displayName = "Select";

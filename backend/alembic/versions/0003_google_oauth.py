@@ -8,6 +8,7 @@ Create Date: 2026-12-30 01:46:00
 from collections.abc import Sequence
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "0003_google_oauth"
