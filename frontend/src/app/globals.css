@@ -304,3 +304,14 @@ html.light {
     content: none !important;
   }
 }
+
+/* Ensure shared <Select> renders only the single custom chevron caret */
+select.matterx-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+select.matterx-select::-ms-expand {
+  display: none;
+}

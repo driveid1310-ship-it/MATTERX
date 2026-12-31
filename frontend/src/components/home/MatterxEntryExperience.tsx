@@ -59,11 +59,11 @@ export function MatterxEntryExperience() {
       {/* Subtle directional scrim ensuring effortless WCAG AA legibility behind left typography */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-canvas/95 via-canvas/85 to-canvas/45 lg:from-canvas lg:via-canvas/45 lg:to-transparent"
+        className="pointer-events-none absolute inset-0 z-[1] bg-canvas/85 backdrop-blur-[2px] lg:bg-transparent lg:bg-gradient-to-r lg:from-canvas lg:via-canvas/45 lg:to-transparent lg:backdrop-blur-none"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-48 bg-gradient-to-t from-canvas via-canvas/70 to-transparent lg:h-32 lg:via-canvas/30"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-canvas via-canvas/75 to-transparent lg:h-32 lg:via-canvas/30"
       />
 
       {/* Top Editorial Overlay Metadata */}
