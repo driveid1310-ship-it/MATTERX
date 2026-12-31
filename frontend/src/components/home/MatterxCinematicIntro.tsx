@@ -107,7 +107,7 @@ export function MatterxCinematicIntro() {
         Skip Intro →
       </button>
 
-      {/* Scene 2 — Canonical 3-facet split isometric cube assembly */}
+      {/* Scene 2 — Canonical 4-fold woven knot emblem assembly */}
       <div className="relative z-10 flex flex-col items-center gap-6">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -116,23 +116,31 @@ export function MatterxCinematicIntro() {
           height={88}
           role="img"
           aria-label="MATTERX emblem"
-          className="h-20 w-20 overflow-visible sm:h-[92px] sm:w-[92px]"
+          className="h-20 w-20 overflow-visible text-brand-fg sm:h-[92px] sm:w-[92px]"
         >
-          <path
-            fill="#3DD6B5"
-            className="matterx-facet-top"
-            d="M50 50 11.9 28 50 6 88.1 28Z"
-          />
-          <path
-            fill="#2A9D8F"
-            className="matterx-facet-right"
-            d="M50 50 88.1 28 88.1 72 50 94Z"
-          />
-          <path
-            fill="#1F6F68"
-            className="matterx-facet-left"
-            d="M50 50 50 94 11.9 72 11.9 28Z"
-          />
+          <g fill="currentColor">
+            <g className="matterx-blade-tl">
+              <path d="M6 22 C6 9 16 4.5 28 7.5 C45 12 57.5 25.5 61 41.5 C53.5 34 42 32 30.5 36.5 C25 38.5 20.5 41.5 17 43.2 C10.5 41 6 33 6 22 Z" />
+            </g>
+            <g className="matterx-blade-tr">
+              <path
+                transform="rotate(90 50 50)"
+                d="M6 22 C6 9 16 4.5 28 7.5 C45 12 57.5 25.5 61 41.5 C53.5 34 42 32 30.5 36.5 C25 38.5 20.5 41.5 17 43.2 C10.5 41 6 33 6 22 Z"
+              />
+            </g>
+            <g className="matterx-blade-br">
+              <path
+                transform="rotate(180 50 50)"
+                d="M6 22 C6 9 16 4.5 28 7.5 C45 12 57.5 25.5 61 41.5 C53.5 34 42 32 30.5 36.5 C25 38.5 20.5 41.5 17 43.2 C10.5 41 6 33 6 22 Z"
+              />
+            </g>
+            <g className="matterx-blade-bl">
+              <path
+                transform="rotate(270 50 50)"
+                d="M6 22 C6 9 16 4.5 28 7.5 C45 12 57.5 25.5 61 41.5 C53.5 34 42 32 30.5 36.5 C25 38.5 20.5 41.5 17 43.2 C10.5 41 6 33 6 22 Z"
+              />
+            </g>
+          </g>
         </svg>
 
         <div className="matterx-intro-wordmark font-display text-2xl font-bold tracking-[0.26em] text-ink sm:text-3xl">
