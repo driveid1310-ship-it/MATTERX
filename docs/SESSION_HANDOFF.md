@@ -1,7 +1,7 @@
 # MATTERX — Session Handoff (All Phases A–E + E8 Complete & Live)
 
-**Updated:** 2026-12-31T11:38:00+05:30 (`2026-12-31T06:08:00Z`)  
-**Status:** **ALL PHASES (A, B, C, D, E & E8 CINEMATIC INTRO) COMPLETE, MERGED & VERIFIED LIVE** on `https://matterx.vercel.app` (`main` @ `26713d4`).
+**Updated:** 2026-12-31T11:55:00+05:30 (`2026-12-31T06:25:00Z`)  
+**Status:** **ALL PHASES (A, B, C, D, E, E8 INTRO & APPROVED 4-FOLD LOGO CORRECTION) COMPLETE, MERGED & VERIFIED LIVE** on `https://matterx.vercel.app` (`main` @ `35f9df6`).
 
 ## 1. Completed PRs (This Session)
 - **PRs #28–#31:** Redesign Stages 4–7 & 3D molecular hero (`cd66701`, `53add66`, `3d09e0b`, `e8c4586`).
@@ -12,6 +12,7 @@
 - **PR #38 (`5a2ecca`):** Phase E route feasibility API (`GET /api/v1/routes/{route_ref}/feasibility`) & controlled read-only collection sharing (`0005_collection_sharing.py`, `secrets.token_urlsafe(32)`, revocation, expiry, zero owner PII).
 - **PR #40 (`3d07272`):** E4 collection search/filter & **Create Share Link / Revoke Share** UI in `ResearchCollectionsPanel.tsx`.
 - **PR #39 (`26713d4`):** E8 cinematic faceted MATTERX logo intro (`MatterxCinematicIntro.tsx`, `createPortal` above header, skippable, once-per-session, `prefers-reduced-motion` safe) + homepage telemetry sync (`45/42/30/06`) + **13/13 Playwright E2E passing**.
+- **PR #41 (`35f9df6`):** Replaced incorrect 3-facet cube mark with approved **4-fold woven knot emblem** (3rd icon, 1st row of user reference sheet) across `favicon.svg`, `public/brand/*`, `Logo.tsx`, `MatterxCinematicIntro.tsx`, `globals.css`, and `BRAND_GUIDELINES.md`. **5/5 CI checks PASS**; live SVG probes HTTP 200; live browser QA **10/10 routes PASS** (desktop `1440×900` & mobile `390×844`, dark & light themes, zero overflow, zero JS errors).
 
 ## 2. Live Production Baseline (`https://matterx.vercel.app`)
 - **OpenAPI paths:** **50** | **Alembic migrations:** **5** (`0001`–`0005`) | **Backend tests:** **116** | **Playwright E2E:** **13** | **Frontend routes:** **10/10 HTTP 200**.
