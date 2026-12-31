@@ -16,11 +16,34 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "MATTERX | Material Science & Transformation Intelligence Platform",
+  metadataBase: new URL("https://matterx.vercel.app"),
+  title: {
+    default: "MATTERX | Material Science & Transformation Intelligence Platform",
+    template: "%s | MATTERX",
+  },
   description:
     "Understand every material. Discover what it can become. Explore material composition, dissolution, degradation, decomposition, separation, recycling, and transformation pathways.",
   icons: {
-    icon: "/favicon.svg",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/matterx-mark.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.svg",
+    apple: "/brand/matterx-mark.svg",
+  },
+  openGraph: {
+    title: "MATTERX | Material Science & Transformation Intelligence Platform",
+    description:
+      "Open, source-attributed material-science index connecting molecular identity, sourced engineering properties, lifecycle boundaries, and non-operational transformation pathways.",
+    url: "https://matterx.vercel.app",
+    siteName: "MATTERX",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "MATTERX | Material Science & Transformation Intelligence Platform",
+    description:
+      "Source-attributed material dossiers, transformation pathways, provenance, and grounded research intelligence.",
   },
 };
 
