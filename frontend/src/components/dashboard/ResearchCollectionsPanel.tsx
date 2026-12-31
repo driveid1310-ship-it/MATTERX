@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Download, FolderPlus, Share2, Trash2 } from "lucide-react";
+import { Download, FolderPlus, Link2, Search, Share2, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/layout/AuthProvider";
 import { matterxApi } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui";
@@ -15,6 +15,9 @@ export interface LocalResearchCollection {
   notes: string;
   materialSlugs: string[];
   updatedAt: string;
+  isShared?: boolean;
+  shareToken?: string | null;
+  shareExpiresAt?: string | null;
 }
 
 function loadCollections(): LocalResearchCollection[] {
@@ -61,8 +64,58 @@ export function ResearchCollectionsPanel({
   const [slugsInput, setSlugsInput] = React.useState("");
   const [notes, setNotes] = React.useState("");
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [filterQuery, setFilterQuery] = React.useState("");
   const [syncMode, setSyncMode] = React.useState<"cloud" | "local">("local");
   const [syncError, setSyncError] = React.useState<string | null>(null);
+
+  const handleToggleShare = async (col: LocalResearchCollection) => {
+    if (!user || syncMode !== "cloud") return;
+    setSyncError(null);
+    try {
+      if (col.isShared) {
+        await matterxApi.revokeCollectionShare(col.id);
+        setCollections((prev) =>
+          prev.map((c) =>
+            c.id === col.id ? { ...c, isShared: false, shareToken: null, shareExpiresAt: null } : c
+          )
+        );
+      } else {
+        const res = await matterxApi.shareCollection(col.id, 30);
+        setCollections((prev) =>
+          prev.map((c) =>
+            c.id === col.id
+              ? {
+                  ...c,
+                  isShared: res.is_shared,
+                  shareToken: res.share_token,
+                  shareExpiresAt: res.share_expires_at,
+                }
+              : c
+          )
+        );
+        if (res.share_token) {
+          const shareUrl = `${window.location.origin}/api/v1/dashboard/shared/${encodeURIComponent(res.share_token)}`;
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            setCopiedId(`share-${col.id}`);
+            window.setTimeout(() => setCopiedId(null), 1800);
+          } catch {
+            // clipboard unavailable
+          }
+        }
+      }
+    } catch (err) {
+      setSyncError(err instanceof Error ? err.message : "Could not update collection sharing.");
+    }
+  };
+
+  const filteredCollections = React.useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return collections;
+    return collections.filter((c) =>
+      `${c.name} ${c.notes} ${c.materialSlugs.join(" ")}`.toLowerCase().includes(q)
+    );
+  }, [collections, filterQuery]);
 
   React.useEffect(() => {
     let active = true;
@@ -205,8 +258,23 @@ export function ResearchCollectionsPanel({
       <CardContent className="space-y-4 text-xs">
         {syncError && <p className="text-[11px] text-rose-500">{syncError}</p>}
         <p className="text-ink-muted">
-          Group material slugs into browser-local research collections with notes and one-click shareable Engineering comparison links. Stored only in this browser.
+          {syncMode === "cloud"
+            ? "Synced privately to your MATTERX account. Optionally generate revocable read-only share links (30-day expiry, zero personal info exposed)."
+            : "Group material slugs into browser-local research collections with notes and one-click shareable Engineering comparison links. Sign in to sync across devices."}
         </p>
+
+        {collections.length > 0 && (
+          <div className="relative max-w-sm">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+            <Input
+              value={filterQuery}
+              onChange={(e) => setFilterQuery(e.target.value)}
+              placeholder="Filter collections by name, note, or slug..."
+              aria-label="Filter research collections"
+              className="h-8 pl-8 text-xs"
+            />
+          </div>
+        )}
 
         <form onSubmit={handleCreate} className="grid gap-2.5 sm:grid-cols-3">
           <Input
@@ -260,11 +328,14 @@ export function ResearchCollectionsPanel({
           </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {collections.map((col) => (
+            {filteredCollections.map((col) => (
               <div key={col.id} className="space-y-2 rounded-md border border-line bg-subtle/40 p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-display text-sm font-semibold text-ink">{col.name}</div>
+                    <div className="flex flex-wrap items-center gap-1.5 font-display text-sm font-semibold text-ink">
+                      <span>{col.name}</span>
+                      {col.isShared && <Badge variant="emerald">Shared</Badge>}
+                    </div>
                     <div className="text-[10px] text-ink-muted">
                       Updated {new Date(col.updatedAt).toLocaleDateString()}
                     </div>
@@ -306,6 +377,20 @@ export function ResearchCollectionsPanel({
                   >
                     <Download className="h-3 w-3" /> JSON
                   </button>
+                  {syncMode === "cloud" && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleShare(col)}
+                      className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-brand/50 hover:text-brand-fg"
+                    >
+                      <Link2 className="h-3 w-3" />
+                      {col.isShared
+                        ? copiedId === `share-${col.id}`
+                          ? "Share Link Copied"
+                          : "Revoke Share"
+                        : "Create Share Link"}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
