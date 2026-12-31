@@ -58,17 +58,20 @@ export default function MethodologyPage() {
   }, []);
 
   return (
-    <div className="space-y-7">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Scientific Methodology &amp; Provenance
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            08 / Governance &amp; Transparency
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Scientific Methodology &amp; <span className="font-serif font-normal italic text-ink-secondary">Provenance</span>
           </h1>
-          <Badge variant="cyan">Open &amp; Zero-Cost Stack</Badge>
+          <p className="max-w-3xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            How MATTERX classifies scientific evidence, separates measured properties from estimates, handles missing data, and enforces non-operational safety boundaries.
+          </p>
         </div>
-        <p className="max-w-3xl text-xs text-ink-muted sm:text-sm">
-          How MATTERX classifies scientific evidence, separates measured properties from estimates, handles missing data, and enforces non-operational safety boundaries.
-        </p>
+        <Badge variant="cyan">Open &amp; Zero-Cost Stack</Badge>
       </div>
 
       <SafetyBanner

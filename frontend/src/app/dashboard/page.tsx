@@ -175,11 +175,14 @@ export default function DashboardPage() {
   if (!user) {
     return (
       <div className="space-y-8">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Researcher Dashboard
+        <div className="space-y-2 border-b border-line pb-6">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            06 / Research Workspace
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Researcher <span className="font-serif font-normal italic text-ink-secondary">Dashboard</span>
           </h1>
-          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
             Sign in to persist saved materials, saved transformation pathways, search history, and cross-session recently viewed materials.
           </p>
         </div>
@@ -281,14 +284,17 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Researcher Dashboard
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            06 / Research Workspace
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Researcher <span className="font-serif font-normal italic text-ink-secondary">Dashboard</span>
           </h1>
-          <p className="text-xs text-ink-muted sm:text-sm">
-            Saved materials, transformation pathways, recent investigations, and search history.
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Saved materials, transformation pathways, local research collections, recent investigations, and search history.
           </p>
         </div>
       </div>
