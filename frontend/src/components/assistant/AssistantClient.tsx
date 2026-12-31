@@ -589,9 +589,10 @@ export function AssistantClient() {
             <CardContent className="space-y-2.5 text-xs">
               {adapters.map((a) => (
                 <div key={a.adapter_name} className="rounded-md border border-line bg-subtle/40 p-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-ink">{a.display_name}</span>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 font-semibold leading-snug text-ink">{a.display_name}</span>
                     <Badge
+                      className="shrink-0 whitespace-nowrap"
                       variant={
                         a.status === "available"
                           ? "emerald"

@@ -65,7 +65,7 @@ export const MOLECULAR_FAMILIES: MolecularFamilySpec[] = [
     label: "Composites",
     motif: "Layered Matrix Motif",
     subtitle: "Aligned reinforcement planes suspended in matrix nodes",
-    href: "/explorer?category=composites-laminates",
+    href: "/explorer?category=composites",
     accentHex: "#eab308",
   },
 ];
@@ -299,9 +299,11 @@ export function MolecularCanvas({
       ctx.clearRect(0, 0, w, h);
 
       // Center slightly right on wide viewports so editorial typography stays unobstructed
-      const centerX = w >= 1024 ? w * 0.69 : w * 0.5;
-      const centerY = w >= 1024 ? h * 0.48 : h * 0.52;
-      const scale = Math.min(w >= 1024 ? w * 0.24 : w * 0.36, h * 0.38);
+      const isComposites = family === "composites";
+      const centerX = w >= 1024 ? w * (isComposites ? 0.72 : 0.69) : w * 0.5;
+      const centerY = w >= 1024 ? h * (isComposites ? 0.49 : 0.48) : h * 0.52;
+      const baseScale = Math.min(w >= 1024 ? w * 0.24 : w * 0.36, h * 0.38);
+      const scale = w >= 1024 && isComposites ? baseScale * 0.84 : baseScale;
 
       // Subtle atmospheric halo directly behind molecule
       const halo = ctx.createRadialGradient(centerX, centerY, scale * 0.08, centerX, centerY, scale * 1.45);
