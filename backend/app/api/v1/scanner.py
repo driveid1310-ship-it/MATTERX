@@ -2,11 +2,12 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.core.config import get_settings
 from app.core.rate_limit import limit_scanner
-from app.schemas import ScannerAnalyzeResponse
+from app.schemas import ScannerAnalyzeResponse, ScannerLabelParseRequest
 from app.services.scanner_service import (
     ALLOWED_IMAGE_TYPES,
     ScannerValidationError,
     analyze_material_image,
+    parse_resin_and_label_hints,
 )
 
 router = APIRouter(prefix="/scanner", tags=["Material Scanner"])
@@ -61,3 +62,12 @@ async def analyze_image(file: UploadFile = File(...)) -> dict:
             status_code=422,
             detail=str(exc),
         ) from exc
+
+
+@router.post(
+    "/parse-label",
+    dependencies=[Depends(limit_scanner)],
+    summary="Parse printed/OCR packaging label text for ASTM D7611 resin code candidates (offline)",
+)
+def parse_label_text(payload: ScannerLabelParseRequest) -> dict:
+    return parse_resin_and_label_hints(payload.label_text)

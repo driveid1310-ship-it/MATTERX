@@ -25,6 +25,14 @@ class ResearchQueryResponse(BaseModel):
     missing_information: list[str] = Field(default_factory=list)
     relevant_materials: list[MaterialSummaryOut] = Field(default_factory=list)
     supporting_references: list[ResearchCitation] = Field(default_factory=list)
+    citation_validation: dict | None = None
+    contradiction_notes: list[str] = Field(default_factory=list)
+    evidence_tiers_present: dict[str, int] = Field(default_factory=dict)
+    retrieval_mode: str | None = None
+
+
+class ScannerLabelParseRequest(BaseModel):
+    label_text: str = Field(min_length=1, max_length=1000)
 
 
 class ScannerAnalyzeResponse(BaseModel):

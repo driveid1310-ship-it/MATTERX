@@ -295,6 +295,29 @@ export interface ResearchResponse {
     source: SourceRecord;
     relevance_note: string;
   }>;
+  citation_validation?: {
+    valid: boolean;
+    retrieved_source_count: number;
+    mentioned_doi_count: number;
+    verified_dois: string[];
+    unverified_dois: string[];
+  } | null;
+  contradiction_notes?: string[];
+  evidence_tiers_present?: Record<string, number>;
+  retrieval_mode?: string | null;
+}
+
+export interface ScannerLabelParseResponse {
+  input_text_length: number;
+  candidates: Array<{
+    detected_code: string;
+    candidate_material_slug: string;
+    confidence: string;
+    note: string;
+  }>;
+  ambiguity_warnings: string[];
+  requires_human_confirmation: boolean;
+  epistemic_limitation: string;
 }
 
 export interface ScannerAnalyzeResponse {

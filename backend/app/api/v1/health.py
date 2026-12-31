@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.ai_metrics import ai_telemetry
 from app.core.cache import catalog_cache
 from app.core.config import get_settings
 from app.core.database import engine, get_db
@@ -74,6 +75,7 @@ def health_metrics(db: Session = Depends(get_db)) -> dict:
         "database_dialect": engine.dialect.name,
         "redis_status": check_redis_health(),
         "catalog_cache": catalog_cache.stats(),
+        "ai_telemetry": ai_telemetry.snapshot(),
         "materials_count": db.query(Material).count(),
         "routes_count": db.query(TransformationRoute).count(),
         "single_worker_cache_note": "In-memory TTLCache is scoped per worker process.",

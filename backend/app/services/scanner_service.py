@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import re
 import warnings
 
 import httpx
@@ -190,3 +191,70 @@ async def analyze_material_image(
             "suggested_categories": ["plastics-polymers", "metals-alloys"],
             "message": "Configured vision provider is currently unavailable. Please search materials manually.",
         }
+
+
+_LABEL_PATTERNS: list[tuple[str, str, str, str, str]] = [
+    (r"\b(?:0?1|PETE?)\b", "1 (PET)", "pet", "moderate", "ASTM D7611 #1 — Polyethylene terephthalate candidate"),
+    (r"\b(?:0?2|HDPE|PE-HD)\b", "2 (HDPE)", "hdpe", "moderate", "ASTM D7611 #2 — High-density polyethylene candidate"),
+    (r"\b(?:0?3|PVC|V)\b", "3 (PVC)", "pvc", "moderate", "ASTM D7611 #3 — Polyvinyl chloride candidate (HCl thermal hazard)"),
+    (r"\b(?:0?4|LDPE|PE-LD)\b", "4 (LDPE)", "ldpe", "moderate", "ASTM D7611 #4 — Low-density polyethylene candidate"),
+    (r"\b(?:0?5|PP)\b", "5 (PP)", "pp", "moderate", "ASTM D7611 #5 — Polypropylene candidate"),
+    (r"\b(?:0?6|PS)\b", "6 (PS)", "ps", "moderate", "ASTM D7611 #6 — Polystyrene candidate"),
+    (r"\b(?:0?7|OTHER)\b", "7 (Other)", "pla", "low", "Ambiguous catch-all ASTM D7611 #7 — could be PLA, PC, ABS, PMMA, multilayer, or bioplastic blend"),
+    (r"\bPLA\b|EN\s*13432|ASTM\s*D6400", "PLA / Compostable Mark", "pla", "low", "Compostability mark indicates industrial composting test standard (58 °C); verify polymer resin"),
+    (r"\bPMMA\b|\bACRYLIC\b", "PMMA", "pmma", "moderate", "Printed acrylic/PMMA marking candidate"),
+    (r"\bPTFE\b|\bTEFLON\b", "PTFE", "ptfe", "moderate", "Fluoropolymer marking candidate (thermal fume hazard)"),
+    (r"\bPEEK\b", "PEEK", "peek", "moderate", "High-performance PAEK polymer marking candidate"),
+    (r"\bABS\b", "ABS", "abs", "moderate", "Acrylonitrile-butadiene-styrene marking candidate"),
+    (r"\bPC\b|\bPOLYCARBONATE\b", "PC", "polycarbonate", "low", "Polycarbonate marking candidate (often co-moulded with ABS as PC/ABS)"),
+    (r"\bPA\s*6\b|\bNYLON\b", "PA6 / Nylon", "nylon-6", "low", "Polyamide marking candidate (PA6 vs. PA6,6 cannot be distinguished by generic 'Nylon')"),
+    (r"\bALU\b|\b41\s*ALU\b", "ALU (41)", "aluminium", "moderate", "Aluminium packaging recycling code candidate"),
+    (r"\bFE\b|\b40\s*FE\b", "FE (40)", "mild-steel", "moderate", "Ferrous steel packaging recycling code candidate"),
+    (r"\bPAP\b|\b20\s*PAP\b|\b21\s*PAP\b|\b22\s*PAP\b", "PAP (20–22)", "cardboard", "moderate", "Paper/cardboard packaging recycling code candidate"),
+]
+
+
+def parse_resin_and_label_hints(raw_text: str) -> dict:
+    """Offline parser extracting ASTM D7611 resin codes and packaging marks from printed/OCR text.
+
+    Always preserves uncertainty, notes ambiguity, and requires human confirmation.
+    """
+    text = (raw_text or "").strip().upper()
+    candidates: list[dict] = []
+    seen_codes: set[str] = set()
+    ambiguity_warnings: list[str] = []
+
+    for pattern, code_label, slug, confidence, note in _LABEL_PATTERNS:
+        if re.search(pattern, text) and code_label not in seen_codes:
+            seen_codes.add(code_label)
+            candidates.append(
+                {
+                    "detected_code": code_label,
+                    "candidate_material_slug": slug,
+                    "confidence": confidence,
+                    "note": note,
+                }
+            )
+
+    if len(candidates) > 1:
+        ambiguity_warnings.append(
+            "Multiple resin or packaging codes detected — likely a multilayer assembly, composite part, "
+            "or separate cap/label/body materials. Confirm each component individually."
+        )
+    if any(c["detected_code"] == "7 (Other)" for c in candidates):
+        ambiguity_warnings.append(
+            "ASTM D7611 code #7 (OTHER) is non-specific and encompasses dozens of incompatible resins "
+            "(PC, PLA, ABS, nylon, multilayer barriers). Analytical verification is required."
+        )
+    if not candidates:
+        ambiguity_warnings.append(
+            "No recognized ASTM D7611 resin code or standard recycling mark matched the supplied text."
+        )
+
+    return {
+        "input_text_length": len(text),
+        "candidates": candidates,
+        "ambiguity_warnings": ambiguity_warnings,
+        "requires_human_confirmation": True,
+        "epistemic_limitation": EPISTEMIC_LIMITATION,
+    }

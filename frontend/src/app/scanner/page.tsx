@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Camera, FileCheck, Search, UploadCloud } from "lucide-react";
 import { matterxApi } from "@/lib/api";
-import type { ScannerAnalyzeResponse } from "@/lib/types";
+import type { ScannerAnalyzeResponse, ScannerLabelParseResponse } from "@/lib/types";
 import {
   Badge,
   Button,
@@ -108,6 +108,26 @@ export default function ScannerPage() {
   const [manualQuery, setManualQuery] = React.useState("");
   const [isDragging, setIsDragging] = React.useState(false);
   const [scanHistory, setScanHistory] = React.useState<ScanHistoryItem[]>([]);
+  const [labelText, setLabelText] = React.useState("");
+  const [labelParsing, setLabelParsing] = React.useState(false);
+  const [labelResult, setLabelResult] = React.useState<ScannerLabelParseResponse | null>(null);
+  const [labelError, setLabelError] = React.useState<string | null>(null);
+
+  const handleParseLabel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = labelText.trim();
+    if (!trimmed) return;
+    setLabelParsing(true);
+    setLabelError(null);
+    try {
+      const res = await matterxApi.parseScannerLabel(trimmed);
+      setLabelResult(res);
+    } catch (err) {
+      setLabelError(err instanceof Error ? err.message : "Could not parse label text.");
+    } finally {
+      setLabelParsing(false);
+    }
+  };
 
   React.useEffect(() => {
     setScanHistory(loadScanHistory());
@@ -432,6 +452,58 @@ export default function ScannerPage() {
                   </Link>
                 ))}
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Printed Label / Recycling Code Parser (Offline)</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-xs">
+              <p className="text-ink-muted">
+                Paste visible molded stamps or printed packaging marks (e.g., <code>01 PETE</code>, <code>05 PP</code>, <code>07 OTHER EN 13432</code>, <code>41 ALU</code>) to extract candidate material classes. Requires human confirmation.
+              </p>
+              <form onSubmit={handleParseLabel} className="flex gap-2">
+                <Input
+                  value={labelText}
+                  onChange={(e) => setLabelText(e.target.value)}
+                  placeholder="e.g., 01 PETE, 41 ALU, 07 OTHER..."
+                  aria-label="Printed packaging label or resin code text"
+                />
+                <Button type="submit" size="sm" variant="secondary" disabled={labelParsing || !labelText.trim()}>
+                  {labelParsing ? "Parsing..." : "Parse"}
+                </Button>
+              </form>
+              {labelError && <ErrorState title="Label Parser Error" message={labelError} />}
+              {labelResult && (
+                <div className="space-y-2 rounded-md border border-line bg-subtle/40 p-3">
+                  {labelResult.candidates.length > 0 && (
+                    <div className="space-y-1.5">
+                      {labelResult.candidates.map((c) => (
+                        <div key={`${c.detected_code}-${c.candidate_material_slug}`} className="flex flex-wrap items-center justify-between gap-2">
+                          <Link
+                            href={`/materials/${c.candidate_material_slug}`}
+                            className="font-mono font-semibold text-brand-fg hover:underline"
+                          >
+                            {c.detected_code} → {c.candidate_material_slug}
+                          </Link>
+                          <Badge variant={c.confidence === "moderate" ? "cyan" : "amber"}>
+                            {c.confidence} confidence
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {labelResult.ambiguity_warnings.map((w, i) => (
+                    <div key={i} className="text-[11px] text-amber-600 dark:text-amber-400">
+                      • {w}
+                    </div>
+                  ))}
+                  <div className="text-[10px] text-ink-muted">
+                    Human confirmation required — markings do not verify purity, additives, or exact grade.
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

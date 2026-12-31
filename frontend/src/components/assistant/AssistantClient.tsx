@@ -440,6 +440,36 @@ export function AssistantClient() {
                       </ul>
                     </div>
                   </div>
+
+                  {(response.citation_validation || (response.contradiction_notes && response.contradiction_notes.length > 0)) && (
+                    <div className="space-y-2 rounded-md border border-line bg-subtle/40 p-3 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {response.retrieval_mode && (
+                          <Badge variant="cyan">{response.retrieval_mode.replace(/_/g, " ")}</Badge>
+                        )}
+                        {response.citation_validation && (
+                          <Badge variant={response.citation_validation.valid ? "emerald" : "amber"}>
+                            {response.citation_validation.valid
+                              ? `Citations verified (${response.citation_validation.retrieved_source_count} retrieved)`
+                              : `${response.citation_validation.unverified_dois.length} unverified DOI(s)`}
+                          </Badge>
+                        )}
+                        {response.evidence_tiers_present &&
+                          Object.entries(response.evidence_tiers_present).map(([tier, count]) => (
+                            <Badge key={tier}>
+                              {tier.replace(/_/g, " ")}: {count}
+                            </Badge>
+                          ))}
+                      </div>
+                      {response.contradiction_notes && response.contradiction_notes.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-amber-700 dark:text-amber-300">
+                          {response.contradiction_notes.map((note, idx) => (
+                            <li key={idx}>• {note}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 

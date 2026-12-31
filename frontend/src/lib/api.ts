@@ -13,6 +13,7 @@ import type {
   ResearchResponse,
   RouteCompareResponse,
   ScannerAnalyzeResponse,
+  ScannerLabelParseResponse,
   SourceRecord,
   TransformationRouteDetail,
   TransformationRouteSummary,
@@ -188,6 +189,12 @@ export const matterxApi = {
     ),
 
   getProvenanceSummary: () => apiFetch<ProvenanceSummary>("/api/v1/sources/provenance-summary"),
+
+  parseScannerLabel: (labelText: string) =>
+    apiFetch<ScannerLabelParseResponse>("/api/v1/scanner/parse-label", {
+      method: "POST",
+      body: JSON.stringify({ label_text: labelText }),
+    }),
 
   screenEngineeringMaterials: (params: {
     category?: string;
