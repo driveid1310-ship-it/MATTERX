@@ -336,3 +336,24 @@ Phase B expanded MATTERX's scientific intelligence and curated catalog with **ze
 - PR #34 CI: **5/5 checks PASS** (PostgreSQL 16 `pgvector`, Ruff, pytest, typecheck, ESLint, build, 12 Playwright E2E, hygiene, Vercel).
 - Production: Render auto-seeded Neon PostgreSQL (`45` materials, `42` routes, `30` sources, `86` properties, `14` quant LCI, `45` qualitative); sampled new endpoints (`pla`, `pmma`, `titanium-ti-6al-4v`, `gfrp`, `graphite-anode`, `mild-steel-eaf-remelting`, `pmma-thermal-depolymerization-mma`) all **HTTP 200**.
 - Phase B does **not** activate Redis, LLM, embedding, vision, Google OAuth, or DB-backed contribution moderation (reserved for Phases C & D).
+
+
+---
+
+## 16. Phase C Completion Addendum (2026-12-31 — PR #35 `a7e289c`)
+
+Phase C delivered provider-independent, zero-cost AI observability, hybrid semantic search, RAG citation/contradiction verification, offline ASTM D7611/label parsing, optional Redis distributed caching, and AI evaluation tests — with **zero paid APIs** and **zero Alembic migrations**.
+
+### Implemented Stages (C1–C6)
+- **C1 — AI Observability (`backend/app/core/ai_metrics.py`, `health.py`):** Bounded, zero-secret `ai_telemetry` tracking requests, errors, fallbacks, latency, and tokens; exposed on `/api/v1/health/metrics`.
+- **C2 — Semantic Search & Embedding Status (`backend/app/api/v1/research.py`):** Added `GET /api/v1/research/status` (`vector_dimension: 128`, `indexed_chunks: 87`, `pgvector_hybrid`) and `GET /api/v1/research/semantic-search` with explicit non-proof similarity disclaimer.
+- **C3 — Scientific RAG Verification (`backend/app/services/rag_validation.py`, `research_service.py`):** Added `validate_citations`, `sanitize_unverified_dois`, `summarize_evidence_tiers`, `detect_contradictions`, and stopword filtering in `_retrieve_chunks`. Surfaced on `/assistant`.
+- **C4 — Offline Printed Label / Resin-Code Parser (`scanner_service.py`, `api/v1/scanner.py`, `scanner/page.tsx`):** Added `POST /api/v1/scanner/parse-label` handling `#1–#7`, `EN 13432`/`ASTM D6400`, `ALU`, `FE`, `PAP`, and engineering polymers with confidence, ambiguity warnings, and `requires_human_confirmation: true`.
+- **C5 — Optional Redis Distributed Cache (`backend/app/core/cache.py`):** Upgraded `TTLCache` with bounded Redis write-through (`matterx:cache:`, `max_connections=8`) and automatic in-memory fallback when `REDIS_URL` is unset or unreachable.
+- **C6 — AI Evaluation & Safety Suite (`backend/tests/test_phase_c_ai_eval.py`):** 7 tests covering hallucinated-DOI rejection, contradiction detection, semantic search, grounded/unknown/prompt-injection queries, label-parser ambiguity, and unreachable-Redis fallback.
+
+### Verification Summary
+- Local: `ruff check backend` (**All checks passed!**), `pytest backend/tests` (**110 passed, 1 warning in 8.54s**), `npm run typecheck`, `npm run lint`, `npm run build` (**12/12 pages PASS**).
+- CI: PR #35 (**5/5 checks PASS**) & post-merge `main` run `52909003406` (**`success`**).
+- Production (`https://matterx.vercel.app`): **45 OpenAPI paths** (`+3`); live probes verified HTTP 200 on `/research/status`, `/research/semantic-search`, `/scanner/parse-label`, and `/health/metrics`.
+- Provider flags remain safely disabled (`llm_configured: false`, `embedding_configured: false`, `vision_configured: false`, `redis_status: "not_configured"`, `google_auth_enabled: false`) until optional free-tier keys are configured by the operator.
