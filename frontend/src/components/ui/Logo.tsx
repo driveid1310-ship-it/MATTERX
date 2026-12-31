@@ -1,5 +1,8 @@
 import * as React from "react";
 
+export const MATTERX_BLADE_PATH =
+  "M6 22 C6 9 16 4.5 28 7.5 C45 12 57.5 25.5 61 41.5 C53.5 34 42 32 30.5 36.5 C25 38.5 20.5 41.5 17 43.2 C10.5 41 6 33 6 22 Z";
+
 export interface LogoMarkProps extends React.SVGProps<SVGSVGElement> {
   size?: number;
 }
@@ -12,12 +15,15 @@ export function LogoMark({ size = 32, className = "", ...props }: LogoMarkProps)
       width={size}
       height={size}
       aria-hidden="true"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 text-brand-fg ${className}`}
       {...props}
     >
-      <path fill="#3DD6B5" transform="translate(0 -3)" d="M50 50 11.9 28 50 6 88.1 28Z" />
-      <path fill="#2A9D8F" transform="translate(2.6 1.5)" d="M50 50 88.1 28 88.1 72 50 94Z" />
-      <path fill="#1F6F68" transform="translate(-2.6 1.5)" d="M50 50 50 94 11.9 72 11.9 28Z" />
+      <g fill="currentColor">
+        <path d={MATTERX_BLADE_PATH} />
+        <path transform="rotate(90 50 50)" d={MATTERX_BLADE_PATH} />
+        <path transform="rotate(180 50 50)" d={MATTERX_BLADE_PATH} />
+        <path transform="rotate(270 50 50)" d={MATTERX_BLADE_PATH} />
+      </g>
     </svg>
   );
 }

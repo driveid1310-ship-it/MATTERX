@@ -316,7 +316,7 @@ select.matterx-select::-ms-expand {
   display: none;
 }
 
-/* E8 — Cinematic MATTERX faceted logo intro (CSS transforms & opacity only) */
+/* E8 — Cinematic MATTERX 4-fold woven knot logo intro (CSS transforms & opacity only) */
 .matterx-intro-grid {
   background-image:
     linear-gradient(to right, color-mix(in srgb, var(--border-subtle) 65%, transparent) 1px, transparent 1px),
@@ -326,70 +326,39 @@ select.matterx-select::-ms-expand {
   -webkit-mask-image: radial-gradient(ellipse at center, black 18%, transparent 72%);
 }
 
-@keyframes matterx-facet-top-in {
-  0% {
-    opacity: 0;
-    transform: translate(0px, -28px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(0px, -3px);
-  }
+@keyframes matterx-blade-tl-in {
+  0% { opacity: 0; transform: translate(-18px, -18px); }
+  100% { opacity: 1; transform: translate(0, 0); }
 }
-
-@keyframes matterx-facet-right-in {
-  0% {
-    opacity: 0;
-    transform: translate(24px, 14px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(2.6px, 1.5px);
-  }
+@keyframes matterx-blade-tr-in {
+  0% { opacity: 0; transform: translate(18px, -18px); }
+  100% { opacity: 1; transform: translate(0, 0); }
 }
-
-@keyframes matterx-facet-left-in {
-  0% {
-    opacity: 0;
-    transform: translate(-24px, 14px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-2.6px, 1.5px);
-  }
+@keyframes matterx-blade-br-in {
+  0% { opacity: 0; transform: translate(18px, 18px); }
+  100% { opacity: 1; transform: translate(0, 0); }
 }
-
+@keyframes matterx-blade-bl-in {
+  0% { opacity: 0; transform: translate(-18px, 18px); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
 @keyframes matterx-intro-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
-.matterx-facet-top {
-  animation: matterx-facet-top-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-}
-.matterx-facet-right {
-  animation: matterx-facet-right-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
-}
-.matterx-facet-left {
-  animation: matterx-facet-left-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
-}
-.matterx-intro-wordmark {
-  animation: matterx-intro-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.72s both;
-}
-.matterx-intro-copy {
-  animation: matterx-intro-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both;
-}
+.matterx-blade-tl { animation: matterx-blade-tl-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+.matterx-blade-tr { animation: matterx-blade-tr-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+.matterx-blade-br { animation: matterx-blade-br-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
+.matterx-blade-bl { animation: matterx-blade-bl-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
+.matterx-intro-wordmark { animation: matterx-intro-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.72s both; }
+.matterx-intro-copy { animation: matterx-intro-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .matterx-facet-top,
-  .matterx-facet-right,
-  .matterx-facet-left,
+  .matterx-blade-tl,
+  .matterx-blade-tr,
+  .matterx-blade-br,
+  .matterx-blade-bl,
   .matterx-intro-wordmark,
   .matterx-intro-copy {
     animation: none !important;
