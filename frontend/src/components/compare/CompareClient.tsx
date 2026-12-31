@@ -154,13 +154,16 @@ export function CompareClient() {
   if (loading) return <LoadingPanel label="Loading comparison matrix..." />;
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Compare Transformation Routes
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-brand-fg">
+            03 / Pathway Comparison
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
+            Compare <span className="font-serif font-normal italic text-ink-secondary">Transformation Routes</span>
           </h1>
-          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
             Evaluate 2 to 4 pathways side-by-side across process category, feedstock requirements, maturity, scale suitability, limitations, and evidence quality.
           </p>
         </div>
