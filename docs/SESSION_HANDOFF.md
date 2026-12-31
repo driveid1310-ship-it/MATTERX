@@ -1,22 +1,23 @@
-# MATTERX — Session Handoff (Phase D Complete & Live)
+# MATTERX — Session Handoff (Phases A–E Complete & Live)
 
-**Updated:** 2026-12-31T11:14:00+05:30 (`2026-12-31T05:44:00Z`)  
-**Status:** **PHASE D COMPLETE & LIVE** — PR #36 (`dcdfddc`) and PR #37 (`d865faa`) squash-merged into `main` and verified live on `https://matterx.vercel.app`.
+**Updated:** 2026-12-31T11:23:30+05:30 (`2026-12-31T05:53:30Z`)  
+**Status:** **PHASES A–E ALL COMPLETE, MERGED & LIVE** on `https://matterx.vercel.app` (`main` @ `5a2ecca`).
 
-## 1. Verified Phase D Production State (`d865faa`)
-- **D1–D2 Canonical Brand Identity:** Reused approved 3-facet split isometric cube mark (`#3DD6B5`, `#2A9D8F`, `#1F6F68`); published `/brand/matterx-mark.svg`, `/brand/matterx-lockup-dark.svg`, `/brand/matterx-lockup-light.svg` (all HTTP 200), enriched `layout.tsx` metadata/OG/Twitter/icons (`og:site_name` & `matterx-mark.svg` verified live), and added `docs/BRAND_GUIDELINES.md`.
-- **D3–D4 Google Sign-In Status:** Backend cryptographic ID-token verifier (`google_auth_service.py`), migration `0003_google_oauth.py`, endpoints `/api/v1/auth/google` & `/google/link`, `GoogleSignInButton.tsx`, and unit tests are **implementation-complete & merged**, and **production-activation-blocked pending manual Google Cloud Console credentials** (`google_auth_enabled: false`). Exact setup steps: `docs/GOOGLE_OAUTH_SETUP.md`.
-- **D5 Persistent Research Collections:** Added `ResearchCollection` ORM model + reversible Alembic migration **`0004_research_collections.py`** (4 total migrations), strictly user-scoped CRUD endpoints `/api/v1/dashboard/collections` (`GET/POST/PATCH/DELETE`), and cloud/local sync in `ResearchCollectionsPanel.tsx` (`Synced` badge when authenticated, `localStorage` fallback when signed out). Unauthenticated `GET /api/v1/dashboard/collections` verified **HTTP 401** live.
-- **D6 Live Source & Evidence Registry:** Added searchable `SourceRegistryCard.tsx` on `/methodology` backed by live `GET /api/v1/sources` showing all **30** sources with evidence-tier badges, DOIs, links, and license terms.
-- **OpenAPI Paths:** **47** (up from 45 in Phase C).
-- **Catalog Counts (live):** **45** materials, **42** routes (`38/45` routed), **30** sources, **86** properties, **14** quantitative LCI metrics, **45** qualitative observations, **87** indexed vector chunks.
+## 1. Summary of All Completed Phases (This Session)
+- **PRs #28–#31:** Redesign Stages 4–7 & 3D molecular hero merged (`cd66701`, `53add66`, `3d09e0b`, `e8c4586`).
+- **Phase A (PR #32 `875ec7b`, PR #33 `b49fd75`):** Fixed `composites` slug, Ruff `I001`, IUPAC wrapping, Assistant badge wrapping, hero framing/mobile scrim, and shared `<Select>`.
+- **Phase B (PR #34 `da26522`):** Expanded catalog to **45 materials, 42 routes, 30 sources, 86 properties, 14 quantitative LCI metrics, 45 qualitative observations, 22 products**, plus adapter caching & deduplication.
+- **Phase C (PR #35 `a7e289c`):** Added `ai_telemetry`, `/research/status`, `/research/semantic-search`, DOI citation validation & contradiction detection, offline `/scanner/parse-label`, optional Redis cache write-through, and AI eval tests.
+- **Phase D (PR #36 `dcdfddc`, PR #37 `d865faa`):** Published canonical brand SVGs & OG metadata, `BRAND_GUIDELINES.md`, `GOOGLE_OAUTH_SETUP.md`, persistent `ResearchCollection` (`0004_research_collections.py`), and live searchable `SourceRegistryCard` on `/methodology`.
+- **Phase E (PR #38 `5a2ecca`):** Added `PHASE_E_BASELINE_AUDIT.md`, OAuth security review, `GET /api/v1/routes/{route_ref}/feasibility`, controlled read-only collection sharing (`0005_collection_sharing.py`, `secrets.token_urlsafe(32)`, revocation, expiry, zero owner PII), and `PHASE_E_COMPLETION_REPORT.md`.
 
-## 2. Verification Evidence
-- **Local:** `ruff check backend` (**All checks passed!**), `pytest backend/tests` (**113 passed, 1 warning in 14.78s**), `npm run typecheck` / `npm run lint` / `npm run build` (**PASS**, 12/12 pages).
-- **CI:** PR #36 (**5/5 PASS**, post-merge `52910051866` `success`) & PR #37 (**5/5 PASS**, including PostgreSQL 16 `pgvector` upgrade through `0004_research_collections`).
-- **Live Production Probes:** All 4 brand SVGs HTTP 200, OG metadata present, `GET /api/v1/dashboard/collections` (unauth) HTTP 401, OpenAPI 47 paths, `/api/v1/health` OK.
+## 2. Live Production Baseline
+- **OpenAPI paths:** **50** | **Alembic migrations:** **5** (`0001`–`0005`) | **Backend tests:** **116** | **Frontend routes:** **10/10 HTTP 200**.
+- **Catalog:** `45` materials, `42` routes (`38/45` routed), `30` sources, `86` properties, `14` quant LCI, `45` qualitative, `87` vector chunks (`pgvector_hybrid`, dim `128`).
+- **Disabled integrations (zero paid services):** `google_auth_enabled: false`, `demo_login_enabled: false`, `llm_configured: false`, `embedding_configured: false`, `vision_configured: false`, `redis_status: "not_configured"`.
 
-## 3. Manual Operator Activation Items (Optional, Non-Blocking)
-1. **Google OAuth:** Follow `docs/GOOGLE_OAUTH_SETUP.md` to create a Google Cloud Console Web Client and set `GOOGLE_CLIENT_ID` (Render) + `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (Vercel), then run the 7-step live E2E sign-in checklist.
-2. **Optional Free-Tier AI/Redis:** Set `REDIS_URL`, `LLM_PROVIDER`, `EMBEDDING_PROVIDER`, or `VISION_PROVIDER` when desired (all currently safely disabled).
-3. **GitHub Branch Protection:** Consider enabling required status checks on `main`.
+## 3. Recommended Next Operator Steps
+1. Configure Google Cloud Console OAuth credentials per `docs/GOOGLE_OAUTH_SETUP.md` and run the 7-step live E2E sign-in test.
+2. Optionally configure free-tier Redis (`REDIS_URL`) or LLM/embedding providers when needed.
+3. Enable GitHub branch protection requiring CI checks on `main`.
+4. Continue adding attributed material dossiers, quantitative LCI records, and a custom accessible listbox component for cross-WebView `<select>` consistency.

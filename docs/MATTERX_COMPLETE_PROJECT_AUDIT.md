@@ -374,3 +374,13 @@ Phase C delivered provider-independent, zero-cost AI observability, hybrid seman
 - CI: PR #36 (**5/5 PASS**, post-merge `52910051866` `success`) & PR #37 (**5/5 PASS**, PostgreSQL 16 `pgvector` upgraded through `0004_research_collections`).
 - Live Production (`https://matterx.vercel.app`): **47 OpenAPI paths** (`+2`), all 4 brand SVGs HTTP 200, OG metadata verified, unauthenticated `GET /api/v1/dashboard/collections` returns HTTP 401.
 - Honest OAuth status: **Do not mark Google Sign-In live until real Google Cloud Console credentials are configured and verified end-to-end.**
+
+
+---
+
+## 18. Phase E Completion Addendum (2026-12-31 — PR #38 `5a2ecca`)
+
+See [PHASE_E_COMPLETION_REPORT.md](./PHASE_E_COMPLETION_REPORT.md) and [PHASE_E_BASELINE_AUDIT.md](./PHASE_E_BASELINE_AUDIT.md) for full details.
+- **Delivered:** E0 baseline audit, E1 OAuth security verification, E3 `GET /api/v1/routes/{route_ref}/feasibility` (real constraints, hazards, controls, non-ISO-LCA disclosure, deduplicated linked sources, alternative routes), and E5 controlled read-only collection sharing (`0005_collection_sharing.py`, `secrets.token_urlsafe(32)`, revocation, expiry, zero owner PII).
+- **Verified Live:** **50 OpenAPI paths**, **5 Alembic migrations** (`0001`–`0005`), **116 backend tests**, `commercial` & `lab_scale` feasibility probes HTTP 200, invalid share token HTTP 404.
+- **PR #38 CI:** **5/5 checks PASS** (PostgreSQL 16 `pgvector` upgrade through `0005_collection_sharing`, Ruff, pytest, typecheck, ESLint, build, 12 Playwright E2E, hygiene, Vercel).
