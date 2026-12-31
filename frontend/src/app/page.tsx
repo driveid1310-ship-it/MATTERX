@@ -9,6 +9,7 @@ import { getLocalRecentMaterials, type LocalRecentMaterial } from "@/lib/recent"
 import type { MaterialCategory, MaterialSummary, ProcessCategory } from "@/lib/types";
 import { CategoryIcon } from "@/components/materials/CategoryIcon";
 import { MaterialCard } from "@/components/materials/MaterialCard";
+import { MatterxCinematicIntro } from "@/components/home/MatterxCinematicIntro";
 import { MatterxEntryExperience } from "@/components/home/MatterxEntryExperience";
 import { ErrorState, Skeleton } from "@/components/ui";
 
@@ -134,6 +135,9 @@ export default function HomePage() {
 
   return (
     <div className="bg-canvas text-ink">
+      {/* E8 — Skippable, once-per-session, reduced-motion-safe faceted logo intro */}
+      <MatterxCinematicIntro />
+
       {/* Full-Bleed Editorial Hero */}
       <MatterxEntryExperience />
 
@@ -141,9 +145,9 @@ export default function HomePage() {
       <section className="border-b border-line bg-surface">
         <div className="mx-auto grid max-w-[1400px] grid-cols-2 divide-x divide-line px-4 sm:grid-cols-4 sm:px-6 lg:px-10">
           {[
-            { value: "35", label: "Curated Dossiers" },
-            { value: "28", label: "Transformation Routes" },
-            { value: "23", label: "Attributed Sources" },
+            { value: "45", label: "Curated Dossiers" },
+            { value: "42", label: "Transformation Routes" },
+            { value: "30", label: "Attributed Sources" },
             { value: "06", label: "Process Mechanisms" },
           ].map((stat) => (
             <div key={stat.label} className="px-4 py-6 first:pl-0 sm:px-6">
