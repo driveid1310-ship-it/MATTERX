@@ -44,6 +44,7 @@ class User(Base):
     saved_routes = relationship("SavedRoute", back_populates="user", cascade="all, delete-orphan")
     search_history = relationship("SearchHistory", back_populates="user", cascade="all, delete-orphan")
     recent_views = relationship("RecentView", back_populates="user", cascade="all, delete-orphan")
+    research_collections = relationship("ResearchCollection", back_populates="user", cascade="all, delete-orphan")
     sessions = relationship("UserSession", back_populates="user", cascade="all, delete-orphan")
     action_tokens = relationship("AuthActionToken", back_populates="user", cascade="all, delete-orphan")
 

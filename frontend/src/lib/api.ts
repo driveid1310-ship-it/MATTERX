@@ -369,6 +369,45 @@ export const matterxApi = {
 
   getDashboard: () => apiFetch<DashboardSummary>("/api/v1/dashboard", { auth: true }),
 
+  listCollections: () =>
+    apiFetch<
+      Array<{
+        id: string;
+        name: string;
+        notes: string | null;
+        material_slugs: string[];
+        route_slugs: string[];
+        created_at: string;
+        updated_at: string;
+      }>
+    >("/api/v1/dashboard/collections", { auth: true }),
+
+  createCollection: (payload: {
+    name: string;
+    notes?: string;
+    material_slugs: string[];
+    route_slugs?: string[];
+  }) =>
+    apiFetch<{
+      id: string;
+      name: string;
+      notes: string | null;
+      material_slugs: string[];
+      route_slugs: string[];
+      created_at: string;
+      updated_at: string;
+    }>("/api/v1/dashboard/collections", {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCollection: (id: string) =>
+    apiFetch<{ deleted: boolean; id: string }>(`/api/v1/dashboard/collections/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      auth: true,
+    }),
+
   saveMaterial: (slug: string, notes?: string) =>
     apiFetch<{ saved: boolean }>(`/api/v1/dashboard/saved-materials/${encodeURIComponent(slug)}`, {
       method: "POST",

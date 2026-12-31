@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -9,13 +10,21 @@ from app.core.database import get_db
 from app.models import (
     Material,
     RecentView,
+    ResearchCollection,
     SavedMaterial,
     SavedRoute,
     SearchHistory,
     TransformationRoute,
     User,
 )
-from app.schemas import DashboardSummaryOut, SavedItemCreate, SearchHistoryCreate
+from app.schemas import (
+    DashboardSummaryOut,
+    ResearchCollectionCreate,
+    ResearchCollectionOut,
+    ResearchCollectionUpdate,
+    SavedItemCreate,
+    SearchHistoryCreate,
+)
 
 router = APIRouter(prefix="/dashboard", tags=["User Dashboard"])
 
@@ -247,3 +256,116 @@ def record_search_history(
     db.add(entry)
     db.commit()
     return {"id": entry.id}
+
+
+def _clean_slug_list(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for raw in values:
+        slug = str(raw).strip().lower()[:120]
+        if slug and slug not in seen:
+            seen.add(slug)
+            cleaned.append(slug)
+    return cleaned[:50]
+
+
+def _serialize_collection(item: ResearchCollection) -> ResearchCollectionOut:
+    try:
+        mat_slugs = json.loads(item.material_slugs_json or "[]")
+    except ValueError:
+        mat_slugs = []
+    try:
+        route_slugs = json.loads(item.route_slugs_json or "[]")
+    except ValueError:
+        route_slugs = []
+    return ResearchCollectionOut(
+        id=item.id,
+        name=item.name,
+        notes=item.notes,
+        material_slugs=mat_slugs if isinstance(mat_slugs, list) else [],
+        route_slugs=route_slugs if isinstance(route_slugs, list) else [],
+        created_at=item.created_at.isoformat(),
+        updated_at=item.updated_at.isoformat(),
+    )
+
+
+@router.get("/collections", response_model=list[ResearchCollectionOut], summary="List authenticated user's research collections")
+def list_research_collections(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[ResearchCollectionOut]:
+    rows = list(
+        db.scalars(
+            select(ResearchCollection)
+            .where(ResearchCollection.user_id == current_user.id)
+            .order_by(desc(ResearchCollection.updated_at))
+        ).all()
+    )
+    return [_serialize_collection(r) for r in rows]
+
+
+@router.post("/collections", response_model=ResearchCollectionOut, status_code=status.HTTP_201_CREATED, summary="Create a persistent research collection")
+def create_research_collection(
+    payload: ResearchCollectionCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ResearchCollectionOut:
+    col = ResearchCollection(
+        user_id=current_user.id,
+        name=payload.name.strip(),
+        notes=payload.notes.strip() if payload.notes is not None else None,
+        material_slugs_json=json.dumps(_clean_slug_list(payload.material_slugs)),
+        route_slugs_json=json.dumps(_clean_slug_list(payload.route_slugs)),
+    )
+    db.add(col)
+    db.commit()
+    db.refresh(col)
+    return _serialize_collection(col)
+
+
+@router.patch("/collections/{collection_id}", response_model=ResearchCollectionOut, summary="Update an owned research collection")
+def update_research_collection(
+    collection_id: str,
+    payload: ResearchCollectionUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ResearchCollectionOut:
+    col = db.scalar(
+        select(ResearchCollection).where(
+            ResearchCollection.id == collection_id,
+            ResearchCollection.user_id == current_user.id,
+        )
+    )
+    if not col:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Collection not found.")
+    if payload.name is not None:
+        col.name = payload.name.strip()
+    if payload.notes is not None:
+        col.notes = payload.notes.strip()
+    if payload.material_slugs is not None:
+        col.material_slugs_json = json.dumps(_clean_slug_list(payload.material_slugs))
+    if payload.route_slugs is not None:
+        col.route_slugs_json = json.dumps(_clean_slug_list(payload.route_slugs))
+    col.updated_at = datetime.now(UTC)
+    db.commit()
+    db.refresh(col)
+    return _serialize_collection(col)
+
+
+@router.delete("/collections/{collection_id}", summary="Delete an owned research collection")
+def delete_research_collection(
+    collection_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    col = db.scalar(
+        select(ResearchCollection).where(
+            ResearchCollection.id == collection_id,
+            ResearchCollection.user_id == current_user.id,
+        )
+    )
+    if not col:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Collection not found.")
+    db.delete(col)
+    db.commit()
+    return {"deleted": True, "id": collection_id}

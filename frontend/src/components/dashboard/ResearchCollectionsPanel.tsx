@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { Download, FolderPlus, Share2, Trash2 } from "lucide-react";
+import { useAuth } from "@/components/layout/AuthProvider";
+import { matterxApi } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui";
 
 const COLLECTIONS_KEY = "matterx_research_collections_v1";
@@ -53,17 +55,49 @@ export function ResearchCollectionsPanel({
 }: {
   suggestedSlugs?: string[];
 }) {
+  const { user } = useAuth();
   const [collections, setCollections] = React.useState<LocalResearchCollection[]>([]);
   const [name, setName] = React.useState("");
   const [slugsInput, setSlugsInput] = React.useState("");
   const [notes, setNotes] = React.useState("");
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [syncMode, setSyncMode] = React.useState<"cloud" | "local">("local");
+  const [syncError, setSyncError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    setCollections(loadCollections());
-  }, []);
+    let active = true;
+    if (!user) {
+      setSyncMode("local");
+      setCollections(loadCollections());
+      return;
+    }
+    matterxApi
+      .listCollections()
+      .then((rows) => {
+        if (!active) return;
+        setSyncMode("cloud");
+        setSyncError(null);
+        setCollections(
+          rows.map((r) => ({
+            id: r.id,
+            name: r.name,
+            notes: r.notes || "",
+            materialSlugs: r.material_slugs,
+            updatedAt: r.updated_at,
+          }))
+        );
+      })
+      .catch(() => {
+        if (!active) return;
+        setSyncMode("local");
+        setCollections(loadCollections());
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) return;
@@ -72,6 +106,35 @@ export function ResearchCollectionsPanel({
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
     const uniqueSlugs = Array.from(new Set(rawSlugs));
+    setSyncError(null);
+
+    if (user && syncMode === "cloud") {
+      try {
+        const created = await matterxApi.createCollection({
+          name: cleanName,
+          notes: notes.trim() || undefined,
+          material_slugs: uniqueSlugs,
+        });
+        setCollections((prev) => [
+          {
+            id: created.id,
+            name: created.name,
+            notes: created.notes || "",
+            materialSlugs: created.material_slugs,
+            updatedAt: created.updated_at,
+          },
+          ...prev,
+        ]);
+        setName("");
+        setSlugsInput("");
+        setNotes("");
+        return;
+      } catch (err) {
+        setSyncError(err instanceof Error ? err.message : "Could not save collection to account.");
+        return;
+      }
+    }
+
     const entry: LocalResearchCollection = {
       id: `${Date.now()}`,
       name: cleanName,
@@ -87,7 +150,18 @@ export function ResearchCollectionsPanel({
     setNotes("");
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
+    setSyncError(null);
+    if (user && syncMode === "cloud") {
+      try {
+        await matterxApi.deleteCollection(id);
+        setCollections((prev) => prev.filter((c) => c.id !== id));
+        return;
+      } catch (err) {
+        setSyncError(err instanceof Error ? err.message : "Could not delete collection.");
+        return;
+      }
+    }
     const next = collections.filter((c) => c.id !== id);
     setCollections(next);
     saveCollections(next);
@@ -112,7 +186,9 @@ export function ResearchCollectionsPanel({
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
-            <FolderPlus className="h-4 w-4 text-brand-fg" /> Local Research Collections ({collections.length})
+            <FolderPlus className="h-4 w-4 text-brand-fg" />{" "}
+            {syncMode === "cloud" ? "Research Collections" : "Local Research Collections"} ({collections.length})
+            {syncMode === "cloud" && <Badge variant="emerald">Synced</Badge>}
           </CardTitle>
           {collections.length > 0 && (
             <Button
@@ -127,6 +203,7 @@ export function ResearchCollectionsPanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4 text-xs">
+        {syncError && <p className="text-[11px] text-rose-500">{syncError}</p>}
         <p className="text-ink-muted">
           Group material slugs into browser-local research collections with notes and one-click shareable Engineering comparison links. Stored only in this browser.
         </p>
