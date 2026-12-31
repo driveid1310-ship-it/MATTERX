@@ -357,3 +357,20 @@ Phase C delivered provider-independent, zero-cost AI observability, hybrid seman
 - CI: PR #35 (**5/5 checks PASS**) & post-merge `main` run `52909003406` (**`success`**).
 - Production (`https://matterx.vercel.app`): **45 OpenAPI paths** (`+3`); live probes verified HTTP 200 on `/research/status`, `/research/semantic-search`, `/scanner/parse-label`, and `/health/metrics`.
 - Provider flags remain safely disabled (`llm_configured: false`, `embedding_configured: false`, `vision_configured: false`, `redis_status: "not_configured"`, `google_auth_enabled: false`) until optional free-tier keys are configured by the operator.
+
+
+---
+
+## 17. Phase D Completion Addendum (2026-12-31 — PR #36 `dcdfddc` & PR #37 `d865faa`)
+
+### Delivered Stages
+- **D1–D2 — Canonical Brand Identity & Metadata (`dcdfddc`):** Standardized on the approved 3-facet split isometric cube mark (`#3DD6B5`, `#2A9D8F`, `#1F6F68`); added `frontend/public/brand/{matterx-mark,matterx-lockup-dark,matterx-lockup-light}.svg`, `docs/BRAND_GUIDELINES.md`, and enriched `layout.tsx` metadata (`metadataBase`, `title.template`, `openGraph`, `twitter`, `icons`).
+- **D3–D4 — Google Sign-In Status & Setup Guide (`dcdfddc`):** Cryptographic ID-token verification (`google_auth_service.py`), `0003_google_oauth.py`, `/api/v1/auth/google`, `/api/v1/auth/google/link`, and `GoogleSignInButton.tsx` are **implementation-complete & merged**, and **production-activation-blocked** pending manual Google Cloud Console credentials (`google_auth_enabled: false`). Complete configuration instructions in `docs/GOOGLE_OAUTH_SETUP.md`.
+- **D5 — Persistent Research Collections (`d865faa`):** Added `ResearchCollection` model (`research_collections` table), reversible Alembic migration `0004_research_collections.py` (4 total migrations), strictly user-scoped `/api/v1/dashboard/collections` (`GET/POST/PATCH/DELETE`), cross-user isolation + upgrade/downgrade tests (`test_phase_d_collections.py`), and cloud/local sync in `ResearchCollectionsPanel.tsx`.
+- **D6 — Live Source & Evidence Registry (`d865faa`):** Added searchable `SourceRegistryCard.tsx` on `/methodology` backed by live `GET /api/v1/sources` exposing all 30 registered sources, evidence tiers, DOIs, external links, and license terms.
+
+### Verification Summary
+- Local: `ruff check backend` (**All checks passed!**), `pytest backend/tests` (**113 passed, 1 warning in 14.78s**), `npm run typecheck`, `npm run lint`, `npm run build` (**12/12 pages PASS**).
+- CI: PR #36 (**5/5 PASS**, post-merge `52910051866` `success`) & PR #37 (**5/5 PASS**, PostgreSQL 16 `pgvector` upgraded through `0004_research_collections`).
+- Live Production (`https://matterx.vercel.app`): **47 OpenAPI paths** (`+2`), all 4 brand SVGs HTTP 200, OG metadata verified, unauthenticated `GET /api/v1/dashboard/collections` returns HTTP 401.
+- Honest OAuth status: **Do not mark Google Sign-In live until real Google Cloud Console credentials are configured and verified end-to-end.**
