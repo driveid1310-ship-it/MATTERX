@@ -17,11 +17,17 @@ Input.displayName = "Input";
 export type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement>;
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className = "", children, ...props }, ref) => (
+  ({ className = "", children, style, ...props }, ref) => (
     <div className="relative w-full">
       <select
         ref={ref}
-        className={`h-10 w-full appearance-none rounded-[8px] border border-line-strong bg-canvas pl-3 pr-9 text-sm leading-normal text-ink transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        style={{
+          WebkitAppearance: "none",
+          MozAppearance: "none",
+          appearance: "none",
+          ...style,
+        }}
+        className={`matterx-select h-10 w-full appearance-none rounded-[8px] border border-line-strong bg-canvas py-0 pl-3 pr-9 text-sm leading-none text-ink transition-[border-color,box-shadow,background-color] duration-150 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
         {...props}
       >
         {children}
