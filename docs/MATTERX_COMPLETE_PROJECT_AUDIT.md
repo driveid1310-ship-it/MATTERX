@@ -232,13 +232,12 @@ All 10 routes exist under `frontend/src/app/` and return **HTTP 200** on `https:
 
 ## 10. Confirmed Outstanding Bugs
 
-1. **P0 — Broken category filter link in 3D hero (`frontend/src/components/home/MolecularCanvas.tsx:68`):** Links `Composites` to `/explorer?category=composites-laminates`, whereas the real backend category slug is `composites`.
-2. **P1 — Ruff import-sort lint failure (`backend/alembic/versions/0003_google_oauth.py:8`):** `I001` un-sorted imports when running `ruff check backend` across the whole backend directory (CI currently only checks `app tests`).
-3. **P2 — Minor visual polish items (from live preview QA):**
-   - `/materials/[slug]`: Long IUPAC name (`Poly(oxyethyleneoxyterephthaloyl)`) leaves orphan `yl)` on line 2.
-   - `/explorer` & `/engineering`: Native `<select>` vertical alignment & caret styling.
-   - `/assistant`: Adapter status badges (`Requires API Key`, `Restricted (No Scraping)`) need `whitespace-nowrap shrink-0`.
-   - Homepage Molecular Hero: Tighten `Composites` motif scale/offset on desktop and strengthen mobile scrim behind subtitle/quick-jump links.
+*(Phase A resolved both functional/lint bugs and the visual QA polish items via PR #32 `875ec7b` and PR #33 `b49fd75`; CI runs `52905307825` & `52906306733` both `success`.)*
+
+1. ~~**P0 — Broken category filter link (`MolecularCanvas.tsx:68`)**~~ — **FIXED in PR #32 (`875ec7b`)** and verified live (`/explorer?category=composites` returns 2 composite materials).
+2. ~~**P1 — Ruff `I001` import-sort lint failure (`0003_google_oauth.py:8`)**~~ — **FIXED in PR #32 (`875ec7b`)**; `ruff check backend` passes cleanly.
+3. ~~**P2 — Visual polish items (IUPAC wrap, Assistant badges, hero Composites framing, mobile scrim)**~~ — **FIXED in PR #32 (`875ec7b`) & PR #33 (`b49fd75`)**. IUPAC wrapping & single-line badges verified PASS live.
+4. **Remaining minor UI quirk (P3):** On Chromium WebView (`final_step_86.png`), native `<select>` controls on `/explorer` and `/engineering` still rendered a UA triangle `▼` alongside the custom chevron `⌄` with slightly high text alignment despite `appearance: none`. Replace with a custom accessible listbox component in a future polish pass if needed.
 
 ---
 
