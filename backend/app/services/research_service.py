@@ -1,7 +1,10 @@
+import time
+
 import httpx
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.ai_metrics import ai_telemetry
 from app.core.config import get_settings
 from app.core.logging import logger
 from app.models import (
@@ -15,6 +18,12 @@ from app.models import (
 from app.services.adapters.open_literature import OpenLiteratureAdapter
 from app.services.embedding_service import cosine_similarity, embed_text, fit_vector_dim
 from app.services.material_service import _build_material_summary, list_materials
+from app.services.rag_validation import (
+    detect_contradictions,
+    sanitize_unverified_dois,
+    summarize_evidence_tiers,
+    validate_citations,
+)
 from app.services.safety_service import (
     SafetyAssessment,
     assess_safety_request,
@@ -51,6 +60,16 @@ def _score_chunk_terms(
     return sim + boost
 
 
+_QUERY_STOPWORDS = frozenset(
+    {
+        "what", "are", "the", "for", "and", "with", "from", "that", "this", "how",
+        "does", "can", "exact", "into", "about", "when", "where", "which", "have",
+        "has", "not", "but", "used", "use", "its", "their", "properties", "property",
+        "material", "materials", "value", "values",
+    }
+)
+
+
 async def _retrieve_chunks(
     db: Session,
     query: str,
@@ -60,7 +79,11 @@ async def _retrieve_chunks(
     """Retrieve top scientific chunks using PostgreSQL pgvector cosine similarity or SQLite fallback."""
     query_vec, _ = await embed_text(query)
     fitted_vec = fit_vector_dim(query_vec)
-    terms = [t.lower() for t in query.split() if len(t) >= 3]
+    terms = [
+        t.lower().strip("?.,!:;()[]")
+        for t in query.split()
+        if len(t.strip("?.,!:;()[]")) >= 3 and t.lower().strip("?.,!:;()[]") not in _QUERY_STOPWORDS
+    ]
 
     target_mat_id: str | None = None
     if material_slug:
@@ -313,7 +336,10 @@ async def run_research_query(
     material_slug: str | None = None,
     include_external_literature: bool = False,
 ) -> dict:
+    started = time.perf_counter()
     settings = get_settings()
+    dialect_name = db.bind.dialect.name if db.bind is not None else "sqlite"
+    retrieval_mode = "pgvector_hybrid" if dialect_name == "postgresql" else "lexical_hash_hybrid"
     assessment = assess_safety_request(question)
     operational_blocked = assessment.blocked
     ranked_chunks = await _retrieve_chunks(db, question, material_slug=material_slug, top_k=5)
@@ -330,10 +356,13 @@ async def run_research_query(
                     extra_lit_notes.append(f"{rec.get('title')} ({rec.get('doi') or rec.get('url')})")
 
     llm_answer = None
+    llm_failed = False
     # Never invoke generative LLM synthesis to answer blocked hazardous operational prompts
     if settings.is_llm_configured and ranked_chunks and not operational_blocked:
         context_blocks = [f"[{ch.title}]\n{ch.content}" for ch, _ in ranked_chunks[:4]]
         llm_answer = await _call_configured_llm(question, context_blocks)
+        if llm_answer is None:
+            llm_failed = True
 
     if llm_answer:
         mode = "rag_llm"
@@ -352,6 +381,12 @@ async def run_research_query(
         )
         answer = enforce_output_safety(raw_answer, assessment=assessment)
 
+    citation_validation = validate_citations(answer, citations)
+    if mode == "rag_llm":
+        answer = sanitize_unverified_dois(answer, citation_validation)
+    evidence_tiers_present = summarize_evidence_tiers(citations)
+    contradiction_notes = detect_contradictions(matched_materials, citations)
+
     if extra_lit_notes and not operational_blocked:
         answer += "\n\nOpen literature index matches (external metadata):\n" + "\n".join(f"- {n}" for n in extra_lit_notes)
 
@@ -366,6 +401,14 @@ async def run_research_query(
         unknown_composition=unknown_comp,
     )
 
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+    ai_telemetry.record(
+        "research_query",
+        latency_ms=elapsed_ms,
+        error=llm_failed,
+        fallback=(mode == "deterministic_retrieval"),
+    )
+
     return {
         "mode": mode,
         "provider_configured": provider_configured,
@@ -377,4 +420,8 @@ async def run_research_query(
         "missing_information": missing,
         "relevant_materials": matched_materials,
         "supporting_references": citations,
+        "citation_validation": citation_validation,
+        "contradiction_notes": contradiction_notes,
+        "evidence_tiers_present": evidence_tiers_present,
+        "retrieval_mode": retrieval_mode,
     }

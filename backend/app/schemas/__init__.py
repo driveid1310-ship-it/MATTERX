@@ -36,6 +36,7 @@ from app.schemas.research import (
     ResearchQueryResponse,
     SavedItemCreate,
     ScannerAnalyzeResponse,
+    ScannerLabelParseRequest,
     SearchHistoryCreate,
     SearchHistoryOut,
 )
@@ -95,6 +96,7 @@ __all__ = [
     "ResearchCitation",
     "ResearchQueryResponse",
     "ScannerAnalyzeResponse",
+    "ScannerLabelParseRequest",
     "AdapterStatusOut",
     "SavedItemCreate",
     "SearchHistoryCreate",
