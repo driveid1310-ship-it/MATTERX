@@ -64,9 +64,9 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
     await expect(page.getByText(/Verified Quantitative LCI/i).first()).toBeVisible();
     await expect(page.getByText(/14\.8 MJ\/kg PCR PET/i)).toBeVisible();
 
-    // Unrouted material (mild-steel) must show Process Overviews instead of dead-end Explore Graph
-    await page.goto("/materials/mild-steel");
-    await expect(page.getByRole("heading", { name: /Mild Steel/i })).toBeVisible();
+    // Unrouted chemical reagent (ethylene-glycol) must show Process Overviews instead of dead-end Explore Graph
+    await page.goto("/materials/ethylene-glycol");
+    await expect(page.getByRole("heading", { name: /Ethylene Glycol/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Explore Graph/i })).toHaveCount(0);
     await page.getByRole("button", { name: /Process Overviews/i }).click();
     await expect(page.getByText(/No interactive transformation graph seeded for this material yet/i)).toBeVisible();

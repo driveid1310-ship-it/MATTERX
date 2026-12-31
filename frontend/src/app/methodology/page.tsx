@@ -86,13 +86,23 @@ export default function MethodologyPage() {
           <Card>
             <CardContent className="p-4">
               <div className="font-mono text-2xl font-bold text-ink">{summary.materials_count}</div>
-              <div className="mt-0.5 text-xs text-ink-muted">Curated Material Profiles</div>
+              <div className="mt-0.5 text-xs text-ink-muted">
+                Curated Material Profiles
+                {typeof summary.material_property_count === "number"
+                  ? ` · ${summary.material_property_count} properties`
+                  : ""}
+              </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
               <div className="font-mono text-2xl font-bold text-ink">{summary.routes_count}</div>
-              <div className="mt-0.5 text-xs text-ink-muted">Transformation Pathways</div>
+              <div className="mt-0.5 text-xs text-ink-muted">
+                Transformation Pathways
+                {typeof summary.routed_materials_count === "number"
+                  ? ` · ${summary.routed_materials_count}/${summary.materials_count} routed`
+                  : ""}
+              </div>
             </CardContent>
           </Card>
           <Card>

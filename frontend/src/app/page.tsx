@@ -174,7 +174,7 @@ export default function HomePage() {
               href="/explorer"
               className="inline-flex items-center gap-1.5 border-b border-brand pb-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-brand-fg transition-colors hover:text-brand-hover"
             >
-              View all 35 materials <ArrowRight className="h-3 w-3" />
+              View all 45 materials <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
 

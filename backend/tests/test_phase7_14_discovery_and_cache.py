@@ -42,9 +42,9 @@ def test_provenance_summary_endpoint_and_cache(client):
     assert res1.status_code == 200
     d1 = res1.json()
     assert d1["cached"] is False
-    assert d1["total_sources"] >= 20
-    assert d1["materials_count"] == 35
-    assert d1["routes_count"] == 28
+    assert d1["total_sources"] >= 30
+    assert d1["materials_count"] == 45
+    assert d1["routes_count"] == 42
     assert d1["verified_quantitative_lci_count"] >= 1
     assert sum(d1["evidence_tier_counts"].values()) == d1["total_sources"]
 

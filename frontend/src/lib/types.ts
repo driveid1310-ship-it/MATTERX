@@ -427,6 +427,9 @@ export interface ProvenanceSummary {
   evidence_tier_counts: Record<string, number>;
   materials_count: number;
   routes_count: number;
+  routed_materials_count?: number;
+  unrouted_materials_count?: number;
+  material_property_count?: number;
   verified_quantitative_lci_count: number;
   qualitative_observation_count: number;
   cached: boolean;
