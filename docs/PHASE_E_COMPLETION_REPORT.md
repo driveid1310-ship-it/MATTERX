@@ -38,3 +38,12 @@
 3. **GitHub Branch Protection:** Enable required status checks on `main` when repository plan permits.
 4. **Scientific Scope:** Partial cradle-to-gate LCI entries do **not** represent complete ISO 14040/14044 LCAs; photos/markings cannot establish exact chemical purity or polymer grade.
 5. **Minor UI Polish:** Native `<select>` on Chromium WebView shows a UA triangle alongside the custom chevron (non-blocking).
+
+
+---
+
+## 5. Completion Sprint Addendum — E4 Workspace & E8 Cinematic Intro
+
+- **[PR #40](https://github.com/driveid1310-ship-it/MATTERX/pull/40) → `3d07272` (E4):** Extended `ResearchCollectionsPanel.tsx` with real-time search/filter across name, notes, and material slugs, plus authenticated **Create Share Link / Revoke Share** controls wired to `/api/v1/dashboard/collections/{id}/share` (30-day expiry, zero owner PII, `Shared` badge). **5/5 CI checks PASS.**
+- **[PR #39](https://github.com/driveid1310-ship-it/MATTERX/pull/39) → `26713d4` (E8):** Implemented `MatterxCinematicIntro.tsx` using the exact canonical 3-facet split isometric cube logo (`#3DD6B5`, `#2A9D8F`, `#1F6F68`), CSS transforms/opacity only (+1 kB first-load JS, zero audio, zero heavy deps), mounted via `createPortal(..., document.body)` above the sticky header. Features 4 choreographed scenes (3.2s total), visible **Skip Intro →** button + `Escape` key, once-per-session `sessionStorage`, full `prefers-reduced-motion` safety, updated homepage telemetry (`45/42/30/06`), and new Playwright E2E coverage (**13/13 E2E passing**). **5/5 CI checks PASS.**
+- **Live Browser QA (`https://matterx.vercel.app`):** Verified **PASS** across Desktop `1440×900` and Mobile `390×844` — intro renders above header, Skip Intro dismisses cleanly, same-session reload does not replay, telemetry shows `45/42/30/06`, zero JS errors, and zero horizontal overflow on `/` and `/dashboard`.
