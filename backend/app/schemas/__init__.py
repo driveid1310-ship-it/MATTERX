@@ -30,6 +30,7 @@ from app.schemas.material import (
 )
 from app.schemas.research import (
     AdapterStatusOut,
+    CollectionShareRequest,
     DashboardSummaryOut,
     ResearchCitation,
     ResearchCollectionCreate,
@@ -42,6 +43,7 @@ from app.schemas.research import (
     ScannerLabelParseRequest,
     SearchHistoryCreate,
     SearchHistoryOut,
+    SharedCollectionOut,
 )
 from app.schemas.transformation import (
     ProcessOut,
@@ -108,4 +110,6 @@ __all__ = [
     "SearchHistoryCreate",
     "SearchHistoryOut",
     "DashboardSummaryOut",
+    "CollectionShareRequest",
+    "SharedCollectionOut",
 ]

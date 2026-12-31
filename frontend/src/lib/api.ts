@@ -408,6 +408,29 @@ export const matterxApi = {
       auth: true,
     }),
 
+  shareCollection: (id: string, expiresInDays = 30) =>
+    apiFetch<{
+      id: string;
+      is_shared: boolean;
+      share_token: string | null;
+      share_expires_at: string | null;
+    }>(`/api/v1/dashboard/collections/${encodeURIComponent(id)}/share`, {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify({ expires_in_days: expiresInDays }),
+    }),
+
+  revokeCollectionShare: (id: string) =>
+    apiFetch<{
+      id: string;
+      is_shared: boolean;
+      share_token: string | null;
+      share_expires_at: string | null;
+    }>(`/api/v1/dashboard/collections/${encodeURIComponent(id)}/share`, {
+      method: "DELETE",
+      auth: true,
+    }),
+
   saveMaterial: (slug: string, notes?: string) =>
     apiFetch<{ saved: boolean }>(`/api/v1/dashboard/saved-materials/${encodeURIComponent(slug)}`, {
       method: "POST",

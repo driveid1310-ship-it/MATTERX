@@ -121,7 +121,7 @@ def test_alembic_0001_to_0002_preserves_and_backfills_vectors(tmp_path, monkeypa
         command.upgrade(alembic_cfg, "head")
         with engine.connect() as conn:
             ver_head = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        assert ver_head == "0004_research_collections"
+        assert ver_head == "0005_collection_sharing"
 
         SessionLocal = sessionmaker(bind=engine, class_=Session)
         with SessionLocal() as session:

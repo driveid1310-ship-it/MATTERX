@@ -1,5 +1,6 @@
 import json
-from datetime import UTC, datetime
+import secrets
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import desc, or_, select
@@ -18,12 +19,14 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    CollectionShareRequest,
     DashboardSummaryOut,
     ResearchCollectionCreate,
     ResearchCollectionOut,
     ResearchCollectionUpdate,
     SavedItemCreate,
     SearchHistoryCreate,
+    SharedCollectionOut,
 )
 
 router = APIRouter(prefix="/dashboard", tags=["User Dashboard"])
@@ -284,6 +287,9 @@ def _serialize_collection(item: ResearchCollection) -> ResearchCollectionOut:
         notes=item.notes,
         material_slugs=mat_slugs if isinstance(mat_slugs, list) else [],
         route_slugs=route_slugs if isinstance(route_slugs, list) else [],
+        is_shared=bool(item.is_shared),
+        share_token=item.share_token if item.is_shared else None,
+        share_expires_at=item.share_expires_at.isoformat() if item.share_expires_at else None,
         created_at=item.created_at.isoformat(),
         updated_at=item.updated_at.isoformat(),
     )
@@ -369,3 +375,91 @@ def delete_research_collection(
     db.delete(col)
     db.commit()
     return {"deleted": True, "id": collection_id}
+
+
+@router.post("/collections/{collection_id}/share", response_model=ResearchCollectionOut, summary="Enable or rotate read-only share link for an owned collection")
+def share_research_collection(
+    collection_id: str,
+    payload: CollectionShareRequest | None = None,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ResearchCollectionOut:
+    col = db.scalar(
+        select(ResearchCollection).where(
+            ResearchCollection.id == collection_id,
+            ResearchCollection.user_id == current_user.id,
+        )
+    )
+    if not col:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Collection not found.")
+    days = payload.expires_in_days if payload and payload.expires_in_days is not None else 30
+    col.is_shared = True
+    col.share_token = secrets.token_urlsafe(32)
+    col.share_expires_at = datetime.now(UTC) + timedelta(days=days)
+    col.updated_at = datetime.now(UTC)
+    db.commit()
+    db.refresh(col)
+    return _serialize_collection(col)
+
+
+@router.delete("/collections/{collection_id}/share", response_model=ResearchCollectionOut, summary="Revoke read-only share link for an owned collection")
+def revoke_research_collection_share(
+    collection_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ResearchCollectionOut:
+    col = db.scalar(
+        select(ResearchCollection).where(
+            ResearchCollection.id == collection_id,
+            ResearchCollection.user_id == current_user.id,
+        )
+    )
+    if not col:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Collection not found.")
+    col.is_shared = False
+    col.share_token = None
+    col.share_expires_at = None
+    col.updated_at = datetime.now(UTC)
+    db.commit()
+    db.refresh(col)
+    return _serialize_collection(col)
+
+
+@router.get("/shared/{share_token}", response_model=SharedCollectionOut, summary="Read-only public view of a shared collection (no owner PII exposed)")
+def get_shared_collection(
+    share_token: str,
+    db: Session = Depends(get_db),
+) -> SharedCollectionOut:
+    token = share_token.strip()
+    if len(token) < 16:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared collection not found or expired.")
+    col = db.scalar(
+        select(ResearchCollection).where(
+            ResearchCollection.share_token == token,
+            ResearchCollection.is_shared.is_(True),
+        )
+    )
+    if not col:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared collection not found or expired.")
+    if col.share_expires_at is not None:
+        expires = col.share_expires_at
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=UTC)
+        if expires <= datetime.now(UTC):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared collection not found or expired.")
+    try:
+        mat_slugs = json.loads(col.material_slugs_json or "[]")
+    except ValueError:
+        mat_slugs = []
+    try:
+        route_slugs = json.loads(col.route_slugs_json or "[]")
+    except ValueError:
+        route_slugs = []
+    return SharedCollectionOut(
+        name=col.name,
+        notes=col.notes,
+        material_slugs=mat_slugs if isinstance(mat_slugs, list) else [],
+        route_slugs=route_slugs if isinstance(route_slugs, list) else [],
+        updated_at=col.updated_at.isoformat(),
+        expires_at=col.share_expires_at.isoformat() if col.share_expires_at else None,
+    )

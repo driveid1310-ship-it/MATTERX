@@ -105,5 +105,21 @@ class ResearchCollectionOut(BaseModel):
     notes: str | None = None
     material_slugs: list[str] = Field(default_factory=list)
     route_slugs: list[str] = Field(default_factory=list)
+    is_shared: bool = False
+    share_token: str | None = None
+    share_expires_at: str | None = None
     created_at: str
     updated_at: str
+
+
+class CollectionShareRequest(BaseModel):
+    expires_in_days: int | None = Field(default=30, ge=1, le=365)
+
+
+class SharedCollectionOut(BaseModel):
+    name: str
+    notes: str | None = None
+    material_slugs: list[str] = Field(default_factory=list)
+    route_slugs: list[str] = Field(default_factory=list)
+    updated_at: str
+    expires_at: str | None = None
