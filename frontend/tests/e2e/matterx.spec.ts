@@ -10,6 +10,10 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
   test("Home page emits security headers, loads categories/featured materials, and searches", async ({ page }) => {
     const response = await page.goto("/");
     expect(response).not.toBeNull();
+    const skipIntro = page.getByRole("button", { name: /Skip Intro/i });
+    if (await skipIntro.isVisible().catch(() => false)) {
+      await skipIntro.click();
+    }
     const headers = response!.headers();
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["x-frame-options"]).toBe("DENY");
@@ -334,5 +338,28 @@ test.describe("MATTERX End-to-End Scientific Platform", () => {
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(methOverflow).toBe(false);
+  });
+
+  test("E8: Cinematic intro plays once per session, supports Skip Intro, and respects reduced motion", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const intro = page.getByTestId("matterx-cinematic-intro");
+    await expect(intro).toBeVisible();
+    await expect(page.getByText(/Explore the science of materials/i)).toBeVisible();
+
+    await page.getByRole("button", { name: /Skip Intro/i }).click();
+    await expect(intro).toBeHidden({ timeout: 2500 });
+    await expect(page.getByRole("heading", { name: /Understand materials/i })).toBeVisible();
+
+    // Reloading in same browser session must NOT replay intro
+    await page.reload();
+    await expect(intro).toHaveCount(0);
+
+    // Reduced-motion users must never see blocking intro even on a fresh session
+    await page.evaluate(() => window.sessionStorage.clear());
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(intro).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Understand materials/i })).toBeVisible();
   });
 });
